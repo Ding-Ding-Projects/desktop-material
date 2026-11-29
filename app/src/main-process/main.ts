@@ -776,6 +776,9 @@ const applicationQuitPreparation = new ApplicationQuitPreparationCoordinator(
         throw error
       }
     } else {
+      if (intent === 'restart-profile') {
+        app.relaunch()
+      }
       app.quit()
     }
   },
@@ -1705,6 +1708,12 @@ app.on('ready', () => {
   ipcMain.on('quit-and-install-updates', event => {
     if (getAppWindowFromWebContents(event.sender) !== null) {
       void requestApplicationQuit('install-update', true)
+    }
+  })
+
+  ipcMain.on('restart-for-profile', event => {
+    if (getAppWindowFromWebContents(event.sender) && profileLocation().pending) {
+      void requestApplicationQuit('restart-profile', false)
     }
   })
 

@@ -248,6 +248,7 @@ export const checkForUpdates = invokeProxy('check-for-updates', 1)
 export const quitAndInstallUpdate = sendProxy('quit-and-install-updates', 0)
 
 /** Tell the main process to quit the app */
+export const restartForProfile = sendProxy('restart-for-profile', 0)
 export const quitApp = sendProxy('quit-app', 1)
 
 export const openQuicktypeStudio = sendProxy('open-quicktype-studio', 0)

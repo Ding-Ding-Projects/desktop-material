@@ -4,7 +4,7 @@ import { saveFolderKey } from '../../lib/save-folder'
 import {
   cancelProfileLocation,
   getProfileLocation,
-  quitApp,
+  restartForProfile,
   setProfileLocation,
   showOpenDialog,
 } from '../main-process-proxy'
@@ -59,7 +59,7 @@ export function ProfileFolderPreferences({ localize }: Props) {
       {current.pending && <>
         <p role="status">{localize('Next launch', '下次啟動')} · {current.pending}</p>
         <Button onClick={cancel}>{localize('Cancel pending change', '取消待處理更改')}</Button>
-        <Button onClick={() => quitApp(false)}>{localize('Close for restart', '關閉並準備重新啟動')}</Button>
+        <Button onClick={() => restartForProfile()}>{localize('Restart to apply', '重新啟動以套用')}</Button>
       </>}
       {current.result && <p role="status">{current.result}</p>}
     </>}
