@@ -1,4 +1,5 @@
 import * as React from 'react'
+import { ChunkAreaEditor, boundArea } from './minecraft-chunk-area'
 import { Button } from '../lib/button'
 import {
   cancelWorldGeneration,
@@ -7,8 +8,13 @@ import {
 } from '../main-process-proxy'
 
 export function WorldGeneration({ serverId }: { readonly serverId: string }) {
-  const [width, setWidth] = React.useState(100)
-  const [depth, setDepth] = React.useState(100)
+  const [area, setArea] = React.useState({
+    x: -50,
+    z: -50,
+    width: 100,
+    depth: 100,
+  })
+  const { width, depth } = area
   const [seed, setSeed] = React.useState('')
   const [format, setFormat] = React.useState<'folder' | 'zip'>('folder')
   const [running, setRunning] = React.useState(false)
@@ -43,8 +49,7 @@ export function WorldGeneration({ serverId }: { readonly serverId: string }) {
     setStatus('Choose an output folder.')
     try {
       const destination = await generateMinecraftWorld(serverId, {
-        width,
-        depth,
+        ...area,
         seed,
         format,
       })
@@ -64,11 +69,12 @@ export function WorldGeneration({ serverId }: { readonly serverId: string }) {
     <details>
       <summary>Generate and export world</summary>
       <p>
-        Official Java 1.21.4, with Java 21 and an accepted EULA. Generates
-        terrain around chunk (0, 0) in a separate local server.
+        Official Java 1.21.4, with Java 21 and an accepted EULA. Generates the
+        selected terrain in a separate local server.
       </p>
       <fieldset disabled={running}>
         <legend>Generation area</legend>
+        <ChunkAreaEditor area={area} change={setArea} disabled={running} />
         <label>
           Width (chunks){' '}
           <input
@@ -76,7 +82,9 @@ export function WorldGeneration({ serverId }: { readonly serverId: string }) {
             min={1}
             max={100}
             value={width}
-            onChange={e => setWidth(Number(e.target.value))}
+            onChange={e =>
+              setArea(boundArea({ ...area, width: Number(e.target.value) }))
+            }
           />
         </label>
         <label>
@@ -86,7 +94,9 @@ export function WorldGeneration({ serverId }: { readonly serverId: string }) {
             min={1}
             max={100}
             value={depth}
-            onChange={e => setDepth(Number(e.target.value))}
+            onChange={e =>
+              setArea(boundArea({ ...area, depth: Number(e.target.value) }))
+            }
           />
         </label>
         <p>

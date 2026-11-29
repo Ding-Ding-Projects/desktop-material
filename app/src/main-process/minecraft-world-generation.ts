@@ -51,9 +51,8 @@ async function manifest(root: string, relative = ''): Promise<string[]> {
   return rows.sort()
 }
 
-async function verifyRegionChunks(world: string, width: number, depth: number) {
-  const x0 = -Math.floor(width / 2)
-  const z0 = -Math.floor(depth / 2)
+async function verifyRegionChunks(world: string, area: IWorldGeneration) {
+  const { x: x0, z: z0, width, depth } = area
   const headers = new Map<string, { bytes: Buffer; size: number }>()
   for (let x = x0; x < x0 + width; x++) {
     for (let z = z0; z < z0 + depth; z++) {
@@ -160,11 +159,9 @@ async function generate(
       check()
       await pause(250)
     }
-    send(
-      'execute positioned 0 0 0 positioned over motion_blocking_no_leaves run setworldspawn ~ ~ ~'
-    )
-    const x0 = -Math.floor(options.width / 2)
-    const z0 = -Math.floor(options.depth / 2)
+    const { x: x0, z: z0 } = options
+    const centerX = x0 + Math.floor(options.width / 2)
+    const centerZ = z0 + Math.floor(options.depth / 2)
     let completed = 0
     for (let x = x0; x < x0 + options.width; x += 8) {
       for (let z = z0; z < z0 + options.depth; z += 8) {
@@ -190,6 +187,20 @@ async function generate(
           }
           send('execute ' + conditions.join(' ') + ' run say ' + marker)
           await pause(500)
+        }
+        if (
+          centerX >= x &&
+          centerX <= xmax &&
+          centerZ >= z &&
+          centerZ <= zmax
+        ) {
+          send(
+            'execute positioned ' +
+              centerX * 16 +
+              ' 0 ' +
+              centerZ * 16 +
+              ' positioned over motion_blocking_no_leaves run setworldspawn ~ ~ ~'
+          )
         }
         send('forceload remove all')
         completed += conditions.length
@@ -233,6 +244,9 @@ export async function exportGeneratedWorld(
     ![options.width, options.depth].every(
       n => Number.isInteger(n) && n >= 1 && n <= 100
     ) ||
+    ![options.x, options.z].every(n => Number.isInteger(n) && n >= -128) ||
+    options.x + options.width > 128 ||
+    options.z + options.depth > 128 ||
     !['folder', 'zip'].includes(options.format) ||
     !/^[a-zA-Z0-9 -]{0,64}$/.test(options.seed)
   ) {
@@ -290,7 +304,7 @@ export async function exportGeneratedWorld(
     if (!(await stat(Path.join(world, 'level.dat'))).size) {
       throw new Error('Generated world metadata is empty.')
     }
-    await verifyRegionChunks(world, options.width, options.depth)
+    await verifyRegionChunks(world, options)
     const original = await manifest(world)
     outputStage = await mkdtemp(Path.join(parent, '.world-export-'))
     const checkFolder = Path.join(outputStage, 'world')
