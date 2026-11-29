@@ -1,5 +1,6 @@
 import * as React from 'react'
 import { createHash } from 'crypto'
+import { DrawingChange, DrawingHistory } from '../../lib/drawing-history'
 import {
   DrawingRecord,
   DrawingTool,
@@ -170,6 +171,10 @@ function DrawingBoard({
   )
   const [menu, setMenu] = React.useState<DrawingTool | null>(null)
   const persisted = React.useRef(initial.record)
+  const history = React.useMemo(
+    () => new DrawingHistory(storageKey),
+    [storageKey]
+  )
   function storePreference(key: string, value: string) {
     try {
       localStorage.setItem('drawing-studio:toolbar:' + key, value)
@@ -199,7 +204,7 @@ function DrawingBoard({
     marks.length === 0
       ? 'Empty sketch. Drag to draw.'
       : `Sketch with ${marks.length} ${marks.length === 1 ? 'stroke' : 'strokes'}.`
-  function save(next: DrawingRecord) {
+  function save(next: DrawingRecord, action: DrawingChange) {
     if (isAppearanceTargetBlocked(drawingSurfaceId)) {
       setMessage('Unlock the drawing surface before editing.')
       return
@@ -222,7 +227,9 @@ function DrawingBoard({
         return
       }
       localStorage.setItem(storageKey, encoded)
+      const previous = persisted.current
       persisted.current = next
+      history.record(previous, next, action)
       setMessage('')
     } catch {
       setMessage('Drawing is in memory only. Export before closing.')
@@ -233,10 +240,13 @@ function DrawingBoard({
       setMessage('Drawing history is full. Undo before drawing again.')
       return
     }
-    save({
-      marks: [...record.marks.slice(0, record.cursor), mark],
-      cursor: record.cursor + 1,
-    })
+    save(
+      {
+        marks: [...record.marks.slice(0, record.cursor), mark],
+        cursor: record.cursor + 1,
+      },
+      mark === null ? 'Clear drawing' : 'Add drawing stroke'
+    )
   }
   function sample(
     e: React.PointerEvent<SVGSVGElement>,
@@ -331,12 +341,12 @@ function DrawingBoard({
   }
   const undo = () => {
     if (record.cursor > 0) {
-      save({ ...record, cursor: record.cursor - 1 })
+      save({ ...record, cursor: record.cursor - 1 }, 'Undo drawing edit')
     }
   }
   const redo = () => {
     if (record.cursor < record.marks.length) {
-      save({ ...record, cursor: record.cursor + 1 })
+      save({ ...record, cursor: record.cursor + 1 }, 'Redo drawing edit')
     }
   }
   return (

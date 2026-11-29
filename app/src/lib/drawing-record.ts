@@ -35,8 +35,19 @@ export function loadDrawing(key: string): DrawingRecord {
   if (raw.length > 4000000) {
     throw new Error('Drawing exceeds storage limit')
   }
-  const record: DrawingRecord = JSON.parse(raw)
-  if (
+  const record: unknown = JSON.parse(raw)
+  if (!isDrawingRecord(record)) {
+    throw new Error('Unreadable drawing')
+  }
+  return record
+}
+
+export function isDrawingRecord(value: unknown): value is DrawingRecord {
+  if (value === null || typeof value !== 'object') {
+    return false
+  }
+  const record = value as DrawingRecord
+  return !(
     !Array.isArray(record.marks) ||
     record.marks.length > maxMarks ||
     !Number.isInteger(record.cursor) ||
@@ -67,10 +78,7 @@ export function loadDrawing(key: string): DrawingRecord {
               p[2] <= 1e12
           ))
     )
-  ) {
-    throw new Error('Unreadable drawing')
-  }
-  return record
+  )
 }
 
 export function visibleMarks(record: DrawingRecord): ReadonlyArray<Mark> {
