@@ -32,6 +32,7 @@ interface IGlobalIgnoreEditorProps {
 interface IGlobalIgnoreEditorState {
   readonly path: string
   readonly contents: string
+  readonly beforeStarter: string | null
   readonly loading: boolean
   readonly saving: boolean
   readonly exists: boolean
@@ -81,6 +82,7 @@ export class GlobalIgnoreEditor extends React.Component<
     this.state = {
       path: '',
       contents: '',
+      beforeStarter: null,
       loading: true,
       saving: false,
       exists: false,
@@ -135,6 +137,7 @@ export class GlobalIgnoreEditor extends React.Component<
     this.setState({
       path: document.path,
       contents: document.contents,
+      beforeStarter: null,
       exists: document.exists,
       configured: document.configured,
       loading: false,
@@ -190,21 +193,19 @@ export class GlobalIgnoreEditor extends React.Component<
     })
 
   private onContentsChanged = (contents: string) =>
-    this.setState({ contents, status: null, error: null })
+    this.setState({ contents, beforeStarter: null, status: null, error: null })
 
-  private addEditorRules = () =>
-    this.setState(state => ({
-      contents: appendRules(state.contents, CommonEditorRules),
-      status: null,
-      error: null,
-    }))
+  private applyStarter = (rules: ReadonlyArray<string>) => {
+    this.setState(state => {
+      const contents = appendRules(state.contents, rules)
+      return contents === state.contents
+        ? null
+        : { contents, beforeStarter: state.contents, status: null, error: null }
+    })
+  }
 
-  private addOSRules = () =>
-    this.setState(state => ({
-      contents: appendRules(state.contents, CommonOSRules),
-      status: null,
-      error: null,
-    }))
+  private addEditorRules = () => this.applyStarter(CommonEditorRules)
+  private addOSRules = () => this.applyStarter(CommonOSRules)
 
   public render() {
     const busy = this.state.loading || this.state.saving
@@ -339,6 +340,25 @@ export class GlobalIgnoreEditor extends React.Component<
             />
           </Button>
         </div>
+
+        <p className="settings-description">
+          {this.localizeText('Editor files', '編輯器檔案')}: {CommonEditorRules.join(', ')}
+          {' · '}
+          {this.localizeText('Operating system files', '作業系統檔案')}: {CommonOSRules.join(', ')}
+        </p>
+        {this.state.beforeStarter !== null && (
+          <Button
+            disabled={busy}
+            onClick={() => this.setState(state => ({
+              contents: state.beforeStarter ?? state.contents,
+              beforeStarter: null,
+              status: null,
+              error: null,
+            }))}
+          >
+            {this.localizeText('Undo last starter', '復原上次加入嘅範本')}
+          </Button>
+        )}
 
         <TextArea
           ariaLabel={translateForAccessibleName(

@@ -56,6 +56,7 @@ interface ITransientAccountSettingExplanation {
 }
 
 interface IAccountsProps {
+  readonly providerSignInOnly?: boolean
   readonly accounts: ReadonlyArray<Account>
 
   readonly onDotComSignIn: () => void
@@ -177,6 +178,15 @@ export class Accounts extends React.Component<IAccountsProps, IAccountsState> {
   }
 
   public render() {
+    if (this.props.providerSignInOnly) {
+      return (
+        <>
+          {this.renderGitLabAccounts()}
+          {this.renderBitbucketAccounts()}
+        </>
+      )
+    }
+
     return (
       <DialogContent className="accounts-tab">
         <section className="account-section" aria-labelledby="dotcom-accounts">
@@ -605,7 +615,7 @@ export class Accounts extends React.Component<IAccountsProps, IAccountsState> {
               this.state.gitLabToken.length === 0
             }
           >
-            {loading ? 'Connecting…' : 'Sign in to GitLab'}
+            {loading ? this.localize('Connecting…', '連線中…') : this.localize('Sign in to GitLab', '登入 GitLab')}
           </Button>
         </div>
         {this.renderProviderError('gitlab')}
@@ -692,7 +702,7 @@ export class Accounts extends React.Component<IAccountsProps, IAccountsState> {
               this.state.bitbucketAppPassword.length === 0
             }
           >
-            {loading ? 'Connecting…' : 'Add Bitbucket account'}
+            {loading ? this.localize('Connecting…', '連線中…') : this.localize('Add Bitbucket account', '新增 Bitbucket 帳戶')}
           </Button>
         </div>
         {this.renderProviderError('bitbucket')}

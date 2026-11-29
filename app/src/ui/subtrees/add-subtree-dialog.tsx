@@ -24,8 +24,7 @@ import {
   accountMatchesCloneTab,
   CloneableRepositoryFilterList,
 } from '../clone-repository'
-import { PopupType } from '../../models/popup'
-import { PreferencesTab } from '../../models/preferences'
+import { Accounts } from '../preferences/accounts'
 
 type HostedTab =
   | CloneRepositoryTab.DotCom
@@ -323,11 +322,6 @@ export class AddSubtreeDialog extends React.Component<
   private signInDotCom = () => this.props.dispatcher.showDotComSignInDialog()
   private signInEnterprise = () =>
     this.props.dispatcher.showEnterpriseSignInDialog()
-  private signInProvider = () =>
-    this.props.dispatcher.showPopup({
-      type: PopupType.Preferences,
-      initialSelectedTab: PreferencesTab.Accounts,
-    })
 
   private renderSignIn(tab: HostedTab) {
     switch (tab) {
@@ -346,13 +340,24 @@ export class AddSubtreeDialog extends React.Component<
         )
       case CloneRepositoryTab.Providers:
         return (
-          <CallToAction
-            actionTitle="Add provider account"
-            onAction={this.signInProvider}
-          >
-            Add a GitLab or Bitbucket account in Settings to browse its
-            repositories.
-          </CallToAction>
+          <Accounts
+            providerSignInOnly={true}
+            accounts={this.props.accounts}
+            onDotComSignIn={this.signInDotCom}
+            onEnterpriseSignIn={this.signInEnterprise}
+            onProviderSignIn={async (provider, endpoint, credential) => {
+              const account = await this.props.dispatcher.authenticateProviderWithToken(
+                provider, endpoint, credential
+              )
+              if (this.mounted) {
+                this.props.onRefreshRepositories(account)
+              }
+              return account
+            }}
+            onLogout={account => this.props.dispatcher.removeAccount(account)}
+            onMakeActive={account => this.props.dispatcher.promoteAccount(account)}
+            onOpenInBrowser={url => this.props.dispatcher.openInBrowser(url)}
+          />
         )
     }
   }
