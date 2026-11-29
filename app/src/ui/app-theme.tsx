@@ -237,6 +237,7 @@ export class AppTheme extends React.PureComponent<IAppThemeProps> {
       left.monospaceFont === right.monospaceFont &&
       left.motion === right.motion &&
       left.motionSpeed === right.motionSpeed &&
+      JSON.stringify(left.motionEditor) === JSON.stringify(right.motionEditor) &&
       motionSurfacesEqual(left.motionSurfaces, right.motionSurfaces) &&
       left.toolbarLabels === right.toolbarLabels &&
       left.toolbarDensity === right.toolbarDensity &&

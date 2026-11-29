@@ -1,9 +1,11 @@
+import { IMotionEditor, motionKinds } from '../../models/motion-profile'
 import {
   MotionLevelPreference,
   MotionSurface,
   MotionSurfaceSwitches,
   ResolvedMotionLevel,
   motionDurations,
+  normalizeMotionSpeed,
   motionSurfaces,
   resolveMotionLevel,
 } from '../../models/motion-settings'
@@ -13,6 +15,8 @@ export const MotionBodyAttributes = [
   'data-dm-motion',
   'data-dm-motion-preference',
   'data-dm-motion-off',
+  'data-dm-motion-edited',
+  'data-dm-motion-disabled',
 ] as const
 
 export const MotionCustomProperties = [
@@ -65,6 +69,7 @@ export function onSystemMotionPreferenceChanged(
 
 export interface IMotionAppearance {
   readonly motion: MotionLevelPreference
+  readonly motionEditor?: IMotionEditor
   readonly motionSpeed: number
   readonly motionSurfaces: MotionSurfaceSwitches
 }
@@ -94,6 +99,25 @@ export function applyMotionToBody(
     surface => appearance.motionSurfaces[surface] === false
   )
 
+  const edited = appearance.motionEditor?.active ?? {}
+  body.setAttribute('data-dm-motion-edited', Object.keys(edited).join(' '))
+  body.setAttribute('data-dm-motion-disabled', motionKinds.filter(kind => edited[kind]?.enabled === false).join(' '))
+  for (const kind of motionKinds) {
+    const step = edited[kind]
+    const prefix = '--dm-edit-' + kind + '-'
+    if (!step) {
+      clearKind(body, prefix)
+      continue
+    }
+    const enabled = step.enabled && level !== 'reduced'
+    const speed = normalizeMotionSpeed(appearance.motionSpeed) * (level === 'calm' ? 1.5 : 1)
+    body.style.setProperty(prefix + 'duration', enabled ? Math.max(1, Math.round(step.duration / speed)) + 'ms' : '0.01ms')
+    body.style.setProperty(prefix + 'delay', enabled ? step.delay / speed + 'ms' : '0ms')
+    body.style.setProperty(prefix + 'stagger', enabled ? step.stagger / speed + 'ms' : '0ms')
+    body.style.setProperty(prefix + 'distance', enabled ? step.distance + 'px' : '0px')
+    body.style.setProperty(prefix + 'scale', enabled ? String(step.scale) : '1')
+    body.style.setProperty(prefix + 'curve', 'cubic-bezier(' + step.curve.join(',') + ')')
+  }
   body.setAttribute('data-dm-motion', level)
   body.setAttribute('data-dm-motion-preference', appearance.motion)
   if (offSurfaces.length > 0) {
@@ -108,7 +132,14 @@ export function applyMotionToBody(
   return { level, offSurfaces }
 }
 
+function clearKind(body: HTMLElement, prefix: string) {
+  for (const field of ['duration', 'delay', 'stagger', 'distance', 'scale', 'curve']) {
+    body.style.removeProperty(prefix + field)
+  }
+}
+
 export function clearMotionFromBody(body: HTMLElement) {
+  for (const kind of motionKinds) { clearKind(body, '--dm-edit-' + kind + '-') }
   for (const attribute of MotionBodyAttributes) {
     body.removeAttribute(attribute)
   }

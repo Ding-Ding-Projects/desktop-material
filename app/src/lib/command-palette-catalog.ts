@@ -3167,7 +3167,7 @@ export const CommandPaletteCatalog: ReadonlyArray<IPaletteCommand> = [
     title: "Edit the app's appearance",
     titleKey: 'palette.editAppAppearance',
     group: 'App',
-    keywords: 'app appearance edit the',
+    keywords: 'app appearance edit motion animation transition editor easing cubic bezier duration delay stagger distance scale profile preview',
     home: {
       kind: 'surface',
       labelKey: 'commandPalette.homeSidebar',

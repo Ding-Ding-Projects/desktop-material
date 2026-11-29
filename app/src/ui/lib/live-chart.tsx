@@ -147,6 +147,7 @@ export class LiveChart extends React.Component<
           {points.length > 1 && (
             <polyline
               className="live-chart-line"
+              pathLength={1}
               points={points.map(p => `${p.x},${p.y}`).join(' ')}
             />
           )}

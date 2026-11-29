@@ -1,0 +1,80 @@
+@keyframes dmProfileDraw {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes dmProfileEntry {
+  from { opacity: 0; translate: 0 var(--dm-entry-distance); scale: var(--dm-entry-scale); }
+  to { opacity: 1; translate: 0 0; scale: 1; }
+}
+
+// Only explicitly edited kinds override the shipped motion. Surface switches
+// and the global reduced-motion signal retain precedence.
+@mixin profile-timing($kind) {
+  animation-duration: var(--dm-edit-#{$kind}-duration) !important;
+  transition-duration: var(--dm-edit-#{$kind}-duration) !important;
+  animation-timing-function: var(--dm-edit-#{$kind}-curve) !important;
+  transition-timing-function: var(--dm-edit-#{$kind}-curve) !important;
+  animation-delay: var(--dm-edit-#{$kind}-delay) !important;
+  transition-delay: var(--dm-edit-#{$kind}-delay) !important;
+  --dm-entry-distance: var(--dm-edit-#{$kind}-distance);
+  --dm-entry-scale: var(--dm-edit-#{$kind}-scale);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @each $kind, $surface, $selector in
+    (page, tabs, '[role="tabpanel"]'),
+    (list, lists, '.foldout[data-dm-just-opened] .list-item'),
+    (card, lists, '.actions-cache-card'),
+    (dialog, dialogs, 'dialog[open]'),
+    (menu, dialogs, '[role="menu"]'),
+    (sheet, dialogs, '.popover-component'),
+    (tooltip, dialogs, '[role="tooltip"]'),
+    (toast, dialogs, ':is(.md3-toast, .toast-notification)'),
+    (switch, lists, '[role="switch"]'),
+    (chart, charts, '.live-chart-line'),
+    (progress, charts, '[role="progressbar"]'),
+    (pulse, charts, '.live-chart-dot-live'),
+    (tab, tabs, '[role="tab"]'),
+    (hover, lists, '.toolbar-button > button:hover') {
+    body[data-dm-motion-disabled~='#{$kind}'] #{$selector} {
+      animation: none !important;
+      transition: none !important;
+    }
+    body[data-dm-motion-edited~='#{$kind}']:not([data-dm-motion='reduced']):not([data-dm-motion-off~='#{$surface}']) #{$selector} {
+      @include profile-timing($kind);
+      @if index((page, list, card, menu, tooltip, toast), $kind) {
+        animation-name: dmProfileEntry;
+      }
+      @if $kind == chart {
+        stroke-dasharray: 1;
+        animation-name: dmProfileDraw;
+      }
+      @if $kind == pulse {
+        animation-iteration-count: 1;
+      }
+      @if $kind == hover {
+        translate: 0 calc(-1 * var(--dm-entry-distance));
+        scale: var(--dm-entry-scale);
+        transition-property: translate, scale, background-color;
+      }
+      @if $kind == list {
+        @for $row from 1 through 10 {
+          &:nth-child(#{$row}) {
+            animation-delay: calc(var(--dm-edit-list-delay) + #{$row - 1} * var(--dm-edit-list-stagger)) !important;
+          }
+        }
+      }
+    }
+  }
+}
+
+.motion-profile-editor {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+
+  label, .motion-profile-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .motion-profile-preview { display: flex; gap: 8px; padding: 12px; overflow: hidden; }
+  .motion-profile-preview span { background: var(--text-color); width: 16px; height: 16px; border-radius: 4px; }
+}

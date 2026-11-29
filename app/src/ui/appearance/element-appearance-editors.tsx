@@ -1,5 +1,6 @@
 /* eslint-disable react/jsx-no-bind -- controlled editor callbacks capture the current owner value */
 import * as React from 'react'
+import { MotionProfileEditor } from './motion-profile-editor'
 
 import { t } from '../../lib/i18n'
 import { IAppIdentityCustomization } from '../../models/app-identity'
@@ -59,6 +60,7 @@ export type IAppWorkspaceAppearance = Pick<
   | 'motion'
   | 'motionSpeed'
   | 'motionSurfaces'
+  | 'motionEditor'
 >
 
 export type IUpdateProgressAppearance = Pick<
@@ -262,6 +264,7 @@ export function AppWorkspaceAppearanceEditor(
           onChange={(motion: MotionPreference) => update({ motion })}
         />
       </div>
+      <MotionProfileEditor reduced={props.value.motion === 'reduced'} speed={props.value.motionSpeed} value={props.value.motionEditor} onChange={motionEditor => update({ motionEditor })} />
       <MotionSpeedControl
         value={props.value.motionSpeed}
         disabled={props.value.motion === 'reduced'}

@@ -1,3 +1,4 @@
+import { IMotionEditor, normalizeMotionEditor } from './motion-profile'
 import {
   AccentPalette,
   DefaultAppearanceCustomization,
@@ -141,6 +142,7 @@ export interface IAppWorkspaceAppearance {
   /** Speed multiplier for every animation; 1 is the design speed. */
   readonly motionSpeed: number
   /** Per-surface switches; an off surface takes the reduced path. */
+  readonly motionEditor?: IMotionEditor
   readonly motionSurfaces: MotionSurfaceSwitches
 }
 
@@ -253,6 +255,7 @@ export const DefaultProfileAppearanceElementSettings: IProfileAppearanceElementS
       uiFont: DefaultAppearanceCustomization.uiFont,
       motion: DefaultAppearanceCustomization.motion,
       motionSpeed: DefaultAppearanceCustomization.motionSpeed,
+      motionEditor: DefaultAppearanceCustomization.motionEditor,
       motionSurfaces: DefaultAppearanceCustomization.motionSurfaces,
     },
     [ProfileAppearanceElementId.UpdateProgress]: {
@@ -320,6 +323,7 @@ export function splitProfileAppearance(
       uiFont: normalized.uiFont,
       motion: normalized.motion,
       motionSpeed: normalized.motionSpeed,
+      motionEditor: normalized.motionEditor,
       motionSurfaces: normalized.motionSurfaces,
     },
     [ProfileAppearanceElementId.UpdateProgress]: {
@@ -407,6 +411,7 @@ export function normalizeProfileAppearanceElement<
           DefaultAppearanceCustomization.motion
         ),
         motionSpeed: normalizeMotionSpeed(source.motionSpeed),
+        motionEditor: normalizeMotionEditor(source.motionEditor),
         motionSurfaces: normalizeMotionSurfaces(source.motionSurfaces),
       } as IProfileAppearanceElementSettings[K]
     case ProfileAppearanceElementId.UpdateProgress:

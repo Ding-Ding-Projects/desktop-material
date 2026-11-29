@@ -1,3 +1,4 @@
+import { IMotionEditor, normalizeMotionEditor, emptyMotionEditor } from './motion-profile'
 import {
   DefaultMotionSpeed,
   DefaultMotionSurfaceSwitches,
@@ -64,6 +65,7 @@ export interface IAppearanceCustomization {
   /** Speed multiplier for every animation; 1 is the design speed. */
   readonly motionSpeed: number
   /** Per-surface switches; an off surface takes the reduced path. */
+  readonly motionEditor?: IMotionEditor
   readonly motionSurfaces: MotionSurfaceSwitches
   readonly toolbarLabels: ToolbarLabelPreference
   readonly toolbarDensity: DensityPreference
@@ -171,6 +173,7 @@ export const DefaultAppearanceCustomization: IAppearanceCustomization = {
   monospaceFont: 'platform',
   motion: 'system',
   motionSpeed: DefaultMotionSpeed,
+  motionEditor: emptyMotionEditor,
   motionSurfaces: DefaultMotionSurfaceSwitches,
   toolbarLabels: 'auto',
   toolbarDensity: 'comfortable',
@@ -284,6 +287,7 @@ export function normalizeAppearanceCustomization(
       ? source.motion
       : defaults.motion,
     motionSpeed: normalizeMotionSpeed(source.motionSpeed),
+    motionEditor: normalizeMotionEditor(source.motionEditor),
     motionSurfaces: normalizeMotionSurfaces(source.motionSurfaces),
     toolbarLabels: isOneOf(source.toolbarLabels, toolbarLabelPreferences)
       ? source.toolbarLabels

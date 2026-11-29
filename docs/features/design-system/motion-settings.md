@@ -94,3 +94,9 @@ only at the full and calm motion levels, and only for a moment after opening,
 so rows that appear later while scrolling are not animated again. The **Lists**
 switch turns it off with the rest of the list motion. Covered by a style test;
 not seen in a running build yet.
+
+## Edit individual transitions
+
+Open the workspace appearance editor, then expand **Animation and transition editor**. Select an element, choose its timing and easing, and replay the three-sample preview. Four sliders adjust the control points of the cubic Bézier curve. Reset an element to return it to the built-in stylesheet. Reset all elements keeps named profiles available.
+
+The editor offers four profiles and saves up to 24 named profiles in workspace appearance settings. Export writes the active overrides to a version 1 JSON file. Import accepts local profiles up to 32 KiB and preserves the active values when validation fails. The operating system and workspace reduced-motion preferences pause the preview.

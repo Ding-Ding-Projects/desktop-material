@@ -71,6 +71,11 @@ h2{margin:0;font-size:18px;font-weight:500;display:flex;align-items:center;gap:8
 <div class="prov" role="note" aria-label="Running version"><span class="ms" style="font-size:16px">verified</span><b>Desktop Material 4.0.1348</b><span>Har gow 蝦餃</span><span>Updated <code>2026-11-09 14:12:08 EST (UTC−05:00)</code></span><span style="flex:1"></span><button class="icon-btn" style="width:28px;height:28px" onClick="{{toggleDark}}" aria-label="Switch light and dark"><span class="ms" style="font-size:18px">contrast</span></button></div>
 <div class="wrap">
 <div class="bar"><div style="flex:1"><h1>Appearance · Motion</h1><p class="sub">Motion is an appearance value like theme and accent, so it persists, resets and follows schedules.</p></div><button class="btn tonal" onClick="{{celebrate}}"><span class="ms">upload</span>Drop a vocabulary JSON</button></div>
+<details class="card"><summary>Animation and transition editor</summary>
+<label>Starting distance <input type="range" min="0" max="48" value="{{distance}}" onInput="{{changeDistance}}"></label>
+<div style="height:60px;display:flex;align-items:center"><span style="{{sampleStyle}}" aria-hidden="true">●</span></div>
+<button class="btn tonal" onClick="{{toggleSample}}">Toggle sample position</button>
+</details>
 <div class="cols">
 <div class="card" style="flex:999 1 560px">
 <h2><span class="ms">animation</span>Motion level</h2>
@@ -106,12 +111,15 @@ h2{margin:0;font-size:18px;font-weight:500;display:flex;align-items:center;gap:8
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":960}}'>
 class Component extends DCLogic {
-  constructor(p){super(p);this.state={dark:false,lv:0,speed:100,lvl:false,sf:{dialogs:true,lists:true,tabs:true,charts:true,cele:true}};}
+  constructor(p){super(p);this.state={dark:false,distance:8,raised:false,lv:0,speed:100,lvl:false,sf:{dialogs:true,lists:true,tabs:true,charts:true,cele:true}};}
   renderVals(){
     const s=this.state;const k=100/s.speed;
     const L=[['Follow Windows','Uses the system animation setting',500,'cubic-bezier(.38,1.21,.22,1)'],['Full','Springs and staggers everywhere',500,'cubic-bezier(.38,1.21,.22,1)'],['Calm','Short fades, no overshoot',220,'cubic-bezier(.2,0,0,1)'],['Reduced','Instant changes, nothing pulses',1,'steps(1)']];
     const SF=[['dialogs','open_in_new','Dialogs and sheets','Spring in from the control that opened them'],['lists','list','Lists and rows','Inserts open their height, removals close it'],['tabs','tab','Tabs and panes','Indicator springs, panes slide toward the move'],['charts','show_chart','Live charts','Ease between samples, pulse the live dot'],['cele','celebration','Celebrations','Level-up and dim sum surprise animations']];
     return {
+      distance:s.distance,changeDistance:e=>this.setState({distance:+e.target.value}),
+      toggleSample:()=>this.setState({raised:!s.raised}),
+      sampleStyle:'transition:translate '+(s.lv===3||matchMedia('(prefers-reduced-motion: reduce)').matches?0:240*k)+'ms;translate:0 '+(s.raised?-s.distance:0)+'px',
       rootClass:s.dark?'dark':'',toggleDark:()=>this.setState({dark:!s.dark}),
       levels:L.map((l,i)=>({label:l[0],hint:l[1],dur:(l[2]*k*2)+'ms',ease:l[3],on:s.lv===i,cls:'lvo'+(s.lv===i?' on':''),pick:()=>this.setState({lv:i})})),
       speed:s.speed,speedTxt:(s.speed/100).toFixed(1)+'×',onSpeed:e=>this.setState({speed:+e.target.value}),
