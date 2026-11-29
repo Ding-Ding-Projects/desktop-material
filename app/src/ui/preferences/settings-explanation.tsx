@@ -1,4 +1,5 @@
 import * as React from 'react'
+import { MaterialSymbol } from '../lib/material-symbol'
 import { getPersistedLanguageMode } from '../../lib/i18n'
 
 export type SettingValueProvenance =
@@ -58,6 +59,7 @@ export function SettingExplanation(
   props: ISettingExplanationProps
 ): JSX.Element {
   const ids = settingExplanationDescriptionIds(props.settingId)
+  const [expanded, setExpanded] = React.useState(false)
   return (
     <div
       className="setting-explanation"
@@ -65,10 +67,26 @@ export function SettingExplanation(
       data-setting-instance-id={props.settingId}
       data-setting-provenance={props.source}
     >
-      <details className="setting-explanation__details">
-        <summary>{props.summary}</summary>
-        <p id={ids.explanationId}>{props.explanation}</p>
-      </details>
+      <button
+        type="button"
+        aria-expanded={expanded}
+        aria-controls={ids.explanationId}
+        aria-describedby={ids.explanationId}
+        title={props.summary}
+        style={{ minWidth: 48, minHeight: 48 }}
+        onClick={() => setExpanded(!expanded)}
+        onKeyDown={event => {
+          if (expanded && event.key === 'Escape') {
+            event.stopPropagation()
+            setExpanded(false)
+          }
+        }}
+      >
+        <MaterialSymbol name="info" size={18} /> {props.summary}
+      </button>
+      <p hidden={!expanded} id={ids.explanationId}>
+        {props.explanation}
+      </p>
       <p id={ids.provenanceId} className="setting-explanation__provenance">
         {props.provenance}
       </p>
