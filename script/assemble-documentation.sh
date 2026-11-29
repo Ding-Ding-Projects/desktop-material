@@ -83,7 +83,9 @@ pandoc docs/README.md \
   --variable docsroot="" \
   --variable pageurl="https://ding-ding-projects.github.io/desktop-material/docs/README.html" \
   --output _site/docs/README.html
-cp docs/index.html _site/docs/index.html
+revision="$(git rev-parse HEAD)"
+updated="$(git show -s --format=%cI "$revision")"
+sed "s|<!-- documentation-build -->|<p class='documentation-build'><span data-i18n='sourceRevision'>Source revision</span> <code>$revision</code> · <span data-i18n='sourceUpdated'>Updated</span> <time datetime='$updated'>$updated</time></p>|" docs/index.html > _site/docs/index.html
 mkdir -p _site/docs/assets/site
 cp -R docs/assets/site/. _site/docs/assets/site/
 test -f _site/docs/README.html
