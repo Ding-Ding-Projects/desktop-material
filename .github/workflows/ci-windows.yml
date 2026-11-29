@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
     inputs:
       runner_mode:
-        description: Runner pool for the Windows desktop jobs
+        description: Runner preference for Windows x64; arm64 uses the hosted image
         required: true
         default: cloud
         type: choice
@@ -60,12 +60,51 @@ defaults:
     shell: powershell -NoProfile -ExecutionPolicy Bypass -Command ". '{0}'"
 
 jobs:
+  select_runner:
+    name: Verify requested self-hosted Windows capacity
+    if: >-
+      github.event_name == 'workflow_dispatch' && github.ref ==
+      'refs/heads/main' && github.repository == 'Ding-Ding-Projects/desktop-material' &&
+      inputs.runner_mode == 'self-hosted'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    permissions:
+      actions: read
+    outputs:
+      available: ${{ steps.inventory.outputs.available }}
+    steps:
+      - name: Inspect repository runner labels and availability
+        id: inventory
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          APPROVED_WINDOWS_RUNNER_ID: ${{ vars.DESKTOP_MATERIAL_WINDOWS_RUNNER_ID }}
+        run: |
+          if ! [[ "$APPROVED_WINDOWS_RUNNER_ID" =~ ^[1-9][0-9]*$ ]]; then
+            echo 'No approved runner identity is configured. Using the hosted Windows image.'
+          elif ! compatible=$(timeout 20s gh api --paginate \
+            "repos/$GITHUB_REPOSITORY/actions/runners?per_page=100" --jq '
+              .runners[] as $runner | $runner |
+              [.labels[].name | ascii_downcase] as $labels |
+              ["self-hosted", "windows", "x64", "desktop-material-windows-local"] - $labels |
+              select(length == 0) | [$runner.id, $runner.status, $runner.busy] | @tsv
+            ' 2>/dev/null); then
+            echo 'Runner inventory was unavailable. Using the hosted Windows image.'
+          elif [ "$compatible" = "$(printf '%s\tonline\tfalse' "$APPROVED_WINDOWS_RUNNER_ID")" ]; then
+            echo 'available=true' >> "$GITHUB_OUTPUT"
+            echo 'An idle, compatible Windows x64 runner was verified.'
+            exit 0
+          else
+            echo 'No unique, idle, approved Windows x64 runner was listed. Using the hosted Windows image.'
+          fi
+          echo 'available=false' >> "$GITHUB_OUTPUT"
   build:
     name: Build and package Windows ${{ matrix.arch }}
+    needs: select_runner
+    if: ${{ !cancelled() }}
     runs-on:
-      ${{ github.event_name == 'workflow_dispatch' && github.ref ==
-      'refs/heads/main' && inputs.runner_mode == 'self-hosted' &&
-      fromJSON('["self-hosted","Windows","X64","desktop-material-windows-local"]')
+      ${{ matrix.arch == 'x64' && needs.select_runner.outputs.available ==
+      'true' && fromJSON('["self-hosted","Windows","X64","desktop-material-windows-local"]')
       || 'windows-2022' }}
     timeout-minutes: 90
     permissions:
