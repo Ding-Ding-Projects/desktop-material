@@ -111,11 +111,12 @@ families, and multiple requirements can reference the same family.
 
 | Review state | Requirements | Meaning |
 | --- | ---: | --- |
-| Evidence candidate | 111 | An existing evidence family or source reference can be used in the next review. |
+| Verified | 1 | The named requirement was verified at the recorded observation. |
+| Evidence candidate | 110 | An existing evidence family or source reference can be used in the next review. |
 | Pending review | 4 | The requirement still needs source mapping, implementation, or verification. |
 | Outside product scope | 11 | The row records the specific product or condition that puts it outside this scope. |
 
-The crosswalk grants no completion credit. Its scope labels identify owning
+Completion credit requires recorded verification of the named scope. Scope labels identify owning
 surfaces for follow-up. Each owning surface still needs independent implementation
 and verification, including platform-specific equivalents where required.
 Use the evidence-family IDs to match records in the evidence manifest.
@@ -220,7 +221,7 @@ The pending table covers rows still awaiting first usable proof or a decision on
 | `feature-articles` | documentation | Evidence candidate |
 | `vendored-fonts` | documentation, application, repository | Evidence candidate |
 | `shared-link-embed` | repository, documentation | Evidence candidate |
-| `homepage-link` | repository, documentation | Evidence candidate |
+| `homepage-link` | repository, documentation | Verified. See the dated homepage readback below. |
 | `vocabulary-unlock-boundary` | documentation, application | Outside product scope. The public documentation remains anonymous and carries no private mapping. |
 | `portable-documentation-companion` | documentation, repository | Evidence candidate |
 | `documentation-pdf-edition` | documentation, repository | Evidence candidate |
@@ -265,6 +266,24 @@ The pending table covers rows still awaiting first usable proof or a decision on
 | `roblox-model-catalogue` | Separate product | Outside product scope. Desktop Material is not a Roblox game. |
 | `roblox-visual-realism` | Separate product | Outside product scope. Desktop Material is not a Roblox game. |
 
+
+### Homepage link verification
+
+On 2026-11-29 at 22:03 UTC, the GitHub About website field and the Pages
+configuration both returned
+[the exact HTTPS home URL](https://ding-ding-projects.github.io/desktop-material/).
+The README links to that URL near the top. Pages uses the workflow deployment
+configuration for `main`. The [observed deployment run](https://github.com/Ding-Ding-Projects/desktop-material/actions/runs/46313945308)
+published source revision `112d6b77b7cc2705763296d70e36dd065d17b776` successfully.
+
+The live home returned HTTP 200 without a redirect. Its 32 fixed, local asset
+references, including fonts reached through the home stylesheet, all returned
+HTTP 200 and nonempty content. The [documentation hub](https://ding-ding-projects.github.io/desktop-material/docs/)
+also returned HTTP 200, displayed that exact source revision, and served all 17
+checked hub assets, including its scripts, styles, search index, and regex
+worker. The requests resolved under the deployed `/desktop-material/` prefix.
+This observation verifies the homepage link and deployment path for the
+recorded deployment.
 
 ## Security and privacy
 
