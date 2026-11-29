@@ -232,6 +232,7 @@ jobs:
       needs.prepare_publication.result == 'success' && inputs.publish
     runs-on: ubuntu-latest
     permissions:
+      actions: read
       contents: write
     env:
       RELEASE_TARGET_SHA: ${{ needs.prepare.outputs.sha }}
@@ -267,6 +268,7 @@ jobs:
             ${{ secrets.RELEASE_TOKEN || secrets.ORG_TOKEN ||
             secrets.GITHUB_TOKEN }}
         run: |
+          node script/finalize-release-timing.mjs pending release-payload/release-notes.md
           set +e
           shopt -s nullglob
           assets=(release-payload/installers/* release-payload/docs/Desktop-Material-Documentation.pdf release-payload/docs/Desktop-Material-Rich-Editor-Source.tar.gz)
@@ -337,6 +339,16 @@ jobs:
               exit 1
             fi
           done
+
+      - name: Finalize exact workflow timing in release notes
+        env:
+          GH_TOKEN:
+            ${{ secrets.RELEASE_TOKEN || secrets.ORG_TOKEN ||
+            secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          node script/finalize-release-timing.mjs finalize release-payload/release-notes.md \
+            "Publish immutable GitHub Release"
 
       - name: Reconcile Latest to the newest main release
         shell: bash

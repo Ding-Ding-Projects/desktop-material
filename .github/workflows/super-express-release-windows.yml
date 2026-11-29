@@ -350,6 +350,7 @@ jobs:
             exit 1
           fi
           assets+=(release-payload/docs/Desktop-Material-Documentation.pdf release-payload/docs/Desktop-Material-Rich-Editor-Source.tar.gz)
+          node script/finalize-release-timing.mjs pending release-payload/release-notes.md
           echo 'staging_attempted=true' >> "$GITHUB_OUTPUT"
           gh release create "$RELEASE_TAG" \
             "${assets[@]}" \
@@ -506,60 +507,8 @@ jobs:
             secrets.GITHUB_TOKEN }}
         shell: bash
         run: |
-          workflow_started=''
-          workflow_completed=''
-          for _ in 1 2 3 4 5 6; do
-            jobs=$(gh api \
-              "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/jobs?per_page=100")
-            workflow_started=$(jq -r \
-              '[.jobs[].started_at | select(type == "string")] | min // empty' \
-              <<<"$jobs")
-            workflow_completed=$(jq -r '
-              [.jobs[].steps[]? |
-                select(.name == "Publish verified Windows release") |
-                .completed_at | select(type == "string")] | max // empty
-            ' <<<"$jobs")
-            if [[ "$workflow_started" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}T ]] &&
-              [[ "$workflow_completed" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}T ]]; then
-              break
-            fi
-            sleep 5
-          done
-          if [[ ! "$workflow_started" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}T ]] ||
-            [[ ! "$workflow_completed" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}T ]]; then
-            echo 'Exact first-job or release-publication timing is unavailable.' >&2
-            exit 1
-          fi
-          workflow_duration=$(node - "$workflow_started" "$workflow_completed" <<'NODE'
-          const started = Date.parse(process.argv[2])
-          const completed = Date.parse(process.argv[3])
-          if (!Number.isFinite(started) || !Number.isFinite(completed) || completed < started) {
-            process.exit(1)
-          }
-          const seconds = Math.floor((completed - started) / 1000)
-          const hh = String(Math.floor(seconds / 3600)).padStart(2, '0')
-          const mm = String(Math.floor((seconds % 3600) / 60)).padStart(2, '0')
-          const ss = String(seconds % 60).padStart(2, '0')
-          process.stdout.write(`${hh}:${mm}:${ss}`)
-          NODE
-          )
-          {
-            echo
-            echo '## Workflow timing'
-            echo
-            echo "- Workflow started: \`$workflow_started\`"
-            echo "- Workflow completed: \`$workflow_completed\`"
-            echo "- Workflow duration: \`$workflow_duration\`"
-          } >> release-payload/release-notes.md
-          gh release edit "$RELEASE_TAG" \
-            --repo "$GITHUB_REPOSITORY" \
-            --notes-file release-payload/release-notes.md
-
-          body=$(gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" \
-            --json body --jq .body)
-          grep -Fq -- "- Workflow started: \`$workflow_started\`" <<<"$body"
-          grep -Fq -- "- Workflow completed: \`$workflow_completed\`" <<<"$body"
-          grep -Fq -- "- Workflow duration: \`$workflow_duration\`" <<<"$body"
+          node script/finalize-release-timing.mjs finalize release-payload/release-notes.md \
+            "Publish verified Windows release"
 
           latest=$(gh release list --repo "$GITHUB_REPOSITORY" --limit 100 \
             --json tagName,isLatest \
@@ -569,9 +518,6 @@ jobs:
             exit 1
           fi
 
-          echo "workflow_started=$workflow_started" >> "$GITHUB_OUTPUT"
-          echo "workflow_completed=$workflow_completed" >> "$GITHUB_OUTPUT"
-          echo "workflow_duration=$workflow_duration" >> "$GITHUB_OUTPUT"
 
       - name: Reconcile this release as Latest
         id: reconcile_latest

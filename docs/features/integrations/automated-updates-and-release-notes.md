@@ -74,6 +74,19 @@ The first release has no previous tag, so it uses the exact target's reachable
 history with the same limits. A mismatched checkout, tag target, ancestry,
 provider response, Git object ID, or output bound stops publication.
 
+### Workflow timing
+
+Each publisher records the earliest job start and the successful publication
+step's completion from its GitHub Actions run attempt. The release notes show
+both UTC timestamps, their difference as `HH:mm:ss`, and a link to the
+matching run attempt. The same finalizer serves Express, Super Express, and
+Super Express Windows. It reads the published notes back before Latest
+promotion. When the service has yet to expose the required timestamps, the
+initial notes identify the timing as unavailable.
+
+For example, the recorded timestamps in v4.0.145201 match the first job and
+publication step in [run 44845504677](https://github.com/Ding-Ding-Projects/desktop-material/actions/runs/44845504677).
+
 ## In-app changelog export traceability
 
 The in-app changelog viewer exports the filtered history in both Markdown and
