@@ -1,3 +1,5 @@
+import './apply-profile-location'
+import { profileLocation, queueProfileLocation, cancelProfileLocation } from './profile-location'
 import '../lib/logging/main/install'
 
 import {
@@ -2056,6 +2058,9 @@ app.on('ready', () => {
    *
    * Returns null if filepath is undefined or if dialog is canceled.
    */
+  ipcMain.handle('get-profile-location', async () => profileLocation())
+  ipcMain.handle('set-profile-location', async (_, path, mode, save) => queueProfileLocation(path, mode, save))
+  ipcMain.handle('cancel-profile-location', async () => cancelProfileLocation())
   ipcMain.handle(
     'show-save-dialog',
     async (event, options) =>
