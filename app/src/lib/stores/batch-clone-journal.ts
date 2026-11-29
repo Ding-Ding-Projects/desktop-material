@@ -631,7 +631,7 @@ export type CloneDestinationInspection =
  * be retried; everything else requires explicit user review.
  */
 export async function inspectCloneDestination(
-  item: IBatchCloneItem | Pick<IBatchCloneItem, 'path' | 'url'>,
+  item: Pick<IBatchCloneItem, 'path' | 'url'>,
   { allowLocalChanges = false }: { readonly allowLocalChanges?: boolean } = {}
 ): Promise<CloneDestinationInspection> {
   try {

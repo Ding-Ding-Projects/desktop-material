@@ -1536,8 +1536,7 @@ describe('batch clone journal and recovery', () => {
 
       assert.equal(
         await inspectCloneDestination({
-          ...first,
-          name: 'unfinished',
+          url: first.url,
           path: repositoryPath,
         }),
         'review'
@@ -1573,8 +1572,7 @@ describe('batch clone journal and recovery', () => {
 
       assert.equal(
         await inspectCloneDestination({
-          ...first,
-          name: 'destination',
+          url: first.url,
           path: destinationPath,
         }),
         'review'
@@ -1587,8 +1585,7 @@ describe('batch clone journal and recovery', () => {
       )
       assert.equal(
         await inspectCloneDestination({
-          ...first,
-          name: 'child',
+          url: first.url,
           path: join(linkedBasePath, 'child'),
         }),
         'review'
@@ -1598,8 +1595,7 @@ describe('batch clone journal and recovery', () => {
       await writeFile(join(gitFilePath, '.git'), 'gitdir: ../target\n')
       assert.equal(
         await inspectCloneDestination({
-          ...first,
-          name: 'git-file-repository',
+          url: first.url,
           path: gitFilePath,
         }),
         'review'
