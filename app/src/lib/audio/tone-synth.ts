@@ -49,7 +49,7 @@ export class ToneSynth {
     try {
       // Autoplay policies can leave the context suspended until a gesture.
       if (context.state === 'suspended') {
-        void context.resume()
+        void context.resume().catch(() => undefined)
       }
       const now = context.currentTime
       const master = context.createGain()
@@ -80,7 +80,7 @@ export class ToneSynth {
   public dispose(): void {
     if (this.context !== null) {
       try {
-        void this.context.close()
+        void this.context.close().catch(() => undefined)
       } catch {
         // ignore
       }

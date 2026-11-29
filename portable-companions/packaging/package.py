@@ -27,6 +27,7 @@ for kind, label in [("documentation", "Documentation"), ("build", "Build")]:
         (project / "release.json").write_text(json.dumps({"kind": kind, "commit": commit}))
         resources = []
         if kind == "build":
+            shutil.copy2(repo / "docs/assets/site/action-sounds.js", project / "action-sounds.js")
             source = root / "source"
             write_snapshot(repo, commit, source)
             resources.extend([{"from": str(root / "source.pack"), "to": "source.pack"},

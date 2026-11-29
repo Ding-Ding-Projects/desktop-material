@@ -108,11 +108,11 @@ describe('audio-throttle decisions', () => {
     assert.strictEqual(d.speak, false)
   })
 
-  it('lets errors bypass cooldown and debounce', () => {
+  it('keeps error narration available while effects debounce', () => {
     const first = decide(enabled, InitialThrottleState, 'commit', 1000)
-    // Immediately after, an error should still fire both.
+    // Immediate errors remain spoken.
     const err = decide(enabled, first.next, 'error', 1000)
-    assert.strictEqual(err.playSfx, true)
+    assert.strictEqual(err.playSfx, false)
     assert.strictEqual(err.speak, true)
   })
 
@@ -155,19 +155,19 @@ describe('audio-throttle decisions', () => {
     assert.ok(ProgressSfxCooldownMs > SfxCategoryCooldownMs)
   })
 
-  it('treats a failed build/run as an always-audible essential cue', () => {
+  it('treats a failed build as essential for narration', () => {
     assert.strictEqual(isEssentialCategory('failed'), true)
     assert.strictEqual(isEssentialCategory('error'), true)
     assert.strictEqual(isEssentialCategory('succeeded'), false)
 
-    // Bypasses debounce/cooldown right after another cue.
+    // Narration can interrupt, but sound effects still debounce.
     const first = decide(enabled, InitialThrottleState, 'building', 1000)
     const failed = decide(enabled, first.next, 'failed', 1000)
-    assert.strictEqual(failed.playSfx, true)
+    assert.strictEqual(failed.playSfx, false)
     assert.strictEqual(failed.speak, true)
   })
 
-  it('keeps a failed build audible during quiet hours and reduced-motion', () => {
+  it('mutes failed build effects during quiet hours and reduced motion', () => {
     const quiet: IAudioSystemSettings = {
       ...enabled,
       quietHours: { enabled: true, startHour: 22, endHour: 8 },
@@ -180,7 +180,7 @@ describe('audio-throttle decisions', () => {
       1000,
       night
     )
-    assert.strictEqual(failedNight.playSfx, true)
+    assert.strictEqual(failedNight.playSfx, false)
 
     const reduced: IAudioEnvironment = { ...daytime, reducedMotion: true }
     const failedReduced = decide(
@@ -190,7 +190,7 @@ describe('audio-throttle decisions', () => {
       1000,
       reduced
     )
-    assert.strictEqual(failedReduced.playSfx, true)
+    assert.strictEqual(failedReduced.playSfx, false)
   })
 
   it('plays a distinct effect for push, pull and fetch without speaking fetch', () => {
@@ -204,7 +204,7 @@ describe('audio-throttle decisions', () => {
     assert.strictEqual(fetch.speak, false)
   })
 
-  it('mutes non-essential audio during quiet hours but keeps errors', () => {
+  it('mutes all effects during quiet hours and preserves error narration', () => {
     const quiet: IAudioSystemSettings = {
       ...enabled,
       quietHours: { enabled: true, startHour: 22, endHour: 8 },
@@ -214,7 +214,7 @@ describe('audio-throttle decisions', () => {
     assert.strictEqual(commit.playSfx, false)
     assert.strictEqual(commit.speak, false)
     const err = decide(quiet, InitialThrottleState, 'error', 1000, night)
-    assert.strictEqual(err.playSfx, true)
+    assert.strictEqual(err.playSfx, false)
     assert.strictEqual(err.speak, true)
   })
 
@@ -229,7 +229,7 @@ describe('audio-throttle decisions', () => {
     )
     assert.strictEqual(commit.playSfx, false)
     const err = decide(enabled, InitialThrottleState, 'error', 1000, reduced)
-    assert.strictEqual(err.playSfx, true)
+    assert.strictEqual(err.playSfx, false)
   })
 
   it('does not honor reduced-motion muting when the option is off', () => {

@@ -350,12 +350,14 @@ export class AudioCueStore {
   }
 
   /**
-   * Route a Build & Run lifecycle phase transition into its cue. Progress phases
-   * are rate-limited harder than terminal ones and a failed run is always
-   * audible (see `decideAudioActions`).
+   * Route a Build & Run lifecycle phase transition into its cue. Progress phases use longer cooldowns than terminal outcomes.
    */
   public handleBuildRunPhase(phase: BuildRunPhase): void {
     this.playForEvent(categoryForSfxEvent({ kind: 'build-run', phase }), null)
+  }
+
+  public handlePatchOutcome(success: boolean): void {
+    this.playForEvent(success ? 'success' : 'error', null)
   }
 
   /**

@@ -97,8 +97,8 @@ const SpeakableCategories: ReadonlySet<AudioCueCategory> =
   ])
 
 /**
- * Essential cues are always audible when SFX is enabled — they bypass cooldown,
- * debounce, quiet-hours and reduced-sound. A failed run counts as an error.
+ * Essential notifications may still be narrated. All sound effects respect
+ * quiet hours, reduced sound and cooldowns.
  */
 export function isEssentialCategory(category: AudioCueCategory): boolean {
   return category === 'error' || category === 'failed'
@@ -139,7 +139,7 @@ export function decideAudioActions(
 
   const essential = isEssentialCategory(event.category)
 
-  // Quiet hours and reduced-sound mute everything except essential (error) cues.
+  // Only essential narration may continue during a quiet window.
   const quiet = isWithinQuietHours(settings.quietHours, env.localHour)
   const reducedSound = settings.respectReducedMotion && env.reducedMotion
   if (!essential && (quiet || reducedSound)) {
@@ -150,15 +150,13 @@ export function decideAudioActions(
   let playSfx = false
   let lastSfxAtMs = state.lastSfxAtMs
   let lastAnySfxAtMs = state.lastAnySfxAtMs
-  if (settings.sfxEnabled && settings.sfxVolume > 0) {
+  if (!quiet && !reducedSound && settings.sfxEnabled && settings.sfxVolume > 0) {
     const neverPlayed = state.lastAnySfxAtMs === 0
     const lastForCategory = state.lastSfxAtMs[event.category] ?? 0
     const debounced =
-      !essential &&
       !neverPlayed &&
       nowMs - state.lastAnySfxAtMs < GlobalSfxDebounceMs
     const onCooldown =
-      !essential &&
       lastForCategory !== 0 &&
       nowMs - lastForCategory < sfxCooldownForCategory(event.category)
     if (!debounced && !onCooldown) {

@@ -1,3 +1,4 @@
+import { getAudioCueStore } from '../../lib/audio/audio-cue-store'
 import * as Path from 'path'
 import * as React from 'react'
 import {
@@ -426,6 +427,7 @@ export class RepositoryPatchSeries extends React.Component<
     } catch (error) {
       if (this.runId === id && this.mounted) {
         this.runId = null
+        getAudioCueStore().handlePatchOutcome(false)
         this.setBusy(false)
         this.setState({
           phase: 'failed',
@@ -473,6 +475,7 @@ export class RepositoryPatchSeries extends React.Component<
       return
     }
     if (event.state !== 'completed') {
+      getAudioCueStore().handlePatchOutcome(false)
       this.setBusy(false)
       this.setState({
         phase: 'failed',
@@ -507,6 +510,7 @@ export class RepositoryPatchSeries extends React.Component<
       await this.props.onRefreshRepository()
       if (this.mounted) {
         this.setBusy(false)
+        getAudioCueStore().handlePatchOutcome(true)
         this.setState({
           phase: 'completed',
           status:
@@ -522,6 +526,7 @@ export class RepositoryPatchSeries extends React.Component<
     } catch {
       if (this.mounted) {
         this.setBusy(false)
+        getAudioCueStore().handlePatchOutcome(false)
         this.setState({
           phase: 'failed',
           status: { key: 'patchSeries.refreshFailedStatus' },

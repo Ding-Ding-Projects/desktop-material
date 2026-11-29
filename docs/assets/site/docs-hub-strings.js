@@ -150,6 +150,7 @@
 
       prefsToggle: 'Display and language settings',
       prefsHeading: 'Display and language',
+      actionSounds: 'Action sounds',
       prefLang: 'Language mode',
       langEn: 'English',
       langYue: '廣東話',
@@ -613,6 +614,7 @@
 
       prefsToggle: '顯示同語言設定',
       prefsHeading: '顯示同語言',
+      actionSounds: '動作聲效',
       prefLang: '語言模式',
       langEn: 'English',
       langYue: '廣東話',

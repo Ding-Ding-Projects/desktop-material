@@ -642,6 +642,7 @@
 
   // ------------------------------------------------------------ clipboard
 
+  var cueCopy = window.bindActionSounds(document.getElementById('action-sounds'), 'dm-docs-action-sounds')
   function copyText(value) {
     if (
       navigator.clipboard !== undefined &&
@@ -649,15 +650,18 @@
     ) {
       return navigator.clipboard.writeText(value).then(
         function () {
+          cueCopy(true)
           toast(t('copied'), 'info')
           return true
         },
         function () {
+          cueCopy(false)
           toast(t('copyFailed'), 'error')
           return false
         }
       )
     }
+    cueCopy(false)
     toast(t('copyFailed'), 'error')
     return Promise.resolve(false)
   }

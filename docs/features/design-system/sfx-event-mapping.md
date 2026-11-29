@@ -71,13 +71,15 @@ Per-category SFX cooldowns live in `audio-throttle.ts`:
 - `ProgressSfxCooldownMs` (4000 ms) — the in-flight progress phases
   (`detecting` / `installing` / `building` / `running`), rate-limited harder so a
   busy build never stutters. `sfxCooldownForCategory(category)` selects the tier.
-- Errors are always audible when SFX is enabled: `isEssentialCategory` returns
-  true for both `error` and `failed`, so those bypass debounce, cooldown,
-  quiet-hours and reduced-motion muting.
+- Error effects obey the same debounce, cooldown, quiet hours and reduced-sound settings as other effects. Essential error narration retains its separate settings.
 
 Narration follows the same "only meaningful events" rule as before: `succeeded`
 and `failed` are spoken (funny-level-scaled for succeeded; clear and constant for
 failed), while `fetch`, the progress phases and a plain `cancelled` are SFX-only.
+
+## Action outcomes
+
+The desktop patch-series dialog uses the existing success and error motifs after the operation and repository refresh complete, or when the command reports failure. Cancellation is silent. The documentation hub and its portable edition offer an Action sounds switch in preferences for clipboard results. The portable build companion offers the same switch under Settings for build, build-and-run and installer outcomes. Both switches default to off, persist locally and use a short two-note sine tone with a 500 ms cooldown. The cue rises on success and falls on failure. Reduced motion suppresses both. The terminal and Quicktype Studio retain their own sound controls. Runtime playback, restart persistence and unavailable-device behavior have not been exercised for this change.
 
 ## Failure modes
 
@@ -100,8 +102,6 @@ no event data leaves the renderer. The mapping is pure data with no user input.
   expected category, every category has a family and a non-empty, distinct motif,
   the motif table covers exactly the category union, and family timbres hold.
 - `app/test/unit/audio-throttle-test.ts` — progress cues are rate-limited harder
-  than terminal cues, `failed` is essential (audible during quiet-hours /
-  reduced-motion, bypasses cooldown), and push/pull/fetch each play with fetch
-  staying SFX-only.
+  than terminal cues. Failed builds remain eligible for narration while effects respect quiet hours and reduced sound.
 - `app/test/unit/audio-settings-test.ts` — new `succeeded` / `failed` narrator
   lines (scaled vs. constant) and the silent progress/cancel categories.
