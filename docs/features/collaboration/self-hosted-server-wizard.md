@@ -15,15 +15,12 @@ external provider accounts. The Minecraft web panel delegates access from its
 owning desktop process through paired devices. Opening the panel does not
 create a Desktop Material account or change its owner.
 
-The separate collaboration server does have an owner identity. Its current
-owner is the operator who provisions the administrator credential, and that
-identity controls join links and OAuth authorization. Join links enroll
-devices. OAuth sign-in uses the existing administrator identity. Neither flow
-registers an owner. First-account registration is an outstanding requirement
-for this hosted service. It needs an atomic owner claim, existing-installation
-credential migration, second-attempt handling, and an explicit private setup
-boundary so the wizard does not expose an unclaimed owner identity on a public
-endpoint. The current administrator and paired-device paths remain supported.
+The standalone collaboration server supports private first-owner registration
+on a direct loopback listener. See the service README for the startup
+requirements and owner sign-in route. Previously provisioned state keeps its
+existing operator and join links. The Windows Compose wizard still provisions
+its operator through the credential vault and does not open a first-owner form.
+Wizard handoff to loopback owner setup remains pending.
 
 ## Behavior and retry boundaries
 

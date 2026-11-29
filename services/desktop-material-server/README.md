@@ -18,6 +18,28 @@ disk. A non-loopback listener requires TLS or an explicitly declared trusted
 reverse proxy. The default Compose binding is loopback-only until the guided
 wizard has configured the public HTTPS boundary.
 
+## First-owner registration
+
+For a fresh standalone OAuth server, set `"ownerRegistration": true` in its
+configuration and start it on the literal loopback IP and port in its
+`publicOrigin`, using direct transport. Open `/owner` on that address right
+after startup. The first account created becomes the owner. The form asks for
+a username and password, and accepts no setup code. A later registration
+returns HTTP 409 with the sign-in form. Owner sign-in grants the existing
+OAuth administrator session in that browser.
+
+Keep the setup listener private. An unclaimed server rejects reverse-proxy
+and non-loopback starts. Once the account is claimed, retain its state file
+and turn off `ownerRegistration` before changing the listener configuration.
+The username and salted password verifier persist in that state file. Back it
+up with the other private server state.
+
+Existing installations keep their current operator and automated clients.
+Their state files did not opt in to owner registration, so enabling the
+configuration flag does not open a claim against those files. The machine
+credential and device join links remain usable. The Windows Compose wizard
+continues to use its vault-backed operator flow.
+
 ## OAuth authorization server (roadmap item R2 / #119)
 
 The same container issues identities: it is a minimal but real OAuth 2.0
@@ -53,9 +75,9 @@ server's whole SSO surface: one shared session, fanned out across every
 client this authority knows about via ordinary OAuth authorize calls. It is
 process-local and does not survive a restart.
 
-**Identity model**: today this server has exactly one identity — its own
-administrator, `sub: "admin"`. It does not (yet) run a multi-user account
-database; per-user identity is out of scope for this pass.
+**Identity model**: the server issues one administrator subject, `sub: "admin"`.
+A browser owner account signs into that subject. Existing operator credentials
+continue to authenticate the same subject for automated clients.
 
 **SAML federation**: the wizard accepts optional operator-supplied metadata
 and the server validates and exposes its bounded, normalized record at
