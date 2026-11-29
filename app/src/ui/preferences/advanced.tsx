@@ -22,6 +22,7 @@ import {
   setLargeRepositorySettings,
 } from '../../lib/large-repository/large-repository-settings'
 import { clearLargeRepositoryEvaluations } from '../../lib/large-repository/large-repository-controller'
+import { ProfileFolderPreferences } from './profile-folder'
 import { SaveFolderPreferences } from './save-folder'
 import { AuthenticatorPreferences } from './authenticator-settings'
 import {
@@ -300,6 +301,7 @@ export class Advanced extends React.Component<
   public render() {
     return (
       <DialogContent>
+        <ProfileFolderPreferences localize={(en, zh) => this.localize(en, zh)} />
         <SaveFolderPreferences localize={(en, zh) => this.localize(en, zh)} />
         <AuthenticatorPreferences languageMode={this.state.languageMode} />
         <div

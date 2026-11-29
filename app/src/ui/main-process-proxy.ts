@@ -349,6 +349,9 @@ export const showCertificateTrustDialog = sendProxy(
 /**
  * Tell the main process to obtain the applications path for given path type
  */
+export const getProfileLocation = invokeProxy('get-profile-location', 0)
+export const setProfileLocation = invokeProxy('set-profile-location', 3)
+export const cancelProfileLocation = invokeProxy('cancel-profile-location', 0)
 export const getPath = invokeProxy('get-path', 1)
 
 /**

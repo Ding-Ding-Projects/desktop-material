@@ -499,6 +499,9 @@ export type RequestResponseChannels = {
     readonly installed: boolean
     readonly labels: IWindowsContextMenuLabels
   }) => Promise<IWindowsContextMenuApplyResponse>
+  'get-profile-location': () => Promise<{active: string; defaultPath: string; pending?: string; result?: string}>
+  'set-profile-location': (path: string, mode: 'copy' | 'fresh' | 'restore', save: string | null) => ReturnType<RequestResponseChannels['get-profile-location']>
+  'cancel-profile-location': () => ReturnType<RequestResponseChannels['get-profile-location']>
   'get-path': (path: PathType) => Promise<string>
   'get-app-architecture': () => Promise<Architecture>
   'get-app-path': () => Promise<string>
