@@ -181,6 +181,10 @@ runs:
           Write-Host "Unsigned installer verified: $installer"
         }
 
+    - uses: ./.github/actions/build-portable-companions
+      env:
+        RELEASE_TARGET_SHA: ${{ inputs.release_target_sha }}
+
     - name: Preserve Windows payload artifact
       uses: actions/upload-artifact@v7
       with:

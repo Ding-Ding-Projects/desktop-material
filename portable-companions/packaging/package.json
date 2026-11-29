@@ -1,0 +1,8 @@
+{
+  "name": "desktop-material-portable-packaging",
+  "version": "1.0.0",
+  "private": true,
+  "dependencies": {
+    "electron-builder": "26.0.12"
+  }
+}

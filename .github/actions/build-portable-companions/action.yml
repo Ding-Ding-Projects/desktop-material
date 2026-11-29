@@ -1,0 +1,26 @@
+name: Build portable companions
+description: Render documentation and package both source-bound Windows companions
+runs:
+  using: composite
+  steps:
+    - name: Prepare the offline documentation renderer
+      shell: pwsh
+      run: |
+        if (-not (Get-Command pandoc -ErrorAction SilentlyContinue)) {
+          choco install pandoc --version=3.6.4 --yes --no-progress
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        }
+
+    - name: Render offline documentation and its search index
+      shell: bash
+      run: |
+        export PATH="$PATH:/c/Program Files/Pandoc"
+        bash script/assemble-documentation.sh
+        node site/build-search-index.js _site
+
+    - name: Package portable build and documentation companions
+      shell: pwsh
+      run: |
+        npm.cmd ci --prefix portable-companions/packaging --ignore-scripts --no-audit --no-fund
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        python portable-companions/packaging/package.py

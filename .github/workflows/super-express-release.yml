@@ -176,6 +176,8 @@ jobs:
         run: |
           required=(
             release-payload/installers/RELEASES
+            release-payload/installers/Desktop-Material-Build.exe
+            release-payload/installers/Desktop-Material-Documentation.exe
             "release-payload/installers/GitHub Desktop-x64.zip"
             release-payload/installers/GitHubDesktopSetup-x64.exe
             release-payload/installers/GitHubDesktopSetup-x64.msi
@@ -318,6 +320,8 @@ jobs:
             'RELEASES' \
             'GitHub.Desktop-x64.zip' \
             'GitHubDesktopSetup-x64.exe' \
+            'Desktop-Material-Build.exe' \
+            'Desktop-Material-Documentation.exe' \
             'GitHubDesktopSetup-x64.msi' \
             "GitHubDesktop-${RELEASE_VERSION}-full.nupkg" \
             "GitHubDesktop-${RELEASE_VERSION}-x64-full.nupkg"; do

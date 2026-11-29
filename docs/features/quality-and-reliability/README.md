@@ -110,3 +110,5 @@ no HTTP endpoint, so a Postman collection is not applicable.
 
 - [Native-free Windows startup argument parsing](windows-startup-argument-parser.md)
 - [Push did not reach the remote: a banner with Try again](push-did-not-reach-remote-banner.md) — a push that cannot reach its host shows a banner that says the commits are safe and offers Try again.
+
+- [Portable Windows companions](portable-companions.md)
