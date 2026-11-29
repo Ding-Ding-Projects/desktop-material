@@ -90,6 +90,7 @@ Desktop Material 嘅整合功能將 Git 工作流程接上作業系統、編輯�
 - [逐儲存庫 GitHub Packages 瀏覽器](github-packages-explorer.md)
 - [SSH 工作副本同遠端 clone](ssh-working-copy-and-remote-clone.md)
 - [GitHub CLI 推送憑證後備](gh-cli-push-fallback.md)
+- [Minecraft web panel Postman collection](minecraft-web-panel.postman_collection.json) — panel routes, pairing, and authenticated server operations for a disposable server.
 - [Minecraft web panel, free public link and Discord webhook](web-panel-public-link.md) — a paired-devices-only panel for local Minecraft servers, a one-click free Cloudflare quick tunnel, and a Discord webhook that is told the link and can carry a one-time pairing code.
 - [Sketch pad](sketch-pad.md) — draw on a blank board or annotate an image with seven pens, partial erasure, revision history and SVG or PNG export.
 - [Virtual disk planner](virtual-disk-planner.md) — checks a Windows virtual disk operation and shows the exact diskpart script; it plans and never runs.

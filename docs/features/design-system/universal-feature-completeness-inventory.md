@@ -253,7 +253,7 @@ The pending table covers rows still awaiting first usable proof or a decision on
 | `vocabulary-hash-lock` | repository | Evidence candidate. Windows and Linux build wiring and the versioned pre-push hook are present. |
 | `roadmap-checklist` | repository | Evidence candidate |
 | `feature-docs` | repository | Evidence candidate |
-| `postman-collections` | repository | Evidence candidate |
+| `postman-collections` | repository | Evidence candidate. The generated master embeds all five product-owned API collections. Live request and deployment acceptance remain open. |
 | `wiki-documentation-sync` | repository, documentation | Evidence candidate |
 | `handoff-record` | repository | Evidence candidate |
 | `closeout-prompt` | repository | Evidence candidate |

@@ -1,0 +1,519 @@
+{
+  "info": {
+    "_postman_id": "ac3b2693-1690-435f-9dc5-facfd1a03b3a",
+    "name": "Desktop Material — Minecraft Web Panel",
+    "description": "Pair a client first and allow Postman’s local cookie jar to retain the panel session for the same origin. Mutating examples require deliberate environment values and a disposable server.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "noauth"
+  },
+  "item": [
+    {
+      "name": "Panel assets and pairing",
+      "item": [
+        {
+          "name": "Panel HTML",
+          "request": {
+            "method": "GET",
+            "url": "{{webPanelBaseUrl}}/"
+          }
+        },
+        {
+          "name": "Panel stylesheet",
+          "request": {
+            "method": "GET",
+            "url": "{{webPanelBaseUrl}}/panel.css"
+          }
+        },
+        {
+          "name": "Panel script",
+          "request": {
+            "method": "GET",
+            "url": "{{webPanelBaseUrl}}/panel.js"
+          }
+        },
+        {
+          "name": "Pair a disposable client",
+          "request": {
+            "method": "POST",
+            "url": "{{webPanelBaseUrl}}/api/pair",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"{{webPanelPairCode}}\",\n  \"label\": \"Postman demo\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Sign out and revoke the paired device",
+          "request": {
+            "method": "POST",
+            "url": "{{webPanelBaseUrl}}/api/signout",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Read server state",
+      "item": [
+        {
+          "name": "Server overview",
+          "request": {
+            "method": "GET",
+            "url": "{{webPanelBaseUrl}}/api/state"
+          }
+        },
+        {
+          "name": "Console output",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{webPanelBaseUrl}}/api/console?id={{minecraftServerId}}&after=0",
+              "host": [
+                "{{webPanelBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "console"
+              ],
+              "query": [
+                {
+                  "key": "id",
+                  "value": "{{minecraftServerId}}"
+                },
+                {
+                  "key": "after",
+                  "value": "0"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "List files",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{webPanelBaseUrl}}/api/files?id={{minecraftServerId}}&path={{minecraftRelativeDirectory}}",
+              "host": [
+                "{{webPanelBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "files"
+              ],
+              "query": [
+                {
+                  "key": "id",
+                  "value": "{{minecraftServerId}}"
+                },
+                {
+                  "key": "path",
+                  "value": "{{minecraftRelativeDirectory}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Read a text file",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{webPanelBaseUrl}}/api/file?id={{minecraftServerId}}&path={{minecraftRelativeFile}}",
+              "host": [
+                "{{webPanelBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "file"
+              ],
+              "query": [
+                {
+                  "key": "id",
+                  "value": "{{minecraftServerId}}"
+                },
+                {
+                  "key": "path",
+                  "value": "{{minecraftRelativeFile}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "World",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{webPanelBaseUrl}}/api/world?id={{minecraftServerId}}",
+              "host": [
+                "{{webPanelBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "world"
+              ],
+              "query": [
+                {
+                  "key": "id",
+                  "value": "{{minecraftServerId}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Schedules",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{webPanelBaseUrl}}/api/schedules?id={{minecraftServerId}}",
+              "host": [
+                "{{webPanelBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "schedules"
+              ],
+              "query": [
+                {
+                  "key": "id",
+                  "value": "{{minecraftServerId}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Settings",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{webPanelBaseUrl}}/api/config?id={{minecraftServerId}}",
+              "host": [
+                "{{webPanelBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "config"
+              ],
+              "query": [
+                {
+                  "key": "id",
+                  "value": "{{minecraftServerId}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Backups",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{webPanelBaseUrl}}/api/backups?id={{minecraftServerId}}",
+              "host": [
+                "{{webPanelBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "backups"
+              ],
+              "query": [
+                {
+                  "key": "id",
+                  "value": "{{minecraftServerId}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Add-ons",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{webPanelBaseUrl}}/api/addons?id={{minecraftServerId}}",
+              "host": [
+                "{{webPanelBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "addons"
+              ],
+              "query": [
+                {
+                  "key": "id",
+                  "value": "{{minecraftServerId}}"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Mutate a disposable server",
+      "item": [
+        {
+          "name": "Start server",
+          "request": {
+            "method": "POST",
+            "url": "{{webPanelBaseUrl}}/api/start",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": \"{{minecraftServerId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Stop server",
+          "request": {
+            "method": "POST",
+            "url": "{{webPanelBaseUrl}}/api/stop",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": \"{{minecraftServerId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Send console command",
+          "request": {
+            "method": "POST",
+            "url": "{{webPanelBaseUrl}}/api/command",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": \"{{minecraftServerId}}\",\n  \"command\": \"{{minecraftConsoleCommand}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update a server setting",
+          "request": {
+            "method": "POST",
+            "url": "{{webPanelBaseUrl}}/api/config",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": \"{{minecraftServerId}}\",\n  \"key\": \"{{minecraftSettingKey}}\",\n  \"value\": \"{{minecraftSettingValue}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Create backup",
+          "request": {
+            "method": "POST",
+            "url": "{{webPanelBaseUrl}}/api/backup",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": \"{{minecraftServerId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Restore backup",
+          "request": {
+            "method": "POST",
+            "url": "{{webPanelBaseUrl}}/api/restore",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": \"{{minecraftServerId}}\",\n  \"name\": \"{{minecraftBackupName}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Add schedule",
+          "request": {
+            "method": "POST",
+            "url": "{{webPanelBaseUrl}}/api/schedule",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": \"{{minecraftServerId}}\",\n  \"time\": \"{{minecraftScheduleTime}}\",\n  \"action\": \"{{minecraftScheduleAction}}\",\n  \"command\": \"{{minecraftConsoleCommand}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Remove schedule",
+          "request": {
+            "method": "POST",
+            "url": "{{webPanelBaseUrl}}/api/schedule-remove",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": \"{{minecraftServerId}}\",\n  \"scheduleId\": \"{{minecraftScheduleId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Create a world",
+          "request": {
+            "method": "POST",
+            "url": "{{webPanelBaseUrl}}/api/world",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": \"{{minecraftServerId}}\",\n  \"name\": \"{{minecraftWorldName}}\",\n  \"seed\": \"{{minecraftWorldSeed}}\",\n  \"type\": \"{{minecraftWorldType}}\",\n  \"structures\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Kick a player",
+          "request": {
+            "method": "POST",
+            "url": "{{webPanelBaseUrl}}/api/kick",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": \"{{minecraftServerId}}\",\n  \"player\": \"{{minecraftPlayerName}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "webPanelBaseUrl",
+      "value": "https://panel.example.invalid",
+      "type": "string",
+      "description": "Replace locally with an authorized panel origin."
+    },
+    {
+      "key": "webPanelPairCode",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "minecraftServerId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "minecraftRelativeDirectory",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "minecraftRelativeFile",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "minecraftConsoleCommand",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "minecraftSettingKey",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "minecraftSettingValue",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "minecraftBackupName",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "minecraftScheduleTime",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "minecraftScheduleAction",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "minecraftScheduleId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "minecraftWorldName",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "minecraftWorldSeed",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "minecraftWorldType",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "minecraftPlayerName",
+      "value": "",
+      "type": "string"
+    }
+  ]
+}

@@ -41,11 +41,11 @@ and manage collaboration state without leaving Desktop Material.
 
 ## API applicability / API 適用性
 
-The workspace consumes authenticated GitHub REST endpoints through the existing
-account-bound client. It does not expose an application HTTP endpoint, so a
-Postman collection is not applicable. The provider routes and payload limits
-are documented with the feature instead.
+The [self-hosted collaboration Postman collection](self-hosted-server.postman_collection.json)
+covers owner setup, device enrollment, team and workspace operations, cloud
+patches, and OAuth and discovery routes. Provider-backed collaboration features
+call upstream APIs through the signed-in account. See their articles for
+provider-specific limits.
 
-
-呢個工作區經現有嘅綁帳戶客戶端使用已驗證嘅 GitHub REST 端點。佢唔會開放應用程式 HTTP 端點，所以唔適用 Postman 集合。供應方路由同負載上限改為喺功能文件入面記錄。
+[自架協作伺服器 Postman 集合](self-hosted-server.postman_collection.json)包括擁有人設定、裝置登記、團隊、工作區、雲端修補檔同 OAuth 路由。供應方專屬嘅限制見個別功能文件。
 - [Compose formatted Markdown passages](formatted-markdown-passages.md) in descriptions, reviews, comments and release notes.

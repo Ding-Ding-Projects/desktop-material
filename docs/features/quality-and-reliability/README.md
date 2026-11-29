@@ -102,6 +102,10 @@ contracts that span more than one user workflow.
 
 ## API applicability / API 適用性
 
+The [diagnostic log server Postman collection](central-diagnostic-logging.postman_collection.json)
+covers health, dashboard, ingest, search, and storage status.
+[診斷記錄伺服器集合](central-diagnostic-logging.postman_collection.json)包括健康狀態、儀表板、寫入、搜尋同儲存狀態。
+
 These contracts change local desktop scheduling and cleanup behavior. They add
 no HTTP endpoint, so a Postman collection is not applicable.
 

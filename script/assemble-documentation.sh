@@ -5,6 +5,10 @@ cp -r site/* _site/
 rm -f _site/docs-template.html _site/md-links.lua _site/docs-search.html
 mkdir -p _site/docs/assets
 cp -R docs/assets/. _site/docs/assets/
+while IFS= read -r -d '' collection; do
+  mkdir -p "_site/$(dirname "$collection")"
+  cp "$collection" "_site/$collection"
+done < <(find docs tui/docs -type f -name '*.postman_collection.json' -print0)
 # Publish the exact inventory linked by the complete wiki snapshot.
 mkdir -p _site/docs/wiki/published
 cp docs/wiki/published/source-inventory.json _site/docs/wiki/published/

@@ -1,0 +1,566 @@
+{
+  "info": {
+    "_postman_id": "b861669e-2dc9-49e7-9231-d267f17ba6d3",
+    "name": "Desktop Material — Collaboration Server",
+    "description": "Owner setup, device enrollment, team presence, workspaces, cloud patches, and identity endpoints. Use a disposable server and an unexported local environment for live values.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{collaborationDeviceToken}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "Health and owner setup",
+      "item": [
+        {
+          "name": "Health",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "url": "{{collaborationBaseUrl}}/healthz"
+          }
+        },
+        {
+          "name": "Owner form",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "url": "{{collaborationBaseUrl}}/owner"
+          }
+        },
+        {
+          "name": "Register the first owner",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{collaborationBaseUrl}}"
+              }
+            ],
+            "url": "{{collaborationBaseUrl}}/owner/register",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "username",
+                  "value": "{{ownerUsername}}",
+                  "type": "text"
+                },
+                {
+                  "key": "password",
+                  "value": "{{ownerPassword}}",
+                  "type": "text"
+                }
+              ]
+            },
+            "description": "Use a disposable server. The first registration is accepted only on its direct local owner listener."
+          }
+        },
+        {
+          "name": "Sign in as owner",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{collaborationBaseUrl}}"
+              }
+            ],
+            "url": "{{collaborationBaseUrl}}/owner/sign-in",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "username",
+                  "value": "{{ownerUsername}}",
+                  "type": "text"
+                },
+                {
+                  "key": "password",
+                  "value": "{{ownerPassword}}",
+                  "type": "text"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Membership and workspaces",
+      "item": [
+        {
+          "name": "Rotate and issue a join invitation",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{collaborationAdminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": "{{collaborationBaseUrl}}/v1/admin/join-links",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"lifetimeMs\": 900000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Redeem a join invitation",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "url": "{{collaborationBaseUrl}}/v1/join",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token\": \"{{collaborationJoinToken}}\",\n  \"deviceName\": \"Postman demo\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Current device",
+          "request": {
+            "method": "GET",
+            "url": "{{collaborationBaseUrl}}/v1/whoami"
+          }
+        },
+        {
+          "name": "Server capabilities",
+          "request": {
+            "method": "GET",
+            "url": "{{collaborationBaseUrl}}/v1/capabilities"
+          }
+        },
+        {
+          "name": "Team members",
+          "request": {
+            "method": "GET",
+            "url": "{{collaborationBaseUrl}}/v1/team/members"
+          }
+        },
+        {
+          "name": "Update team presence",
+          "request": {
+            "method": "POST",
+            "url": "{{collaborationBaseUrl}}/v1/team/heartbeat",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"online\",\n  \"activity\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Create workspace share",
+          "request": {
+            "method": "POST",
+            "url": "{{collaborationBaseUrl}}/v1/workspaces",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Postman example workspace\",\n  \"repositoryUrl\": \"https://example.invalid/example/repository.git\",\n  \"branch\": \"main\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Resolve workspace share",
+          "request": {
+            "method": "GET",
+            "url": "{{collaborationBaseUrl}}/v1/workspaces/{{workspaceShareToken}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Cloud patches",
+      "item": [
+        {
+          "name": "Upload a patch for the recipient",
+          "request": {
+            "method": "POST",
+            "url": "{{collaborationBaseUrl}}/v1/patches",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"recipientDeviceIds\": [\n    \"{{patchRecipientDeviceId}}\"\n  ],\n  \"expectedArtifactSha256\": \"{{patchArtifactSha256}}\",\n  \"artifactBase64\": \"{{patchArtifactBase64}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Download a recipient patch",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{collaborationBaseUrl}}/v1/patches/{{patchShareId}}?shareSecret={{patchShareSecret}}",
+              "host": [
+                "{{collaborationBaseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "patches",
+                "{{patchShareId}}"
+              ],
+              "query": [
+                {
+                  "key": "shareSecret",
+                  "value": "{{patchShareSecret}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Revoke a patch share",
+          "request": {
+            "method": "POST",
+            "url": "{{collaborationBaseUrl}}/v1/patches/{{patchShareId}}/revoke"
+          }
+        }
+      ]
+    },
+    {
+      "name": "OAuth and discovery",
+      "item": [
+        {
+          "name": "Authorization server metadata",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "url": "{{collaborationBaseUrl}}/.well-known/oauth-authorization-server"
+          }
+        },
+        {
+          "name": "OpenID configuration alias",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "url": "{{collaborationBaseUrl}}/.well-known/openid-configuration"
+          }
+        },
+        {
+          "name": "Public signing keys",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "url": "{{collaborationBaseUrl}}/oauth/jwks.json"
+          }
+        },
+        {
+          "name": "SAML metadata",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "url": "{{collaborationBaseUrl}}/oauth/saml/metadata"
+          }
+        },
+        {
+          "name": "Authorize using PKCE S256",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "admin",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{collaborationAdminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{collaborationBaseUrl}}/oauth/authorize?response_type=code&client_id={{oauthClientId}}&redirect_uri={{oauthRedirectUri}}&state={{oauthState}}&code_challenge={{oauthCodeChallenge}}&code_challenge_method=S256&scope=openid",
+              "host": [
+                "{{collaborationBaseUrl}}"
+              ],
+              "path": [
+                "oauth",
+                "authorize"
+              ],
+              "query": [
+                {
+                  "key": "response_type",
+                  "value": "code"
+                },
+                {
+                  "key": "client_id",
+                  "value": "{{oauthClientId}}"
+                },
+                {
+                  "key": "redirect_uri",
+                  "value": "{{oauthRedirectUri}}"
+                },
+                {
+                  "key": "state",
+                  "value": "{{oauthState}}"
+                },
+                {
+                  "key": "code_challenge",
+                  "value": "{{oauthCodeChallenge}}"
+                },
+                {
+                  "key": "code_challenge_method",
+                  "value": "S256"
+                },
+                {
+                  "key": "scope",
+                  "value": "openid"
+                }
+              ]
+            },
+            "description": "Disable automatic redirects to inspect the registered callback. Supply the matching verifier, S256 challenge and state from the same local flow."
+          }
+        },
+        {
+          "name": "Exchange authorization code",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "url": "{{collaborationBaseUrl}}/oauth/token",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "grant_type",
+                  "value": "authorization_code",
+                  "type": "text"
+                },
+                {
+                  "key": "client_id",
+                  "value": "{{oauthClientId}}",
+                  "type": "text"
+                },
+                {
+                  "key": "redirect_uri",
+                  "value": "{{oauthRedirectUri}}",
+                  "type": "text"
+                },
+                {
+                  "key": "code",
+                  "value": "{{oauthCode}}",
+                  "type": "text"
+                },
+                {
+                  "key": "code_verifier",
+                  "value": "{{oauthCodeVerifier}}",
+                  "type": "text"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Rotate refresh token",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "url": "{{collaborationBaseUrl}}/oauth/token",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "grant_type",
+                  "value": "refresh_token",
+                  "type": "text"
+                },
+                {
+                  "key": "client_id",
+                  "value": "{{oauthClientId}}",
+                  "type": "text"
+                },
+                {
+                  "key": "refresh_token",
+                  "value": "{{oauthRefreshToken}}",
+                  "type": "text"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "OAuth user information",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{oauthAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": "{{collaborationBaseUrl}}/oauth/userinfo"
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "collaborationBaseUrl",
+      "value": "https://collaboration.example.invalid",
+      "type": "string",
+      "description": "Replace locally with an authorized server origin."
+    },
+    {
+      "key": "collaborationDeviceToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "collaborationAdminToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "collaborationJoinToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "ownerUsername",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "ownerPassword",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "workspaceShareToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "patchRecipientDeviceId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "patchArtifactSha256",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "patchArtifactBase64",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "patchShareId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "patchShareSecret",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "oauthClientId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "oauthState",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "oauthCodeChallenge",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "oauthCode",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "oauthCodeVerifier",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "oauthRefreshToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "oauthAccessToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "oauthRedirectUri",
+      "value": "https://callback.example.invalid/oauth",
+      "type": "string"
+    }
+  ]
+}

@@ -27,6 +27,16 @@
       }
     },
     {
+      "name": "Dashboard",
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "GET",
+        "url": "{{logBaseUrl}}/"
+      }
+    },
+    {
       "name": "Ingest one diagnostic",
       "request": {
         "method": "POST",
@@ -71,7 +81,7 @@
     {
       "key": "logToken",
       "value": "",
-      "type": "secret"
+      "type": "string"
     },
     {
       "key": "logLevel",

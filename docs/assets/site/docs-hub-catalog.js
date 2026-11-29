@@ -1512,11 +1512,11 @@
       d: 'In Git, every commit will have at least one parent commit except the very first. Additionally, a repository may have any number of branches that begin at any particular commit.…',
     },
     {
-      t: 'Desktop Material — postman',
+      t: 'Desktop Material Postman collections',
       h: 'postman/',
       s: 'postman/README.md',
       c: 'postman',
-      d: 'desktop material.postman_collection.json',
+      d: 'Import the master collection for all product-owned HTTP endpoints, or import one category below.',
     },
     {
       t: 'Issue Triage',
