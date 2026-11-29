@@ -8,6 +8,23 @@ token is stored in the Windows credential vault and is never sent to renderer
 state, written to the server configuration, or printed by the acceptance
 harness.
 
+## Account ownership and delegated access
+
+The desktop and terminal clients use existing operating-system profiles and
+external provider accounts. The Minecraft web panel delegates access from its
+owning desktop process through paired devices. Opening the panel does not
+create a Desktop Material account or change its owner.
+
+The separate collaboration server does have an owner identity. Its current
+owner is the operator who provisions the administrator credential, and that
+identity controls join links and OAuth authorization. Join links enroll
+devices. OAuth sign-in uses the existing administrator identity. Neither flow
+registers an owner. First-account registration is an outstanding requirement
+for this hosted service. It needs an atomic owner claim, existing-installation
+credential migration, second-attempt handling, and an explicit private setup
+boundary so the wizard does not expose an unclaimed owner identity on a public
+endpoint. The current administrator and paired-device paths remain supported.
+
 ## Behavior and retry boundaries
 
 The wizard detects Docker Desktop and Compose, optionally installs Docker

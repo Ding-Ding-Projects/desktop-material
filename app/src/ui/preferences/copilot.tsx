@@ -299,7 +299,7 @@ export class CopilotPreferences extends React.Component<
               <Button onClick={this.onBackToAccountSnapshots}>
                 Back to accounts
               </Button>
-              {this.renderModelPicker()}
+              {this.renderAccessState('enabled')}
             </div>
           </div>
         </DialogContent>
@@ -343,9 +343,7 @@ export class CopilotPreferences extends React.Component<
         <DialogContent className="copilot-tab">
           <div className="copilot-tab-content">
             <div className="copilot-section">
-              {accessState === 'enabled'
-                ? this.renderModelPicker()
-                : this.renderAccessState(accessState)}
+              {this.renderAccessState(accessState)}
             </div>
           </div>
         </DialogContent>
@@ -386,9 +384,7 @@ export class CopilotPreferences extends React.Component<
     if (this.state.selectedTabIndex === 1) {
       return this.renderBYOKProviders()
     }
-    return accessState === 'enabled'
-      ? this.renderModelPicker()
-      : this.renderAccessState(accessState)
+    return this.renderAccessState(accessState)
   }
 
   private getCopilotAccessState(): CopilotAccessState {
@@ -458,10 +454,15 @@ export class CopilotPreferences extends React.Component<
       case 'checking':
         return <p>Checking Copilot access…</p>
       case 'no-license':
-        return this.renderAccessCallToAction(
-          'Copilot features in GitHub Desktop require a GitHub Copilot license.',
-          'View Copilot plans',
-          this.props.onOpenCopilotPlans
+        return (
+          <>
+            {this.renderAccessCallToAction(
+              'Copilot features in GitHub Desktop require a GitHub Copilot license.',
+              'View Copilot plans',
+              this.props.onOpenCopilotPlans
+            )}
+            <p>{translate('copilot.planAccess', this.state.languageMode)}</p>
+          </>
         )
       case 'desktop-disabled':
         return this.renderAccessCallToAction(
@@ -470,7 +471,12 @@ export class CopilotPreferences extends React.Component<
           this.props.onOpenCopilotFeatureSettings
         )
       case 'enabled':
-        return this.renderModelPicker()
+        return (
+          <>
+            <p>{translate('copilot.planAccess', this.state.languageMode)}</p>
+            {this.renderModelPicker()}
+          </>
+        )
     }
   }
 
