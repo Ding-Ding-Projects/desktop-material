@@ -49,6 +49,14 @@ export const DocsBrowserArticleSummaries: ReadonlyArray<IDocsBrowserArticleSumma
       sourcePath: 'docs/features/collaboration/fork-branch-checkout.md',
     },
     {
+      id: 'collaboration/formatted-markdown-passages',
+      category: 'collaboration',
+      title: 'Compose a formatted passage',
+      description:
+        'When writing an issue description or comment, a pull or merge request description, release notes, or a review comment or reply, place the cursor in the Markdown field and…',
+      sourcePath: 'docs/features/collaboration/formatted-markdown-passages.md',
+    },
+    {
       id: 'collaboration/offline-github-projects',
       category: 'collaboration',
       title: 'Offline GitHub Projects workspace',
@@ -415,6 +423,14 @@ export const DocsBrowserArticleSummaries: ReadonlyArray<IDocsBrowserArticleSumma
         'docs/features/identity-and-workspace/collection-bulk-and-regex-safety.md',
     },
     {
+      id: 'identity-and-workspace/data-folders',
+      category: 'identity-and-workspace',
+      title: 'Choose profile and export folders',
+      description:
+        'Open Settings → Advanced to choose where the Windows desktop application keeps its profile and where new export dialogs start.',
+      sourcePath: 'docs/features/identity-and-workspace/data-folders.md',
+    },
+    {
       id: 'identity-and-workspace/multiple-accounts-and-repository-identity',
       category: 'identity-and-workspace',
       title: 'Multiple accounts and repository identity',
@@ -439,6 +455,15 @@ export const DocsBrowserArticleSummaries: ReadonlyArray<IDocsBrowserArticleSumma
       description:
         'This category covers account selection and fast navigation when one Desktop Material installation manages many identities, repositories, and branches.',
       sourcePath: 'docs/features/identity-and-workspace/README.md',
+    },
+    {
+      id: 'identity-and-workspace/repository-pane-docking',
+      category: 'identity-and-workspace',
+      title: 'Arrange the Changes and History panes',
+      description:
+        'Open a repository, select Changes or History, and use Arrange workspace panes on the navigation rail. The list and details become dockable. Drag a pane tab onto an edge to…',
+      sourcePath:
+        'docs/features/identity-and-workspace/repository-pane-docking.md',
     },
     {
       id: 'identity-and-workspace/repository-sidebar-and-pinning',
@@ -1048,6 +1073,15 @@ export const DocsBrowserArticleSummaries: ReadonlyArray<IDocsBrowserArticleSumma
         'docs/features/quality-and-reliability/peer-closed-stream-writes.md',
     },
     {
+      id: 'quality-and-reliability/portable-companions',
+      category: 'quality-and-reliability',
+      title: 'Portable Windows companions',
+      description:
+        'The Windows release packaging workflow builds two standalone x64 executables.',
+      sourcePath:
+        'docs/features/quality-and-reliability/portable-companions.md',
+    },
+    {
       id: 'quality-and-reliability/progressive-lazy-loading',
       category: 'quality-and-reliability',
       title: 'Progressive asynchronous loading',
@@ -1631,7 +1665,7 @@ export const DocsBrowserCategories: ReadonlyArray<IDocsBrowserCategory> = [
   {
     name: 'collaboration',
     label: 'Collaboration',
-    count: 8,
+    count: 9,
   },
   {
     name: 'design-system',
@@ -1641,7 +1675,7 @@ export const DocsBrowserCategories: ReadonlyArray<IDocsBrowserCategory> = [
   {
     name: 'identity-and-workspace',
     label: 'Identity And Workspace',
-    count: 18,
+    count: 20,
   },
   {
     name: 'integrations',
@@ -1656,7 +1690,7 @@ export const DocsBrowserCategories: ReadonlyArray<IDocsBrowserCategory> = [
   {
     name: 'quality-and-reliability',
     label: 'Quality And Reliability',
-    count: 19,
+    count: 20,
   },
   {
     name: 'repository-management',
@@ -1676,4 +1710,4 @@ export const DocsBrowserCategories: ReadonlyArray<IDocsBrowserCategory> = [
 ]
 
 /** How many articles the bundle carries. Asserted against the tree in CI. */
-export const DocsBrowserArticleCount = 189
+export const DocsBrowserArticleCount = 193

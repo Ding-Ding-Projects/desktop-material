@@ -1,8 +1,8 @@
 ## November 29, 2026: product requirements crosswalk
 
-The [requirement review](docs/features/design-system/universal-feature-completeness-inventory.md#product-requirements-crosswalk) maps tracked source and historical evidence to 95 candidates, keeps 20 entries pending review, and gives 11 entries a specific out-of-scope reason. Source references cover motion profiles, guided desktop setup, Quicktype Studio, drawing, the release PDF and other existing project workflows. GitHub reports the expected About homepage URL.
+The [requirements review](docs/features/design-system/universal-feature-completeness-inventory.md#product-requirements-crosswalk) maps the integrated source at `660a7e47a59a2df842f558e5309697240a8273b5` and historical evidence to 110 candidates, with five pending reviews and 11 specific out-of-scope entries. New references include public dockview panes in Changes, History and the article reader, local TinyMCE for selected desktop Markdown workflows, desktop profile and save folder controls, interactive installers and terminal setup, a private first-owner server route, and the portable Windows companions. The bounded world generator covers 17 identified Java releases. Multi-target server management and full drawing-tool parity remain open.
 
-The counts measure review state. Built, installed, deployed and release checks remain open for the new source. The Minecraft server manager still needs target-by-target proof, and world-generation source had yet to be integrated at this review boundary. Use the gap table for remaining delivery and verification work.
+GitHub returned matching About and Pages URLs and listed existing progress Discussions. Project discovery requires the missing `read:project` scope. At review, the latest normal release, `v4.0.145201`, listed neither the new documentation PDF nor the portable companions. Current launch, installer, recording, release-asset and live route checks remain open.
 
 ## November 10, 2026: extensions, virtual disks, Minecraft servers and web panel, more upstream ports
 

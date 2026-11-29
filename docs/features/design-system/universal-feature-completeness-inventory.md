@@ -111,8 +111,8 @@ families, and multiple requirements can reference the same family.
 
 | Review state | Requirements | Meaning |
 | --- | ---: | --- |
-| Evidence candidate | 95 | An existing evidence family or source reference can be used in the next review. |
-| Pending review | 20 | The requirement still needs source mapping, implementation, or verification. |
+| Evidence candidate | 110 | An existing evidence family or source reference can be used in the next review. |
+| Pending review | 5 | The requirement still needs source mapping, implementation, or verification. |
 | Outside product scope | 11 | The row records the specific product or condition that puts it outside this scope. |
 
 The crosswalk grants no completion credit. Its scope labels identify owning
@@ -122,28 +122,17 @@ Use the evidence-family IDs to match records in the evidence manifest.
 
 ### Implementation and review gaps
 
+An evidence candidate can still be partial. Existing source for bounded world generation, local server management, public dockview, packaged TinyMCE, portable companions, terminal setup and profile location is documented in the linked crosswalk with separate remaining work and proof. Examples include the private docking distribution, other supported server targets and complete version discovery, profile history and synchronization, and built or published acceptance.
+
+The pending table covers rows still awaiting first usable proof or a decision on applicability. Project discovery is currently inaccessible. A current recording and release attachment readback depend on matching built or published outputs.
+
 | Requirement | Work needed |
 | --- | --- |
-| `vocabulary-drop-apply` | Verify window-wide drop, persistence, invalid input, sounds, and restoration in the built application. |
-| `action-sound-effects` | Separate the current sound preference controls from a single non-blocking action playback service. Verify enable, disable, restart persistence and unavailable audio. |
-| `info-icon-guidance` | Inventory the settings and contextual controls with adjacent keyboard-usable explanations. |
-| `settings-quick-add` | Provide contextual setting entrypoints that open the actual related control and return focus to the originating workflow. |
-| `data-folder-choice` | Folder selection, validated migration, rollback, and local profile history need coverage. |
-| `blank-editors` | Identify applicable empty editors, then add useful presets and preserve the existing manual start path. |
-| `honest-monetization` | Verify application, documentation and extension surfaces for clear no-cost use and truthful handling of external paid integrations. |
-| `first-account-owner` | Desktop provider sign-in is distinct from product registration. Audit private web panel provisioning and any other owner-creating setup before deciding applicability. |
-| `dockview-workspace` | The pinned workspace integration and preservation of tab behavior need proof. |
-| `rich-text-editor` | Inventory the rich text controls and verify the editor in each applicable surface. |
-| `minecraft-world-generator` | A bounded generator is under separate development. Review its merged source for exact version selection, output handling and supported-platform limits before evaluating runtime evidence. |
-| `screen-recording` | Provide a current genuine recording tied to a built release and link it from the repository. |
-| `mobile-documentation` | Verify documented workflows remain reachable at 360 px, with no wide-only actions or lost navigation. |
-| `portable-documentation-companion` | A source-bound portable documentation build and launch evidence are needed. |
-| `interactive-setup` | Provide guided setup for all manually supplied values, validate them before writing, and exercise interactive and unattended paths independently. |
-| `self-signing` | The Squirrel package is unsigned. Determine which associated extension distributions require a project-owned CRX3 signature and verify that format when delivered. |
-| `human-time-estimate` | Add or locate a reasoned estimate for equivalent manual work in the repository documentation. |
-| `vocabulary-hash-lock` | Locate or wire the dictionary-derived local build and publication check without tracking private vocabulary or its digest. |
-| `discussion-records` | Discussions are enabled. Verify the current task and release records and their linked evidence or supported fallback. |
-| `project-board` | Verify the relevant repository-linked Project and task item status where permissions permit. |
+| `blank-editors` | Inventory applicable empty editors. Add useful presets where missing and preserve the existing manual start path. |
+| `screen-recording` | A current genuine screen recording and source-bound readback require a built release and a separate recording pass. |
+| `self-signing` | The Squirrel package is deliberately unsigned. Determine whether an associated extension release requires a project-owned CRX3 signature. Verify the applicable signed format only when delivered. |
+| `vocabulary-hash-lock` | Locate or implement the owner-only dictionary-derived local build and publication check. Keep the private inputs and digest out of tracked source. |
+| `project-board` | GitHub CLI project discovery is blocked because the current authentication lacks read:project. Repository-linked project and task-item readback remains open. |
 
 ### Requirement index
 
@@ -153,10 +142,10 @@ Use the evidence-family IDs to match records in the evidence manifest.
 | `language` | application, documentation, browser-extension | Evidence candidate |
 | `funny-emoji` | application, documentation, browser-extension | Evidence candidate |
 | `personal-vocabulary` | application, documentation, browser-extension | Evidence candidate |
-| `vocabulary-drop-apply` | application, browser-extension | Pending review |
+| `vocabulary-drop-apply` | application, browser-extension | Evidence candidate |
 | `school-mode` | application, documentation, browser-extension | Evidence candidate |
 | `narration` | application, documentation | Evidence candidate |
-| `action-sound-effects` | application, browser-extension | Pending review |
+| `action-sound-effects` | application, browser-extension | Evidence candidate |
 | `scheduled-settings` | application, documentation | Evidence candidate |
 | `display-name` | application | Evidence candidate |
 | `adhd-modes` | application, documentation | Evidence candidate |
@@ -183,10 +172,10 @@ Use the evidence-family IDs to match records in the evidence manifest.
 | `menu-shortcuts` | application, documentation, browser-extension | Evidence candidate |
 | `rich-controls` | application, documentation, browser-extension | Evidence candidate |
 | `guided-forms` | application, documentation, browser-extension | Evidence candidate |
-| `info-icon-guidance` | application, documentation, browser-extension | Pending review |
+| `info-icon-guidance` | application, documentation, browser-extension | Evidence candidate |
 | `settings-explanations` | application, documentation, browser-extension | Evidence candidate |
-| `settings-quick-add` | application, documentation, browser-extension | Pending review |
-| `data-folder-choice` | application | Pending review |
+| `settings-quick-add` | application, documentation, browser-extension | Evidence candidate |
+| `data-folder-choice` | application | Evidence candidate |
 | `blank-editors` | application, documentation | Pending review |
 | `super-confirmation` | application, documentation, browser-extension | Evidence candidate |
 | `element-locks` | application, documentation, browser-extension | Evidence candidate |
@@ -194,8 +183,8 @@ Use the evidence-family IDs to match records in the evidence manifest.
 | `unlock-ladder` | application, documentation | Evidence candidate |
 | `authenticator` | application, documentation | Evidence candidate |
 | `qr-pairing` | application, documentation | Evidence candidate |
-| `honest-monetization` | application, documentation, browser-extension | Pending review |
-| `first-account-owner` | application, repository | Pending review |
+| `honest-monetization` | application, documentation, browser-extension | Evidence candidate |
+| `first-account-owner` | application, repository | Evidence candidate |
 | `local-history` | application, documentation | Evidence candidate |
 | `exports` | application, documentation, browser-extension | Evidence candidate |
 | `bulk-actions` | application, documentation, browser-extension | Evidence candidate |
@@ -203,14 +192,14 @@ Use the evidence-family IDs to match records in the evidence manifest.
 | `offline-docs` | application | Evidence candidate |
 | `rendered-provider-text` | application, documentation, browser-extension | Evidence candidate |
 | `notifications` | application, documentation, browser-extension | Evidence candidate |
-| `dockview-workspace` | application, documentation | Pending review |
-| `rich-text-editor` | application, documentation, browser-extension | Pending review |
+| `dockview-workspace` | application, documentation | Evidence candidate |
+| `rich-text-editor` | application, documentation, browser-extension | Evidence candidate |
 | `file-converter` | application, documentation | Evidence candidate |
 | `base64-tools` | application, documentation | Evidence candidate |
 | `quicktype-studio` | application, documentation | Evidence candidate |
 | `virtual-disk-manager` | application, documentation | Evidence candidate |
 | `minecraft-server-manager` | application | Evidence candidate |
-| `minecraft-world-generator` | application | Pending review |
+| `minecraft-world-generator` | application | Evidence candidate |
 | `ollama-suite` | application, documentation | Evidence candidate |
 | `external-editor` | application | Evidence candidate |
 | `download-handoff` | browser-extension, application | Evidence candidate |
@@ -226,14 +215,14 @@ Use the evidence-family IDs to match records in the evidence manifest.
 | `layout-verification-matrix` | application, documentation | Evidence candidate |
 | `public-screenshot-gallery` | repository, documentation | Evidence candidate |
 | `landing-site` | documentation | Evidence candidate |
-| `mobile-documentation` | documentation | Pending review |
+| `mobile-documentation` | documentation | Evidence candidate |
 | `installer-download-button` | documentation | Evidence candidate |
 | `feature-articles` | documentation | Evidence candidate |
 | `vendored-fonts` | documentation, application, repository | Evidence candidate |
 | `shared-link-embed` | repository, documentation | Evidence candidate |
 | `homepage-link` | repository, documentation | Evidence candidate |
 | `vocabulary-unlock-boundary` | documentation, application | Outside product scope. The public documentation remains anonymous and carries no private mapping. |
-| `portable-documentation-companion` | documentation, repository | Pending review |
+| `portable-documentation-companion` | documentation, repository | Evidence candidate |
 | `documentation-pdf-edition` | documentation, repository | Evidence candidate |
 | `status-hub` | application, documentation, repository | Evidence candidate |
 | `discord-status-bridge` | application | Outside product scope. Applies to the separate Status Hub service. |
@@ -241,7 +230,7 @@ Use the evidence-family IDs to match records in the evidence manifest.
 | `tidbyt-displays` | application | Outside product scope. Applies to the separate Status Hub service. |
 | `build-entrypoints` | repository | Evidence candidate |
 | `fresh-build-run-command` | repository | Evidence candidate |
-| `interactive-setup` | application, repository, documentation | Pending review |
+| `interactive-setup` | application, repository, documentation | Evidence candidate |
 | `dependency-fetcher` | repository | Evidence candidate |
 | `bundled-dependencies` | application | Evidence candidate |
 | `squirrel-installer` | application, repository | Evidence candidate |
@@ -257,7 +246,7 @@ Use the evidence-family IDs to match records in the evidence manifest.
 | `runner-selection` | repository | Evidence candidate |
 | `encrypted-public-builder` | repository | Outside product scope. Applies to private repositories. |
 | `tabbed-readme` | repository | Evidence candidate |
-| `human-time-estimate` | repository | Pending review |
+| `human-time-estimate` | repository | Evidence candidate |
 | `sanitized-instruction-copy` | repository | Evidence candidate |
 | `agents-md-vocabulary-block` | repository | Evidence candidate |
 | `vocabulary-hash-lock` | repository | Pending review |
@@ -267,7 +256,7 @@ Use the evidence-family IDs to match records in the evidence manifest.
 | `wiki-documentation-sync` | repository, documentation | Evidence candidate |
 | `handoff-record` | repository | Evidence candidate |
 | `closeout-prompt` | repository | Evidence candidate |
-| `discussion-records` | repository | Pending review |
+| `discussion-records` | repository | Evidence candidate |
 | `project-board` | repository | Pending review |
 | `operational-skill` | repository | Evidence candidate |
 | `readme-prompt-banner` | Separate product | Outside product scope. Applies to the separate shared instructions repository. |

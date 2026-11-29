@@ -41,8 +41,7 @@ Servers that are still running are asked to stop when the app closes.
 
 ## Not built
 
-Downloading server jars, world generation, deleting backups, and
-installing plugins.
+Downloading server jars, deleting backups and installing plugins are still open. The bounded world-generation workflow below covers selected registered Java server jars.
 
 The web panel, its free public link and the Discord webhook are described in
 [Minecraft web panel, free public link and Discord webhook](web-panel-public-link.md).
