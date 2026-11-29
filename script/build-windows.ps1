@@ -904,6 +904,7 @@ try {
     throw "Node resolver must return exactly one path string; received $($nodeResult.Count) success-stream values."
   }
   [string]$node = $nodeResult[0]
+  Invoke-Checked -FilePath $node -ArgumentList @((Join-Path $PSScriptRoot 'check-vocabulary.mjs')) -FailureLabel 'Local vocabulary lock'
   Refresh-ProcessPath
   $vsInstallationResult = @(Ensure-VsBuildTools)
   if (

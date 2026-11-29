@@ -158,3 +158,30 @@ release.
 - [Actions workflow manager](actions-workflow-manager.md)
 - [Automated update build status and release notes](automated-updates-and-release-notes.md)
 - [Local GitHub Actions runner](local-actions-runner.md)
+
+## Optional local dictionary lock
+
+The root Windows build and installer scripts share a dictionary lock check.
+Maintainers who use a private dictionary set
+`DESKTOP_MATERIAL_VOCABULARY_SOURCE` to its absolute path. Keep an approved
+SHA-256 value in a file beside it with the same name and a `.sha256` suffix.
+Review the dictionary before approving a new lock. The digest covers its UTF-8
+text after CRLF line endings are normalized to LF. Keep both files outside the
+public checkout.
+
+A public build with no configured dictionary prints a skip. An explicitly
+configured dictionary with a missing, malformed, or stale lock stops the build
+before dependency installation and build-output cleanup. The check reports
+outcomes without printing source paths or digests.
+
+To enable the same check before a local push, point `core.hooksPath` at
+`.githooks` with `git config --local core.hooksPath .githooks` when the checkout
+has no active hooks. If hooks are already configured, keep their directory and
+invoke `node script/check-vocabulary.mjs` from its existing pre-push hook,
+propagating a nonzero exit status. Node.js must be available to the hook when a
+dictionary is configured. A local Git configuration applies to all linked
+worktrees unless they use a worktree-specific override. Keep the existing
+hook configuration if any active branch lacks this versioned hook.
+
+The lock shows that the configured dictionary matches the approved local digest.
+It cannot establish how anyone used that dictionary.

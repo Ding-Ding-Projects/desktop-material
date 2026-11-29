@@ -1,0 +1,9 @@
+#!/bin/sh
+set -eu
+
+if [ -z "${DESKTOP_MATERIAL_VOCABULARY_SOURCE+x}" ]; then
+  printf '%s\n' 'Vocabulary lock skipped: no private dictionary source was configured.'
+  exit 0
+fi
+
+exec node script/check-vocabulary.mjs

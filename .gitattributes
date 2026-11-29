@@ -13,3 +13,4 @@
 /app/src/lib/changelog/release-dates.ts text eol=lf
 
 .github/workflows/*.lock.yml linguist-generated=true merge=ours
+/.githooks/pre-push text eol=lf
