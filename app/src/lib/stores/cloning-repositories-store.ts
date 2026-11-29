@@ -47,6 +47,10 @@ export class CloningRepositoriesStore extends BaseStore {
     super()
   }
 
+  public onDidSkipSubmodules(fn: (path: string) => void) {
+    return this.emitter.on('did-skip-submodules', fn)
+  }
+
   /** Discover and safely clear an interrupted direct clone at startup. */
   public async initializeDirectCloneRecovery(
     userDataPath?: string
@@ -265,7 +269,7 @@ export class CloningRepositoriesStore extends BaseStore {
           generation: 1,
         })
         journalOwned = true
-        const prepared = await this.stagingManager!.prepare(stagedItem)
+        const prepared = await this.stagingManager!.prepare(stagedItem, true)
         if (prepared.kind === 'review') {
           throw prepared.error
         }
@@ -280,6 +284,7 @@ export class CloningRepositoriesStore extends BaseStore {
       }
 
       let attempt = 0
+      let submodulesIncomplete = false
       const result = await cloneWithAccountFallback(
         url,
         this.getAccounts,
@@ -300,7 +305,7 @@ export class CloningRepositoriesStore extends BaseStore {
             clonePath = prepared.clonePath
           }
           attempt += 1
-          await this.cloneOperation(
+          const outcome = await this.cloneOperation(
             url,
             clonePath,
             options,
@@ -317,6 +322,7 @@ export class CloningRepositoriesStore extends BaseStore {
             accountKey,
             opts?.signal
           )
+          submodulesIncomplete = outcome === 'submodules-incomplete'
         },
         opts?.signal
       )
@@ -348,6 +354,9 @@ export class CloningRepositoriesStore extends BaseStore {
       }
       repository.accountKey = result.accountKey
       opts?.onSuccess?.(result.accountKey)
+      if (submodulesIncomplete) {
+        this.emitter.emit('did-skip-submodules', repository.path)
+      }
     } catch (e) {
       success = false
 

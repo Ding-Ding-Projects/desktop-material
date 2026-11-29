@@ -46,6 +46,7 @@ import {
   isClonePathSensitive,
   validateEmptyFolder,
 } from '../../lib/path-validation'
+import { inspectCloneDestination } from '../../lib/stores/batch-clone-journal'
 import {
   BatchCloneMode,
   IBatchCloneItem,
@@ -2241,7 +2242,16 @@ export class CloneRepository extends React.Component<
         this.setTabState({ error: null }, tab)
       }
     } else {
-      const pathValidation = await validateEmptyFolder(path)
+      let pathValidation = await validateEmptyFolder(path)
+      if (
+        pathValidation !== null &&
+        path !== null &&
+        url.length > 0 &&
+        (await inspectCloneDestination({ path, url }, { allowLocalChanges: true })) ===
+          'matching-repository'
+      ) {
+        pathValidation = null
+      }
 
       // A validation belongs to one exact tab/account/url/path snapshot. An OS
       // picker, account switch, or tab switch invalidates it before it can land.

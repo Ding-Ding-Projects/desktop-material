@@ -2785,6 +2785,13 @@ export class AppStore extends TypedBaseStore<IAppState> {
     })
 
     this.cloningRepositoriesStore.onDidError(e => this.emitError(e))
+    this.cloningRepositoriesStore.onDidSkipSubmodules(path => {
+      this.postNotification({
+        kind: 'clone-batch',
+        title: t('cloneRecovery.submodulesIncompleteTitle'),
+        body: t('cloneRecovery.submodulesIncompleteBody', { path }),
+      })
+    })
 
     this.batchCloneStore.onDidUpdate(state => {
       this.batchCloneState = state

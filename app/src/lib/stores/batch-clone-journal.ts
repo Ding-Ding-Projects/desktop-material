@@ -631,7 +631,8 @@ export type CloneDestinationInspection =
  * be retried; everything else requires explicit user review.
  */
 export async function inspectCloneDestination(
-  item: IBatchCloneItem
+  item: Pick<IBatchCloneItem, 'path' | 'url'>,
+  { allowLocalChanges = false }: { readonly allowLocalChanges?: boolean } = {}
 ): Promise<CloneDestinationInspection> {
   try {
     const parent = await lstat(dirname(item.path))
@@ -705,14 +706,16 @@ export async function inspectCloneDestination(
       return 'review'
     }
 
-    const checkout = await git(
-      ['status', '--porcelain=v1', '--untracked-files=no'],
-      item.path,
-      'batchCloneRecoveryCheckout',
-      { successExitCodes: new Set([0, 128]), isBackgroundTask: true }
-    )
-    if (checkout.exitCode !== 0 || checkout.stdout.trim().length > 0) {
-      return 'review'
+    if (!allowLocalChanges) {
+      const checkout = await git(
+        ['status', '--porcelain=v1', '--untracked-files=no'],
+        item.path,
+        'batchCloneRecoveryCheckout',
+        { successExitCodes: new Set([0, 128]), isBackgroundTask: true }
+      )
+      if (checkout.exitCode !== 0 || checkout.stdout.trim().length > 0) {
+        return 'review'
+      }
     }
 
     const origin = await git(
