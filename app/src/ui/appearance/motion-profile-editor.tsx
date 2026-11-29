@@ -89,7 +89,7 @@ export function MotionProfileEditor(props: {
     link.click()
     window.setTimeout(() => URL.revokeObjectURL(url), 1000)
   }
-  return <details className="motion-profile-editor" onToggle={e => setOpen(e.currentTarget.open)}>
+  return <details className="motion-profile-editor" onToggle={e => setOpen(e.currentTarget.hasAttribute('open'))}>
     <summary>{label('Animation and transition editor', '動畫及轉場編輯器')}</summary>
     {reduced && <p role="status">{label('Reduced motion is active. Previews are paused.', '已啟用減少動態，預覽已暫停。')}</p>}
     <label>{label('Animated element', '動畫元素')}
