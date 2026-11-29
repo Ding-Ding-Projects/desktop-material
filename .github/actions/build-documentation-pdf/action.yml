@@ -1,0 +1,25 @@
+name: Build documentation PDF
+description: Render the release checkout's documentation and wiki to the phone-size PDF.
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v7
+      with:
+        node-version-file: '.nvmrc'
+    - name: Install the locked PDF renderer
+      shell: bash
+      run: |
+        set -euo pipefail
+        npm ci --prefix "$GITHUB_ACTION_PATH" --ignore-scripts --no-audit --no-fund
+        if [ "$RUNNER_OS" = Linux ]; then
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends fonts-noto-cjk
+          node "$GITHUB_ACTION_PATH/node_modules/playwright/cli.js" install --with-deps chromium
+        else
+          node "$GITHUB_ACTION_PATH/node_modules/playwright/cli.js" install chromium
+        fi
+    - name: Export the release checkout to PDF
+      shell: bash
+      run: |
+        node script/build-documentation-pdf.mjs \
+          release-payload/docs/Desktop-Material-Documentation.pdf "$GITHUB_ACTION_PATH"

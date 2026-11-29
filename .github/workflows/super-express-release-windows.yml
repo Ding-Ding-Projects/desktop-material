@@ -323,6 +323,8 @@ jobs:
             echo '::warning::Dim-sum release metadata could not be proven complete; releasing with the version only.'
           fi
 
+      - uses: ./.github/actions/build-documentation-pdf
+
       - name: Stage immutable Windows-only GitHub Release draft
         id: draft_release
         env:
@@ -338,6 +340,7 @@ jobs:
             echo 'No Windows release assets were staged.' >&2
             exit 1
           fi
+          assets+=(release-payload/docs/Desktop-Material-Documentation.pdf)
           echo 'staging_attempted=true' >> "$GITHUB_OUTPUT"
           gh release create "$RELEASE_TAG" \
             "${assets[@]}" \
@@ -396,6 +399,7 @@ jobs:
             exit 1
           fi
           for expected in \
+            'Desktop-Material-Documentation.pdf' \
             'RELEASES' \
             'GitHub.Desktop-x64.zip' \
             'GitHubDesktopSetup-x64.exe' \
@@ -450,6 +454,7 @@ jobs:
           fi
 
           for expected in \
+            'Desktop-Material-Documentation.pdf' \
             'RELEASES' \
             'GitHub.Desktop-x64.zip' \
             'GitHubDesktopSetup-x64.exe' \
