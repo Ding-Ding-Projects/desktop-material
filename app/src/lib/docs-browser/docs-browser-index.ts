@@ -132,6 +132,14 @@ export const DocsBrowserArticleSummaries: ReadonlyArray<IDocsBrowserArticleSumma
       sourcePath: 'docs/features/design-system/audio-system.md',
     },
     {
+      id: 'design-system/choose-colors-and-logo',
+      category: 'design-system',
+      title: 'Choose colors and a profile logo / 揀顏色同個人檔案標誌',
+      description:
+        'Open Settings → App identity to choose a built-in logo or select Custom image. The logo shown in the title bar belongs to the active profile. To remove your local image, use…',
+      sourcePath: 'docs/features/design-system/choose-colors-and-logo.md',
+    },
+    {
       id: 'design-system/command-palette-appearance',
       category: 'design-system',
       title: 'Command palette rows and appearance',
@@ -299,8 +307,7 @@ export const DocsBrowserArticleSummaries: ReadonlyArray<IDocsBrowserArticleSumma
       id: 'design-system/README',
       category: 'design-system',
       title: 'Design-system features / 設計系統功能',
-      description:
-        'Find the right feature guide / 搵啱功能指南 — choose a guide by task, search online, and move between articles.',
+      description: 'Choose colors and a profile logo / 揀顏色同個人檔案標誌',
       sourcePath: 'docs/features/design-system/README.md',
     },
     {
@@ -385,6 +392,15 @@ export const DocsBrowserArticleSummaries: ReadonlyArray<IDocsBrowserArticleSumma
       sourcePath: 'docs/features/design-system/unlock-ladder.md',
     },
     {
+      id: 'design-system/use-menus-and-overlays',
+      category: 'design-system',
+      title:
+        'Use keyboard shortcuts and contextual controls / 用快捷鍵同情境控制項',
+      description:
+        'Open a menu from the control or item that owns the action. Read the shortcut shown beside the command when one is available. The command palette can find named actions and take…',
+      sourcePath: 'docs/features/design-system/use-menus-and-overlays.md',
+    },
+    {
       id: 'design-system/wiki-documentation-sync',
       category: 'design-system',
       title: 'Find and verify the published wiki / 搵同驗證已發佈 Wiki',
@@ -409,6 +425,15 @@ export const DocsBrowserArticleSummaries: ReadonlyArray<IDocsBrowserArticleSumma
         'Help → About Desktop Material now says which commit the running build was made from, and states that the app is free.',
       sourcePath:
         'docs/features/identity-and-workspace/about-build-provenance.md',
+    },
+    {
+      id: 'identity-and-workspace/add-an-account-during-a-task',
+      category: 'identity-and-workspace',
+      title: 'Add an account while choosing a subtree / 揀子樹時新增帳戶',
+      description:
+        'When the Add subtree picker needs a GitHub account to browse repositories, choose the GitHub.com or GitHub Enterprise tab and use Sign in. The picker opens the existing…',
+      sourcePath:
+        'docs/features/identity-and-workspace/add-an-account-during-a-task.md',
     },
     {
       id: 'identity-and-workspace/always-show-worktree-list',
@@ -476,8 +501,7 @@ export const DocsBrowserArticleSummaries: ReadonlyArray<IDocsBrowserArticleSumma
       id: 'identity-and-workspace/README',
       category: 'identity-and-workspace',
       title: 'Identity and workspace features / 身分同工作區功能',
-      description:
-        'This category covers account selection and fast navigation when one Desktop Material installation manages many identities, repositories, and branches.',
+      description: 'Add an account while choosing a subtree / 揀子樹時新增帳戶',
       sourcePath: 'docs/features/identity-and-workspace/README.md',
     },
     {
@@ -668,6 +692,14 @@ export const DocsBrowserArticleSummaries: ReadonlyArray<IDocsBrowserArticleSumma
         'docs/features/integrations/editor-discovery-and-one-click-opening.md',
     },
     {
+      id: 'integrations/encode-and-decode-base64-text',
+      category: 'integrations',
+      title: 'Encode and decode Base64 text / 編碼同解碼 Base64 文字',
+      description:
+        'In Repository Tools → File converter, open Base64 text. Paste UTF-8 text, choose Standard, URL-safe, or MIME, and review the output. MIME wraps at 76 characters. Use Padding…',
+      sourcePath: 'docs/features/integrations/encode-and-decode-base64-text.md',
+    },
+    {
       id: 'integrations/extensions',
       category: 'integrations',
       title: 'Extensions / 擴充功能',
@@ -775,8 +807,7 @@ export const DocsBrowserArticleSummaries: ReadonlyArray<IDocsBrowserArticleSumma
       id: 'integrations/README',
       category: 'integrations',
       title: 'Integrations / 整合',
-      description:
-        'Desktop Material integration features connect Git workflows to operating-system, editor, shell, provider, and user-level Git configuration without placing credentials or…',
+      description: 'Encode and decode Base64 text / 編碼同解碼 Base64 文字',
       sourcePath: 'docs/features/integrations/README.md',
     },
     {
@@ -829,6 +860,14 @@ export const DocsBrowserArticleSummaries: ReadonlyArray<IDocsBrowserArticleSumma
         'Repository Settings → Remote includes an SSH Working Copy manager for a canonical checkout on a chosen host. After saving and testing non-secret host metadata, a user can clone…',
       sourcePath:
         'docs/features/integrations/ssh-working-copy-and-remote-clone.md',
+    },
+    {
+      id: 'integrations/start-with-an-empty-editor',
+      category: 'integrations',
+      title: 'Start a new editor document / 開新編輯文件',
+      description:
+        'Open Drawing Studio for a blank drawing or image annotation. Use quicktype Studio when you already have JSON or schema input and want generated model code. Each guide lists the…',
+      sourcePath: 'docs/features/integrations/start-with-an-empty-editor.md',
     },
     {
       id: 'integrations/virtual-disk-planner',
@@ -1061,6 +1100,15 @@ export const DocsBrowserArticleSummaries: ReadonlyArray<IDocsBrowserArticleSumma
         'docs/features/quality-and-reliability/git-operation-auto-fix.md',
     },
     {
+      id: 'quality-and-reliability/maintain-public-project-records',
+      category: 'quality-and-reliability',
+      title: 'Find and maintain public project records / 搵同整理公開專案記錄',
+      description:
+        'Use the README links for installation, current features, development, and receipts. The project roadmap records planned and accepted work, and the handoff records exact source,…',
+      sourcePath:
+        'docs/features/quality-and-reliability/maintain-public-project-records.md',
+    },
+    {
       id: 'quality-and-reliability/native-large-repository-handling',
       category: 'quality-and-reliability',
       title: 'Native large-repository handling',
@@ -1128,8 +1176,25 @@ export const DocsBrowserArticleSummaries: ReadonlyArray<IDocsBrowserArticleSumma
       id: 'quality-and-reliability/README',
       category: 'quality-and-reliability',
       title: 'Quality and reliability / 品質同可靠性',
-      description: 'October 15 bug audit: fifteen focused fixes,',
+      description: 'Record a built workflow / 錄低已建置工作流程',
       sourcePath: 'docs/features/quality-and-reliability/README.md',
+    },
+    {
+      id: 'quality-and-reliability/record-built-workflows',
+      category: 'quality-and-reliability',
+      title: 'Record a built workflow / 錄低已建置工作流程',
+      description:
+        'Start from the release source or exact built artifact and an isolated profile. Write down the action and observable result to demonstrate. Use synthetic data, and review the…',
+      sourcePath:
+        'docs/features/quality-and-reliability/record-built-workflows.md',
+    },
+    {
+      id: 'quality-and-reliability/release-identity',
+      category: 'quality-and-reliability',
+      title: 'Read the identity of a release / 讀取發佈版本身份',
+      description:
+        'Open the selected release and record its version and source tag. The Windows release workflow can assign an unused bilingual dim-sum name when it finds the matching public…',
+      sourcePath: 'docs/features/quality-and-reliability/release-identity.md',
     },
     {
       id: 'quality-and-reliability/renderer-startup-bundle-safety',
@@ -1694,17 +1759,17 @@ export const DocsBrowserCategories: ReadonlyArray<IDocsBrowserCategory> = [
   {
     name: 'design-system',
     label: 'Design System',
-    count: 34,
+    count: 36,
   },
   {
     name: 'identity-and-workspace',
     label: 'Identity And Workspace',
-    count: 20,
+    count: 21,
   },
   {
     name: 'integrations',
     label: 'Integrations',
-    count: 36,
+    count: 38,
   },
   {
     name: 'linux-tui',
@@ -1714,7 +1779,7 @@ export const DocsBrowserCategories: ReadonlyArray<IDocsBrowserCategory> = [
   {
     name: 'quality-and-reliability',
     label: 'Quality And Reliability',
-    count: 20,
+    count: 23,
   },
   {
     name: 'repository-management',
@@ -1734,4 +1799,4 @@ export const DocsBrowserCategories: ReadonlyArray<IDocsBrowserCategory> = [
 ]
 
 /** How many articles the bundle carries. Asserted against the tree in CI. */
-export const DocsBrowserArticleCount = 196
+export const DocsBrowserArticleCount = 204

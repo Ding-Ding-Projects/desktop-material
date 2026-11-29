@@ -1,5 +1,8 @@
 # Integrations / 整合
 
+- [Encode and decode Base64 text / 編碼同解碼 Base64 文字](encode-and-decode-base64-text.md)
+- [Start a new editor document / 開新編輯文件](start-with-an-empty-editor.md)
+
 Desktop Material integration features connect Git workflows to operating-system,
 editor, shell, provider, and user-level Git configuration without placing
 credentials or machine-specific state in a repository.

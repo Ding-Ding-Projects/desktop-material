@@ -1,5 +1,9 @@
 # Quality and reliability / 品質同可靠性
 
+- [Record a built workflow / 錄低已建置工作流程](record-built-workflows.md)
+- [Read the identity of a release / 讀取發佈版本身份](release-identity.md)
+- [Find and maintain public project records / 搵同整理公開專案記錄](maintain-public-project-records.md)
+
 - [October 15 bug audit](bug-audit-2026-10-15.md): fifteen focused fixes,
   regression evidence, and remaining verification limits.
 

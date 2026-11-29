@@ -217,6 +217,13 @@
       d: 'An optional, settings-gated audio layer. Every part is off by default and designed never to become annoying. Three cooperating parts:',
     },
     {
+      t: 'Choose colors and a profile logo / 揀顏色同個人檔案標誌',
+      h: 'features/design-system/choose-colors-and-logo.html',
+      s: 'features/design-system/choose-colors-and-logo.md',
+      c: 'features',
+      d: 'Open Settings → App identity to choose a built-in logo or select Custom image. The logo shown in the title bar belongs to the active profile. To remove your local image, use…',
+    },
+    {
       t: 'Command palette rows and appearance',
       h: 'features/design-system/command-palette-appearance.html',
       s: 'features/design-system/command-palette-appearance.md',
@@ -361,7 +368,7 @@
       h: 'features/design-system/',
       s: 'features/design-system/README.md',
       c: 'features',
-      d: 'Find the right feature guide / 搵啱功能指南 — choose a guide by task, search online, and move between articles.',
+      d: 'Choose colors and a profile logo / 揀顏色同個人檔案標誌',
     },
     {
       t: 'Repository-themed music',
@@ -434,6 +441,13 @@
       d: 'The lockout ladder is a wait-recovery surface. It gives a locked-out person a bounded activity that may clear the current waiting state, while leaving the credential and the…',
     },
     {
+      t: 'Use keyboard shortcuts and contextual controls / 用快捷鍵同情境控制項',
+      h: 'features/design-system/use-menus-and-overlays.html',
+      s: 'features/design-system/use-menus-and-overlays.md',
+      c: 'features',
+      d: 'Open a menu from the control or item that owns the action. Read the shortcut shown beside the command when one is available. The command palette can find named actions and take…',
+    },
+    {
       t: 'Find and verify the published wiki / 搵同驗證已發佈 Wiki',
       h: 'features/design-system/wiki-documentation-sync.html',
       s: 'features/design-system/wiki-documentation-sync.md',
@@ -453,6 +467,13 @@
       s: 'features/identity-and-workspace/about-build-provenance.md',
       c: 'features',
       d: 'Help → About Desktop Material now says which commit the running build was made from, and states that the app is free.',
+    },
+    {
+      t: 'Add an account while choosing a subtree / 揀子樹時新增帳戶',
+      h: 'features/identity-and-workspace/add-an-account-during-a-task.html',
+      s: 'features/identity-and-workspace/add-an-account-during-a-task.md',
+      c: 'features',
+      d: 'When the Add subtree picker needs a GitHub account to browse repositories, choose the GitHub.com or GitHub Enterprise tab and use Sign in. The picker opens the existing…',
     },
     {
       t: 'Always show worktree list / 永遠顯示工作樹清單',
@@ -508,7 +529,7 @@
       h: 'features/identity-and-workspace/',
       s: 'features/identity-and-workspace/README.md',
       c: 'features',
-      d: 'This category covers account selection and fast navigation when one Desktop Material installation manages many identities, repositories, and branches.',
+      d: 'Add an account while choosing a subtree / 揀子樹時新增帳戶',
     },
     {
       t: 'Arrange the Changes and History panes',
@@ -665,6 +686,13 @@
       d: 'Desktop Material discovers a broad curated set of installed Windows editors, including Visual Studio Code/VSCodium variants, JetBrains IDEs, Sublime Text, and Vim/Neovim front…',
     },
     {
+      t: 'Encode and decode Base64 text / 編碼同解碼 Base64 文字',
+      h: 'features/integrations/encode-and-decode-base64-text.html',
+      s: 'features/integrations/encode-and-decode-base64-text.md',
+      c: 'features',
+      d: 'In Repository Tools → File converter, open Base64 text. Paste UTF-8 text, choose Standard, URL-safe, or MIME, and review the output. MIME wraps at 76 characters. Use Padding…',
+    },
+    {
       t: 'Extensions / 擴充功能',
       h: 'features/integrations/extensions.html',
       s: 'features/integrations/extensions.md',
@@ -760,7 +788,7 @@
       h: 'features/integrations/',
       s: 'features/integrations/README.md',
       c: 'features',
-      d: 'Desktop Material integration features connect Git workflows to operating-system, editor, shell, provider, and user-level Git configuration without placing credentials or…',
+      d: 'Encode and decode Base64 text / 編碼同解碼 Base64 文字',
     },
     {
       t: 'Repository Releases dashboard',
@@ -803,6 +831,13 @@
       s: 'features/integrations/ssh-working-copy-and-remote-clone.md',
       c: 'features',
       d: 'Repository Settings → Remote includes an SSH Working Copy manager for a canonical checkout on a chosen host. After saving and testing non-secret host metadata, a user can clone…',
+    },
+    {
+      t: 'Start a new editor document / 開新編輯文件',
+      h: 'features/integrations/start-with-an-empty-editor.html',
+      s: 'features/integrations/start-with-an-empty-editor.md',
+      c: 'features',
+      d: 'Open Drawing Studio for a blank drawing or image annotation. Use quicktype Studio when you already have JSON or schema input and want generated model code. Each guide lists the…',
     },
     {
       t: 'Virtual disk planner / 虛擬磁碟計劃器',
@@ -1001,6 +1036,13 @@
       d: "Safe, recognized auto-fixes for common Git operation failures. A pure decision module classifies a failed operation's error text into a known fixable case, proposes a…",
     },
     {
+      t: 'Find and maintain public project records / 搵同整理公開專案記錄',
+      h: 'features/quality-and-reliability/maintain-public-project-records.html',
+      s: 'features/quality-and-reliability/maintain-public-project-records.md',
+      c: 'features',
+      d: 'Use the README links for installation, current features, development, and receipts. The project roadmap records planned and accepted work, and the handoff records exact source,…',
+    },
+    {
       t: 'Native large-repository handling',
       h: 'features/quality-and-reliability/native-large-repository-handling.html',
       s: 'features/quality-and-reliability/native-large-repository-handling.md',
@@ -1054,7 +1096,21 @@
       h: 'features/quality-and-reliability/',
       s: 'features/quality-and-reliability/README.md',
       c: 'features',
-      d: 'October 15 bug audit: fifteen focused fixes,',
+      d: 'Record a built workflow / 錄低已建置工作流程',
+    },
+    {
+      t: 'Record a built workflow / 錄低已建置工作流程',
+      h: 'features/quality-and-reliability/record-built-workflows.html',
+      s: 'features/quality-and-reliability/record-built-workflows.md',
+      c: 'features',
+      d: 'Start from the release source or exact built artifact and an isolated profile. Write down the action and observable result to demonstrate. Use synthetic data, and review the…',
+    },
+    {
+      t: 'Read the identity of a release / 讀取發佈版本身份',
+      h: 'features/quality-and-reliability/release-identity.html',
+      s: 'features/quality-and-reliability/release-identity.md',
+      c: 'features',
+      d: 'Open the selected release and record its version and source tag. The Windows release workflow can assign an unused bilingual dim-sum name when it finds the matching public…',
     },
     {
       t: 'Renderer startup bundle safety',

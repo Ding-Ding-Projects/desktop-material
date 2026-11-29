@@ -1,5 +1,7 @@
 # Identity and workspace features / 身分同工作區功能
 
+- [Add an account while choosing a subtree / 揀子樹時新增帳戶](add-an-account-during-a-task.md)
+
 This category covers account selection and fast navigation when one Desktop
 Material installation manages many identities, repositories, and branches.
 
