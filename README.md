@@ -85,19 +85,20 @@ See the [development guide](docs/readme-tabs/development.md), [Windows setup](do
 
 ## Project size and estimated writing effort / 項目規模同撰寫工時估算
 
-The [v4.0.133501 release measurement](https://github.com/Ding-Ding-Projects/desktop-material/releases/tag/v4.0.133501)
-at source commit `1ef2e137353ea431082d7bbd2026ad14be16f561` reports **1,827,644 project lines**
-(1,713,806 non-blank) and **41,188 generated lines**. See the release notes for the breakdown by area.
+The [v4.0.145201 release measurement](https://github.com/Ding-Ding-Projects/desktop-material/releases/tag/v4.0.145201)
+at source commit `5856bb0777744a4940b17ea1236b68d1a81ae202` reports **1,862,360 project lines**
+(1,745,510 non-blank) and **41,433 generated lines**. The release notes include the area breakdown
+and the surviving-line attribution.
 
 An illustrative manual-writing estimate assumes **25 to 50 retained physical lines per person-hour**
-with no multiplier. The arithmetic is (1,827,644 − 41,188) ÷ 50 to ÷ 25,
-or **35,729 to 71,458 person-hours**, rounded to the nearest hour.
+with no multiplier. The arithmetic is (1,862,360 − 41,433) ÷ 50 to ÷ 25,
+or **36,419 to 72,837 person-hours**, rounded to the nearest hour.
 The same counter excludes vendor and dependency trees, build output, and verification records.
 The estimate covers retained code, tests, configuration, and documentation, including inherited work.
 Actual development effort, including planning, review, and discarded work, was not measured.
 
-呢個版本量度到 1,827,644 行項目內容，當中 41,188 行由工具產生。以每人每小時寫
-25 至 50 行計，等效撰寫工時約 35,729 至 71,458 小時。呢個係按假設計出嚟嘅範圍，
+呢個版本量度到 1,862,360 行項目內容，當中 41,433 行由工具產生。以每人每小時寫
+25 至 50 行計，等效撰寫工時約 36,419 至 72,837 小時。呢個係按假設計出嚟嘅範圍，
 實際開發工時冇量度。
 
 ## Documentation / 文件
