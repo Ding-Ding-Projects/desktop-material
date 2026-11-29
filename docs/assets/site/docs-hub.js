@@ -1043,6 +1043,30 @@
     return flags
   }
 
+  // The same bounded, in-memory history records typing, palette inserts and starters.
+  var draftHistory = []
+  var draftPosition = -1
+  var openingDraft = ''
+  function draftPreset() {
+    var key = document.getElementById('rb-starter').value
+    if (key === 'defaults') return openingDraft
+    if (key === 'empty') return ''
+    var token = {word:'\\w',digits:'\\d',space:'\\s'}[key]
+    var palette = document.querySelectorAll('#regex-builder [data-insert]')
+    var prefix = Array.from(palette).find(function (b) { return b.getAttribute('data-insert') === token })
+    var repeat = Array.from(palette).find(function (b) { return b.getAttribute('data-insert') === '+' })
+    return prefix && repeat ? prefix.getAttribute('data-insert') + repeat.getAttribute('data-insert') : ''
+  }
+  function updateDraftControls(value) {
+    if (!document.getElementById('rb-starter')) return
+    if (draftHistory[draftPosition] !== value) {
+      draftHistory = draftHistory.slice(0,draftPosition+1).concat(value).slice(-64)
+      draftPosition = draftHistory.length-1
+    }
+    document.getElementById('rb-starter-preview').textContent = draftPreset() || t('starterblank')
+    document.getElementById('rb-starter-undo').disabled = draftPosition <= 0
+    document.getElementById('rb-starter-redo').disabled = draftPosition >= draftHistory.length-1
+  }
   function renderBuilder() {
     var parts = builderElements()
     if (parts.pattern === null) {
@@ -1055,6 +1079,7 @@
       searchState.mode === 'regex' ? t('bSynced') : t('bNotSynced')
 
     var pattern = parts.pattern.value
+    updateDraftControls(pattern)
     var flags = currentBuilderFlags()
 
     if (pattern === '') {
@@ -1427,10 +1452,25 @@
         )
       applyLanguage()
       if (open) {
+        openingDraft = pattern.value
+        updateDraftControls(pattern.value)
         pattern.focus()
       }
     })
 
+    document.getElementById('rb-starter').addEventListener('change', function () {
+      updateDraftControls(document.getElementById('rb-pattern').value)
+    })
+    ;['apply','undo','redo'].forEach(function (action) {
+      document.getElementById('rb-starter-' + action).addEventListener('click',function () {
+        var field = document.getElementById('rb-pattern')
+        if (action === 'undo' && draftPosition > 0) draftPosition--
+        if (action === 'redo' && draftPosition + 1 < draftHistory.length) draftPosition++
+        field.value = action === 'apply' ? draftPreset() : draftHistory[draftPosition]
+        field.dispatchEvent(new Event('input', {bubbles:true}))
+        field.focus()
+      })
+    })
     // Builder controls
     document
       .getElementById('rb-pattern')

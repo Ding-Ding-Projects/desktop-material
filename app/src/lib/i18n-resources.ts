@@ -3894,6 +3894,16 @@ export type TranslationKey =
   | 'regex.builder.token.namedGroup'
   | 'regex.builder.token.or'
   | 'regex.builder.token.aOrB'
+  | 'regex.starter.headline'
+  | 'regex.starter.choose'
+  | 'regex.starter.defaults'
+  | 'regex.starter.empty'
+  | 'regex.starter.defaultNote'
+  | 'regex.starter.emptyNote'
+  | 'regex.starter.apply'
+  | 'regex.starter.undo'
+  | 'regex.starter.redo'
+  | 'regex.starter.blank'
   | 'regex.builder.guide.matching.title'
   | 'regex.builder.guide.matching.body'
   | 'regex.builder.guide.matching.note'
@@ -10953,6 +10963,16 @@ export const englishTranslations: Readonly<Record<TranslationKey, string>> = {
   'regex.builder.token.namedGroup': 'named group',
   'regex.builder.token.or': 'or',
   'regex.builder.token.aOrB': 'a or b',
+  'regex.starter.headline': 'Start from a pattern',
+  'regex.starter.choose': 'Starting point',
+  'regex.starter.defaults': 'Opening pattern',
+  'regex.starter.empty': 'Start empty',
+  'regex.starter.defaultNote': 'Restore the pattern supplied by the search that opened this editor.',
+  'regex.starter.emptyNote': 'Clear the pattern and keep the flags and test text.',
+  'regex.starter.apply': 'Use starting point',
+  'regex.starter.undo': 'Undo pattern edit',
+  'regex.starter.redo': 'Redo pattern edit',
+  'regex.starter.blank': '(empty)',
   'regex.builder.guide.matching.title': 'How matching works',
   'regex.builder.guide.matching.body':
     'Desktop Material uses the linear-time RE2 engine. It scans text left to right and explores alternatives without catastrophic backtracking, so a user-authored search pattern cannot freeze the renderer. A search matches when the whole pattern can be satisfied somewhere in the text.',
@@ -17907,6 +17927,16 @@ export const cantoneseTranslations: Readonly<
   'regex.builder.token.namedGroup': '有名群組',
   'regex.builder.token.or': '或者',
   'regex.builder.token.aOrB': 'a 或者 b',
+  'regex.starter.headline': '由範本開始',
+  'regex.starter.choose': '起點',
+  'regex.starter.defaults': '開啟時嘅樣式',
+  'regex.starter.empty': '由空白開始',
+  'regex.starter.defaultNote': '還原開啟編輯器時搜尋框嘅樣式。',
+  'regex.starter.emptyNote': '清空樣式，保留旗標同測試文字。',
+  'regex.starter.apply': '套用起點',
+  'regex.starter.undo': '復原樣式修改',
+  'regex.starter.redo': '重做樣式修改',
+  'regex.starter.blank': '（空白）',
   'regex.builder.guide.matching.title': '配對點運作',
   'regex.builder.guide.matching.body':
     'Desktop Material 用線性時間嘅 RE2 引擎，由左至右掃文字，亦唔會因為災難性回溯而卡死。你自己寫嘅搜尋樣式唔會凍結 renderer；只要成個樣式喺文字其中一處成立，就算配對成功。',

@@ -364,6 +364,7 @@
             </select>
           </label>
         </div>
+        <p>Choose a starting point. Each example sets the search pattern shown beside its name and enables regular expression search.</p>
         <div class="snippets" id="snippets">
           <button type="button" data-pattern="\d+">Number</button>
           <button type="button" data-pattern="[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+">
@@ -377,6 +378,12 @@
             Version
           </button>
           <button type="button" data-pattern="^#{1,6}\s.*$">Heading</button>
+        </div>
+        <div class="builder-actions">
+          <button type="button" id="start-search-defaults">Restore opening search</button>
+          <button type="button" id="start-search-empty">Start with an empty pattern</button>
+          <button type="button" id="undo-search-edit" disabled>Undo search edit</button>
+          <button type="button" id="redo-search-edit" disabled>Redo search edit</button>
         </div>
         <p class="pattern-preview" id="pattern-preview" aria-live="polite">
           (no pattern yet)
@@ -537,6 +544,35 @@
           el.addEventListener('change', refreshPreview)
         })
 
+        var openingSearch = { query: queryInput.value, regex: optRegex.checked }
+        var drafts = [openingSearch], draftIndex = 0
+        var undoSearch = document.getElementById('undo-search-edit')
+        var redoSearch = document.getElementById('redo-search-edit')
+        function rememberSearchDraft() {
+          var last = drafts[draftIndex]
+          if (last.query !== queryInput.value || last.regex !== optRegex.checked) {
+            drafts = drafts.slice(0,draftIndex+1).concat({query:queryInput.value, regex:optRegex.checked}).slice(-64)
+            draftIndex = drafts.length-1
+          }
+          undoSearch.disabled = draftIndex === 0
+          redoSearch.disabled = draftIndex === drafts.length-1
+        }
+        function useDraft(draft) {
+          queryInput.value = draft.query
+          optRegex.checked = draft.regex
+          patternPreview.textContent = draft.query || '(no pattern yet)'
+          runSearch()
+        }
+        queryInput.addEventListener('input', rememberSearchDraft)
+        document.getElementById('start-search-defaults').addEventListener('click', function () { useDraft(openingSearch) })
+        document.getElementById('start-search-empty').addEventListener('click', function () { useDraft({query:'',regex:true}) })
+        undoSearch.addEventListener('click', function () { if(draftIndex > 0) useDraft(drafts[--draftIndex]) })
+        redoSearch.addEventListener('click', function () { if(draftIndex+1 < drafts.length) useDraft(drafts[++draftIndex]) })
+        document.querySelectorAll('#snippets [data-pattern]').forEach(function(button) {
+          var preview = document.createElement('code')
+          preview.textContent = button.getAttribute('data-pattern')
+          button.append(' ', preview)
+        })
         document
           .getElementById('snippets')
           .addEventListener('click', function (event) {
@@ -853,6 +889,7 @@
         }
 
         function runSearch() {
+          rememberSearchDraft()
           var query = queryInput.value.trim()
           if (regexRunner !== null) {
             regexRunner.cancel('search')

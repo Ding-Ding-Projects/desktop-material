@@ -642,6 +642,20 @@
             </div>
           </div>
 
+          <details class="regex-starters">
+            <summary data-i18n="starterheadline">Start from a pattern</summary>
+            <select id="rb-starter" aria-label="Starting point" data-i18n-attr="aria-label:starterheadline">
+              <option value="defaults" data-i18n="starterdefaults">Opening pattern</option>
+              <option value="empty" data-i18n="starterempty">Start empty</option>
+              <option value="word" data-i18n="starterword">Word characters</option>
+              <option value="digits" data-i18n="starterdigits">Digits</option>
+              <option value="space" data-i18n="starterspace">Whitespace</option>
+            </select>
+            <span data-i18n="starterprefix">Pattern only</span> <code id="rb-starter-preview"></code>
+            <button type="button" class="chip" id="rb-starter-apply" data-i18n="starterapply">Use starting point</button>
+            <button type="button" class="chip" id="rb-starter-undo" data-i18n="starterundo">Undo pattern edit</button>
+            <button type="button" class="chip" id="rb-starter-redo" data-i18n="starterredo">Redo pattern edit</button>
+          </details>
           <label class="field">
             <span data-i18n="bPattern">Pattern</span>
             <input

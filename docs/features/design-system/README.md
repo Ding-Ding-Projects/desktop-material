@@ -1,5 +1,6 @@
 # Design-system features / 設計系統功能
 
+- [Starting an editable draft](editor-starting-points.md): drawing and regex presets, their sources, and undo behavior.
 - [Find the right feature guide / 搵啱功能指南](documentation-reading-paths.md) — choose a guide by task, search online, and move between articles.
 - [Read the documentation PDF / 閱讀 PDF 文件](documentation-pdf-edition.md) — download the matching release asset and navigate the phone-sized edition.
 - [Find and verify the published wiki / 搵同驗證已發佈 Wiki](wiki-documentation-sync.md) — browse the full snapshot and read its source revision.

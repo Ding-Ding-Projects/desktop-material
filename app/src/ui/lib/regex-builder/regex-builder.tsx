@@ -1,4 +1,5 @@
 import * as React from 'react'
+import { PatternStarters } from './pattern-starters'
 import * as ReactDOM from 'react-dom'
 import classNames from 'classnames'
 import { Octicon, OcticonSymbol } from '../../octicons'
@@ -667,7 +668,7 @@ export class RegexBuilder extends React.Component<
 
           {this.renderViewTabs()}
 
-          <div className="regex-builder-scroll-region">
+          <div className="regex-builder-scroll-region"><PatternStarters pattern={this.state.pattern} openingPattern={this.props.initialPattern} change={pattern => this.setState({ pattern })} />
             <div
               className={classNames('regex-builder-pattern-row', { invalid })}
             >
