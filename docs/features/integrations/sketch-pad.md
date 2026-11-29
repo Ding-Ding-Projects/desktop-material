@@ -1,42 +1,32 @@
-# Sketch pad / 畫板
+# Drawing and image annotation
 
-**Repository tools → Sketch pad** is a small freehand drawing surface for a
-quick diagram or annotation.
+Open **Repository tools → Sketch pad** for the blank board. To mark a local PNG, JPEG or WebP, choose **Annotate a local image**. In an added, deleted or side-by-side image diff, **Annotate image** opens the same tools with that version as the background. Drawing leaves the original file and its working changes untouched.
 
-「Repository tools → Sketch pad」係一塊細畫板，畫個草圖或者標記吓。
+## Draw and revise
 
-## Behaviour
+Select **Tools** and a pen, then draw with a mouse, pen or finger. **Ink** changes colour and **Size** changes the width. Hold Shift to constrain the stroke to one of eight directions. The drawing section accepts these shortcuts while it holds focus.
 
-- Drag on the surface to draw. A tap leaves a dot.
-- Four inks: Black, Blue, Red and Green, chosen with ordinary radio buttons.
-- **Undo** removes the newest stroke, **Clear** removes everything, and
-  **Copy as SVG** puts a self-contained SVG of the sketch on the clipboard.
-  The three buttons are disabled while the sketch is empty.
-- A sketch holds at most 500 strokes of 2,000 points each. When it is full the
-  status line says so and asks you to undo or clear.
-- The status line always says how many strokes there are; the surface carries
-  the same description for screen readers.
+| Tool | Key | Behaviour |
+| --- | --- | --- |
+| Pencil | P | Fine strokes that thin at higher speed |
+| Pen | N | Medium strokes that thin at higher speed |
+| Fineliner | F | Narrow, constant-width marks |
+| Marker | M | Broad, opaque marks |
+| Highlighter | H | Broad, translucent marks |
+| Brush | B | Strong variation with speed |
+| Fountain Pen | I | Width follows stroke direction |
+| Eraser | E | Removes ink inside the swept area and reveals the background |
 
-## Limits
+Right-click a pen to see its shortcut. Dock the toolbar above or below the drawing with its button, or drag its handle onto that half of the board. The docking and minimized preferences are stored locally.
 
-Drawing needs a pointer; there is no keyboard way to draw. Saving to a file and
-attaching a sketch to a commit are not built: copy the SVG and paste it where
-you need it.
+**Undo** and **Redo** move through local revisions. Clearing the board requires the two confirmation keys and slider. Undo can restore the cleared marks. The board retains up to 500 edits and 2,000 samples per stroke. The status line reports storage and export errors.
 
-## Security considerations
+## Save and reopen
 
-The drawing stays in the window's memory. Nothing is saved or sent until you
-copy it.
+Strokes and revision position are stored on this device. Open the same image content again to resume annotation. A revision opened in another view is checked before saving. When the device cannot save a drawing, export it before closing. An unreadable stored drawing is protected against replacement.
 
-## Verification
+**Copy as SVG**, **Save SVG**, and **PNG 1×**, **2×**, or **3×** export the background and the visible annotations together. The base board measures 1,000 × 560 pixels. Source images fit within that board; PNG exports at 3× measure 3,000 × 1,680 pixels. Nothing is uploaded.
 
-`app/test/unit/sketch-pad-test.ts` (5 tests) and
-`app/test/unit/ui/sketch-pad-test.tsx` (1 test) pass on Linux, and the
-TypeScript check passes. The built Windows application has not been checked and
-no capture exists yet.
+## Verification status
 
-## Picture
-
-![Sketch pad in release v4.0.140801, run under Linux with stand-in native modules](../../assets/linux-run/v4.0.140801-sketch-pad.png)
-
-This is not a Windows capture. See [how it was made](../../assets/linux-run/README.md).
+Desktop runtime interaction and export fidelity are unverified for this revision. Additional preview surfaces, shared appearance editing, and broader export and version-history integration remain open.

@@ -421,7 +421,7 @@ const UnsortedHubEntries: ReadonlyArray<IRepositoryToolsHubEntry> = [
     id: 'sketch-pad',
     title: 'Sketch pad',
     description:
-      'Draw a quick freehand sketch in four inks, undo strokes, and copy the result as an SVG.',
+      'Draw or annotate a local image with seven pens, erase ink, revisit edits, and export SVG or PNG.',
     category: 'Share & transfer',
     icon: octicons.pencil,
   },

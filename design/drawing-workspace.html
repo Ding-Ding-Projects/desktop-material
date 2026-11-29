@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <title>Drawing workspace design reference</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      font: 16px system-ui;
+      --accent: #48677c;
+    }
+    body {
+      max-width: 64rem;
+      margin: 2rem auto;
+      padding: 0 1rem;
+    }
+    section,
+    aside {
+      padding: 1rem;
+      border: 1px solid #87939d;
+      border-radius: 14px;
+      margin: 1rem 0;
+    }
+    nav,
+    footer {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      align-items: center;
+    }
+    button {
+      padding: 0.6rem 1rem;
+      border-radius: 1rem;
+      border: 1px solid #87939d;
+      color: inherit;
+      background: transparent;
+    }
+    .chosen {
+      background: var(--accent);
+      color: white;
+    }
+    svg {
+      width: 100%;
+      display: block;
+      background: white;
+      margin: 1rem 0;
+      border: 1px solid #87939d;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      body.motion button {
+        transition: background 0.14s;
+      }
+    }
+  </style>
+  <h1>Sketch pad</h1>
+  <section aria-label="Drawing workspace reference">
+    <nav>
+      <button type="button" onclick="panel.hidden = !panel.hidden">
+        Minimize
+      </button>
+      <div id="panel">
+        <button class="chosen">Pen (N)</button> <button>Ink</button>
+        <button>Size</button> <button>Eraser (E)</button>
+      </div>
+    </nav>
+    <svg
+      viewBox="0 0 1000 560"
+      role="img"
+      aria-label="Illustrated reference showing blue pen and wide highlighter strokes"
+    >
+      <path
+        d="M180 340 Q390 35 470 215 T805 212"
+        fill="none"
+        stroke="#17547e"
+        stroke-linecap="round"
+        stroke-width="8"
+      />
+      <path
+        d="M495 351 L765 351"
+        stroke="#ffb630"
+        opacity=".5"
+        stroke-width="40"
+        stroke-linecap="round"
+      />
+    </svg>
+    <footer>
+      Undo · Redo · Clear · Copy as SVG · Save SVG · PNG 1× / 2× / 3×
+    </footer>
+  </section>
+  <aside>
+    <strong>Board note</strong>
+    <p>
+      Use the tool strip above the image to choose a pen or adjust its ink. Try
+      minimizing the strip. This reference illustrates the layout; the
+      application owns drawing, revision history and export.
+    </p>
+    <label
+      >Accent
+      <input
+        type="color"
+        value="#48677c"
+        oninput="
+          document.documentElement.style.setProperty('--accent', this.value)
+        "
+    /></label>
+    <label
+      ><input
+        type="checkbox"
+        checked
+        onchange="document.body.classList.toggle('motion', this.checked)"
+      />
+      Animate controls</label
+    >
+  </aside>
+  <script>
+    document.body.classList.add('motion')
+  </script>
+</html>

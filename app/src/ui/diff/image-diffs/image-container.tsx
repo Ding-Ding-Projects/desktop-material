@@ -1,4 +1,8 @@
 import * as React from 'react'
+import { createHash } from 'crypto'
+import { Dialog } from '../../dialog'
+import { Button } from '../../lib/button'
+import { SketchPad } from '../../repository-tools/sketch-pad'
 
 import { Image } from '../../../models/diff'
 import { convertDDSImage } from './dds-converter'
@@ -7,6 +11,7 @@ import { sanitizeSVG } from './svg-sanitizer'
 interface IImageProps {
   /** The image contents to render */
   readonly image: Image
+  readonly allowAnnotation?: boolean
 
   /** Optional styles to apply to the image container */
   readonly style?: React.CSSProperties
@@ -17,6 +22,7 @@ interface IImageProps {
 
 interface IImageState {
   readonly imageSource: string | null
+  readonly annotationKey: string | null
 }
 
 export class ImageContainer extends React.Component<IImageProps, IImageState> {
@@ -24,6 +30,7 @@ export class ImageContainer extends React.Component<IImageProps, IImageState> {
     super(props)
     this.state = {
       imageSource: null,
+      annotationKey: null,
     }
   }
 
@@ -68,6 +75,7 @@ export class ImageContainer extends React.Component<IImageProps, IImageState> {
       return
     }
 
+    this.setState({ annotationKey: null })
     this.loadImage(image)
   }
 
@@ -85,6 +93,33 @@ export class ImageContainer extends React.Component<IImageProps, IImageState> {
           onLoad={this.onLoad}
           alt=""
         />
+        {this.props.allowAnnotation && (
+          <div>
+            <Button
+              onClick={() => {
+                const hash = createHash('sha256')
+                  .update(imageSource)
+                  .digest('hex')
+                this.setState({ annotationKey: 'drawing-studio:image:' + hash })
+              }}
+            >
+              Annotate image
+            </Button>
+          </div>
+        )}
+        {this.state.annotationKey && (
+          <Dialog
+            title="Annotate image"
+            className="sketch-pad-dialog"
+            onDismissed={() => this.setState({ annotationKey: null })}
+          >
+            <SketchPad
+              key={this.state.annotationKey}
+              storageKey={this.state.annotationKey}
+              background={imageSource}
+            />
+          </Dialog>
+        )}
       </div>
     )
   }

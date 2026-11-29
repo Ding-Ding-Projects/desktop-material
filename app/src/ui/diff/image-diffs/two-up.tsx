@@ -37,6 +37,7 @@ export class TwoUp extends React.Component<ITwoUpProps, {}> {
           <div className="image-diff-previous" style={style}>
             <div className="image-diff-header">Deleted</div>
             <ImageContainer
+              allowAnnotation
               image={previous}
               onElementLoad={this.props.onPreviousImageLoad}
             />
@@ -52,6 +53,7 @@ export class TwoUp extends React.Component<ITwoUpProps, {}> {
           <div className="image-diff-current" style={style}>
             <div className="image-diff-header">Added</div>
             <ImageContainer
+              allowAnnotation
               image={current}
               onElementLoad={this.props.onCurrentImageLoad}
             />

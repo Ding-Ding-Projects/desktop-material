@@ -58,7 +58,7 @@ export class NewImageDiff extends React.Component<
         {this.renderTabs(1)}
         <div className="image-diff-current">
           <div className="image-diff-header">Added</div>
-          <ImageContainer image={this.props.current} />
+          <ImageContainer allowAnnotation image={this.props.current} />
         </div>
       </div>
     )
@@ -69,7 +69,7 @@ export class NewImageDiff extends React.Component<
       <div className="panel image" id="diff">
         <div className="image-diff-current">
           <div className="image-diff-header">Added</div>
-          <ImageContainer image={this.props.current} />
+          <ImageContainer allowAnnotation image={this.props.current} />
         </div>
       </div>
     )
