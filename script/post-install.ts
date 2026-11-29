@@ -1,6 +1,7 @@
 #!/usr/bin/env ts-node
 
 import * as Path from 'path'
+import { existsSync, readFileSync } from 'fs'
 import { spawnSync, SpawnSyncOptions } from 'child_process'
 
 import glob from 'glob'
@@ -62,14 +63,18 @@ findYarnVersion(path => {
     process.exit(result.status || 1)
   }
 
-  result = spawnSync(
-    'git',
-    ['submodule', 'update', '--recursive', '--init'],
-    options
-  )
-
-  if (result.status !== 0) {
-    process.exit(result.status || 1)
+  const snapshot = Path.join(root, '.desktop-material-source.json')
+  if (!existsSync(Path.join(root, '.git')) && existsSync(snapshot)) {
+    const { commit } = JSON.parse(readFileSync(snapshot, 'utf8'))
+    if (!/^[0-9a-f]{40}$/.test(commit)) {
+      throw new Error('Invalid bundled source revision.')
+    }
+    // The portable package already contains the exact pinned submodule trees.
+  } else {
+    result = spawnSync('git', ['submodule', 'update', '--recursive', '--init'], options)
+    if (result.status !== 0) {
+      process.exit(result.status || 1)
+    }
   }
 
   result = spawnSync('node', [path, 'compile:script'], options)

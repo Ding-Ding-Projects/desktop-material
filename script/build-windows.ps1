@@ -4,7 +4,8 @@ param(
   [ValidateSet('Prepare', 'Build', 'Installer')]
   [string]$Mode,
 
-  [switch]$Silent
+  [switch]$Silent,
+  [switch]$Companion
 )
 
 Set-StrictMode -Version Latest
@@ -14,6 +15,7 @@ $ProgressPreference = 'SilentlyContinue'
 $RepositoryRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
 $DependencyManifestPath = Join-Path $RepositoryRoot 'script\windows-dependency-manifest.json'
 $IsSilent = $Silent.IsPresent -or $env:SILENT -eq '1'
+$IsCompanion = $Companion.IsPresent -or $env:DESKTOP_BUILD_COMPANION -eq '1'
 
 function Write-Phase {
   param([Parameter(Mandatory = $true)][string]$Message)
@@ -59,6 +61,7 @@ function Ensure-InteractiveElevation {
     '-Mode',
     $Mode
   )
+  if ($IsCompanion) { $childArguments += '-Companion' }
   Write-Phase 'Interactive mode is not elevated; requesting one administrator launch before dependency preparation.'
   try {
     $elevated = Start-Process -FilePath $hostPath -Verb RunAs -Wait -PassThru -ArgumentList $childArguments
@@ -851,6 +854,12 @@ function Test-FrozenDependencyIntegrity {
 }
 
 function Get-RepositoryCommit {
+  $manifest = Join-Path $RepositoryRoot '.desktop-material-source.json'
+  if (-not (Test-Path -LiteralPath (Join-Path $RepositoryRoot '.git')) -and (Test-Path -LiteralPath $manifest -PathType Leaf)) {
+    $revision = (Get-Content -LiteralPath $manifest -Raw | ConvertFrom-Json).commit
+    if ($revision -notmatch '^[0-9a-f]{40}$') { throw 'Invalid bundled source revision.' }
+    return $revision
+  }
   $git = Get-Command git.exe -ErrorAction SilentlyContinue
   if ($null -eq $git) {
     throw 'git.exe is required to identify the source commit but was not found after PATH refresh.'
@@ -980,6 +989,11 @@ try {
         Write-ArtifactReceipt -File $artifact
       }
       Write-Host 'Installer result: unsigned Squirrel.Windows artifacts verified. This script did not publish, tag, or upload anything.'
+    } elseif ($IsCompanion) {
+      # Launch, when requested, belongs to the original unelevated GUI.
+      $receipt = Join-Path $DistDirectory 'portable-build-result.json'
+      @{ executable = $application.Executable.FullName; commit = $commit } |
+        ConvertTo-Json | Set-Content -LiteralPath $receipt -Encoding UTF8
     } elseif (-not $IsSilent) {
       $answer = Read-Host "Run '$($application.Executable.FullName)' now? [y/N]"
       if ($answer -match '^(?i:y|yes)$') {

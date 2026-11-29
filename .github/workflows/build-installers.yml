@@ -439,11 +439,14 @@ jobs:
             done < release-payload/installers/RELEASES
           fi
           ls -la release-payload/installers
+      - uses: ./.github/actions/build-portable-companions
       - name: Verify required release assets
         shell: bash
         run: |
           required=(
             release-payload/installers/RELEASES
+            release-payload/installers/Desktop-Material-Build.exe
+            release-payload/installers/Desktop-Material-Documentation.exe
             "release-payload/installers/GitHub Desktop-x64.zip"
             release-payload/installers/GitHubDesktopSetup-x64.exe
             release-payload/installers/GitHubDesktopSetup-x64.msi
@@ -540,6 +543,8 @@ jobs:
           if [ "$HAVE_INSTALLERS" = true ]; then
             required+=(
               release-payload/installers/RELEASES
+              release-payload/installers/Desktop-Material-Build.exe
+              release-payload/installers/Desktop-Material-Documentation.exe
               "release-payload/installers/GitHub Desktop-x64.zip"
               release-payload/installers/GitHubDesktopSetup-x64.exe
               release-payload/installers/GitHubDesktopSetup-x64.msi
@@ -682,7 +687,7 @@ jobs:
           fi
           published_assets=$(cat release-payload/published-assets.txt)
           # GitHub's release asset API normalizes spaces in this filename.
-          for expected in Desktop-Material-Documentation.pdf RELEASES \
+          for expected in Desktop-Material-Build.exe Desktop-Material-Documentation.exe Desktop-Material-Documentation.pdf RELEASES \
             "GitHub.Desktop-x64.zip" \
             GitHubDesktopSetup-x64.exe \
             GitHubDesktopSetup-x64.msi \
