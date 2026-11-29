@@ -39,4 +39,16 @@ Strokes and revision position are stored on this device. Open the same image con
 
 ## Verification status
 
-Desktop runtime interaction and export fidelity are unverified for this revision. The drawing uses a bounded local edit history. Integration with the separate file-backed version-history service is unverified.
+Desktop runtime interaction and export fidelity are unverified for this revision. The drawing uses a bounded local edit history for immediate Undo and Redo.
+A successful drawing save also queues a revision of its validated marks and
+cursor in a per-drawing Git repository under the active application profile.
+The repository key is a digest of the local drawing identifier. It contains
+the drawing state and action descriptions, while the original image stays in
+its original location. Revisions are local and the drawing uses its existing
+storage even if a history write fails. An existing drawing becomes the first
+recorded state when it is next edited.
+
+The sketch pad's edit controls continue to use the active drawing state.
+Browsing and restoring older Git-backed drawing revisions from the sketch pad
+still needs a history surface. Packaged persistence and restore verification
+have not been performed for this change.

@@ -186,7 +186,7 @@ The pending table covers rows still awaiting first usable proof or a decision on
 | `qr-pairing` | application, documentation | Evidence candidate |
 | `honest-monetization` | application, documentation, browser-extension | Evidence candidate |
 | `first-account-owner` | application, repository | Evidence candidate |
-| `local-history` | application, documentation | Evidence candidate |
+| `local-history` | application, documentation | Evidence candidate. Profile history exists and saved drawings queue isolated revisions. Complete record coverage and drawing history controls remain open. |
 | `exports` | application, documentation, browser-extension | Evidence candidate |
 | `bulk-actions` | application, documentation, browser-extension | Evidence candidate |
 | `changelog` | application, documentation | Evidence candidate |
