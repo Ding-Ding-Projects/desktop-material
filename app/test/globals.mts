@@ -71,6 +71,7 @@ Object.assign(globalThis, {
   __RELEASE_CHANNEL__: 'development',
   __UPDATES_URL__: '',
   __SHA__: 'test',
+  __SOURCE_UPDATED_AT__: null,
   __DARWIN__: process.platform === 'darwin',
   __WIN32__: process.platform === 'win32',
   __LINUX__: process.platform === 'linux',

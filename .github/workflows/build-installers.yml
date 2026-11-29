@@ -232,6 +232,10 @@ jobs:
             --version "$RELEASE_VERSION" \
             --release-sha "$RELEASE_TARGET_SHA" \
             --output "release-payload/release-notes.md"
+      - name: Document Windows installer signature state
+        shell: bash
+        run: |
+          printf '\n## Windows installer\n\nThe Squirrel setup executable and MSI are unsigned. Windows may show a SmartScreen or unknown-publisher warning.\n' >> release-payload/release-notes.md
       # The shared instructions put the line count in the release rather than
       # only the README, and require CI to be what measures it: this runs over
       # the exact commit being released, in the same run that built the

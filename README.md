@@ -18,7 +18,7 @@ The supported release targets **Windows x64** and installs for the **current use
 2. Download `GitHubDesktopSetup-x64.exe`.
 3. Close Desktop Material, run the setup executable, and open the application after installation.
 
-The release also includes a portable ZIP. Extract it completely before running its executable. Windows packages are intentionally unsigned; keep your existing security protections enabled.
+The release also includes a portable ZIP. Extract it completely before running its executable. The Squirrel Windows packages are intentionally unsigned. Windows may show a SmartScreen or unknown-publisher warning.
 
 目前版本支援 Windows x64，安裝範圍係目前用戶。下載安裝程式前先睇版本說明，安裝前關閉 Desktop Material。套件刻意保持未簽署，請保留現有安全設定。
 
@@ -82,6 +82,23 @@ build.bat /s
 See the [development guide](docs/readme-tabs/development.md), [Windows setup](docs/contributing/setup-windows.md), and [startup and argument parsing guide](docs/features/quality-and-reliability/windows-startup-argument-parser.md) for supported tools and verification details.
 
 兩個入口都會先準備缺少嘅建置工具，再執行實際建置。細記憶體主機會逐個編譯設定執行；每個子行程嘅限制唔等於整部機嘅總記憶體上限。
+
+## Project size and estimated writing effort / 項目規模同撰寫工時估算
+
+The [v4.0.133501 release measurement](https://github.com/Ding-Ding-Projects/desktop-material/releases/tag/v4.0.133501)
+at source commit `1ef2e137353ea431082d7bbd2026ad14be16f561` reports **1,827,644 project lines**
+(1,713,806 non-blank) and **41,188 generated lines**. See the release notes for the breakdown by area.
+
+An illustrative manual-writing estimate assumes **25 to 50 retained physical lines per person-hour**
+with no multiplier. The arithmetic is (1,827,644 − 41,188) ÷ 50 to ÷ 25,
+or **35,729 to 71,458 person-hours**, rounded to the nearest hour.
+The same counter excludes vendor and dependency trees, build output, and verification records.
+The estimate covers retained code, tests, configuration, and documentation, including inherited work.
+Actual development effort, including planning, review, and discarded work, was not measured.
+
+呢個版本量度到 1,827,644 行項目內容，當中 41,188 行由工具產生。以每人每小時寫
+25 至 50 行計，等效撰寫工時約 35,729 至 71,458 小時。呢個係按假設計出嚟嘅範圍，
+實際開發工時冇量度。
 
 ## Documentation / 文件
 

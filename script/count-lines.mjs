@@ -397,6 +397,27 @@ function markdown(result) {
     )
   }
 
+  const handWritten = result.project.lines - result.generated.lines
+  const fasterRate = 50
+  const slowerRate = 25
+  const lowerHours = Math.round(handWritten / fasterRate)
+  const upperHours = Math.round(handWritten / slowerRate)
+  lines.push(
+    '',
+    '### Equivalent manual writing effort (illustrative estimate)',
+    '',
+    `Assumed throughput: ${slowerRate} to ${fasterRate} retained physical lines per person-hour, with no multiplier. ` +
+      'This scenario does not measure actual development time.',
+    '',
+    `${number(result.project.lines)} counted project lines minus ${number(result.generated.lines)} generated lines = ` +
+      `${number(handWritten)} hand-written lines. Dividing by ${fasterRate} and ${slowerRate} gives approximately ` +
+      `**${number(lowerHours)} to ${number(upperHours)} person-hours**.`,
+    '',
+    'The counter excludes vendor and dependency trees, build output, and verification records. ' +
+      'The totals include retained source, tests, configuration, and documentation, including inherited work. ' +
+      'Planning, review, discarded work, and operational time are outside this scenario.'
+  )
+
   return lines.join('\n')
 }
 

@@ -1,4 +1,4 @@
-import { getSHA } from './git-info'
+import { getCommitUpdatedAt, getSHA } from './git-info'
 import { getUpdatesURL, getChannel } from '../script/dist-info'
 import { version } from './package.json'
 
@@ -45,6 +45,7 @@ const optionalStringReplacement = (value: string | undefined) =>
 
 export function getReplacements() {
   const isDevBuild = channel === 'development'
+  const sha = getSHA()
 
   return {
     // API helpers are also imported by non-renderer bundles. Replace their
@@ -67,7 +68,8 @@ export function getReplacements() {
     __NON_FATAL_ERROR_REPORTING_ENDPOINT__: optionalStringReplacement(
       process.env.DESKTOP_NON_FATAL_ERROR_REPORTING_ENDPOINT
     ),
-    __SHA__: s(getSHA()),
+    __SHA__: s(sha),
+    __SOURCE_UPDATED_AT__: s(getCommitUpdatedAt(sha)),
     'process.platform': s(process.platform),
     'process.env.NODE_ENV': s(process.env.NODE_ENV || 'development'),
     'process.env.TEST_ENV': s(process.env.TEST_ENV),
