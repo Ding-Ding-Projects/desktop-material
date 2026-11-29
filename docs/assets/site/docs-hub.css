@@ -1395,7 +1395,14 @@ a.card:hover {
 
 /* --------------------------------------------------------- responsive */
 
+.compact-destinations { display: none; }
+.documentation-build { overflow-wrap: anywhere; }
+
 @media (max-width: 34rem) {
+  .compact-destinations:not([hidden]) { display: block; padding-inline: 1rem; }
+  .compact-destinations summary { min-height: 48px; padding-block: .85rem; cursor: pointer; }
+  .compact-destinations nav { display: grid; max-height: 50vh; overflow-y: auto; }
+  .compact-destinations a { display: flex; align-items: center; min-height: 48px; }
   .app-bar {
     row-gap: 0.4rem;
   }

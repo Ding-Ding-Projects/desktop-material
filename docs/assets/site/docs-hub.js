@@ -472,6 +472,29 @@
       wireTabGroup(tabGroups[i])
     }
 
+    var destinations = document.querySelector('.compact-destinations')
+    var rootGroup = groupNamed('')
+    if (destinations && rootGroup) {
+      var links = destinations.querySelector('nav')
+      rootGroup.entries.forEach(function (entry) {
+        var link = document.createElement('a')
+        link.href = '#' + entry.route
+        link.setAttribute('data-i18n', entry.link.getAttribute('data-i18n'))
+        link.textContent = entry.link.textContent.trim()
+        links.appendChild(link)
+      })
+      destinations.hidden = false
+      links.addEventListener('click', function (event) {
+        if (event.target.closest('a')) destinations.open = false
+      })
+      destinations.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape' && destinations.open) {
+          destinations.open = false
+          destinations.querySelector('summary').focus()
+        }
+      })
+    }
+
     // Any in-page link whose hash names a route becomes a tab activation, so
     // hero buttons and cross-references open the right page instead of
     // scrolling into a panel that is currently hidden.

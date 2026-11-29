@@ -130,6 +130,10 @@
       an ARIA tablist, shows one panel at a time and routes on the URL hash, so
       each tab is a page of its own with a shareable address.
     -->
+    <details class="compact-destinations" hidden>
+      <summary data-i18n="jumpDestination">Jump to a section</summary>
+      <nav aria-label="Documentation sections" data-i18n-attr="aria-label=navLabel"></nav>
+    </details>
     <nav
       class="tabs"
       id="tabs"
@@ -780,6 +784,7 @@ Desktop Material is a Windows-only Material Design 3 remake of GitHub Desktop.</
             <h1 class="md-display" data-i18n-tone="heroTitle">
               Desktop Material documentation
             </h1>
+            <!-- documentation-build -->
             <p class="hero__lead" data-i18n-tone="heroLead"></p>
             <div class="hero__actions">
               <a
