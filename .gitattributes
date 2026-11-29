@@ -16,4 +16,5 @@
 /.githooks/pre-push text eol=lf
 # Preserve and hash upstream license bytes, including original line endings.
 /site/vendor/licenses/*.txt -text -whitespace
+/app/static/common/rich-editor/licenses/*.txt -text -whitespace
 /site/vendor/react*.production.min.js text eol=lf
