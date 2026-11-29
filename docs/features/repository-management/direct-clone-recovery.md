@@ -51,6 +51,16 @@ posts a notification. After resolving the underlying issue, retry from the
 checkout with `git submodule update --init --recursive`. A parent clone that
 fails still follows the existing retry and recovery flow.
 
+## Interrupted batch registration
+
+Startup recovery and the retry action share one in-flight finalization.
+Adding a clone whose path was already registered reuses that repository
+entry. Each row is checkpointed after registration and its chosen optional
+asset restoration settle. If the app closes mid-restore, the row remains
+pending for recovery. A fresh scan leaves materialized and locally changed
+files alone, and a restore rechecks the tracked pointer before replacement.
+A journal write failure leaves the row pending and defers the completion summary.
+
 ## Verification
 
 `app/test/unit/cloning-repositories-staging-test.ts` exercises restart and

@@ -1785,6 +1785,7 @@ export class AppStore extends TypedBaseStore<IAppState> {
   private readonly cheapLfsRestoreRuns = new Map<number, ICheapLfsRestoreRun>()
   /** Live reading for the batch clone post-clone finalization, or null. */
   private batchCloneFinalizing: IBatchCloneFinalizingState | null = null
+  private batchCloneFinalization: Promise<void> | null = null
 
   private selectedRepository: Repository | CloningRepository | null = null
   private repositorySectionChangeSequence = 0
@@ -15295,6 +15296,7 @@ export class AppStore extends TypedBaseStore<IAppState> {
 
   /** This shouldn't be called directly. See `Dispatcher`. */
   public async _retryBatchCloneFailed(): Promise<void> {
+    await this.batchCloneFinalization
     await this.batchCloneStore.retryFailed()
     await this.finalizeBatchClone()
   }
@@ -15306,7 +15308,9 @@ export class AppStore extends TypedBaseStore<IAppState> {
 
   /** This shouldn't be called directly. See `Dispatcher`. */
   public _dismissBatchClone(): Promise<boolean> {
-    return this.batchCloneStore.dismiss()
+    return this.batchCloneFinalization === null
+      ? this.batchCloneStore.dismiss()
+      : Promise.resolve(false)
   }
 
   /** This shouldn't be called directly. See `Dispatcher`. */
@@ -15321,18 +15325,21 @@ export class AppStore extends TypedBaseStore<IAppState> {
 
   /** This shouldn't be called directly. See `Dispatcher`. */
   public async _resumeBatchClone(): Promise<void> {
+    await this.batchCloneFinalization
     await this.batchCloneStore.resume()
     await this.finalizeBatchClone()
   }
 
   /** Skip a single unresolved batch item so the queue can finish. */
   public async _skipBatchCloneItem(path: string): Promise<void> {
+    await this.batchCloneFinalization
     await this.batchCloneStore.skipItem(path)
     await this.finalizeBatchClone()
   }
 
   /** Adopt the existing folder at a review item when it already matches. */
   public async _adoptBatchCloneItem(path: string): Promise<void> {
+    await this.batchCloneFinalization
     await this.batchCloneStore.adoptExistingItem(path)
     await this.finalizeBatchClone()
   }
@@ -15351,7 +15358,22 @@ export class AppStore extends TypedBaseStore<IAppState> {
    * Add every successfully-cloned repository from the current batch to the
    * repository list and post a summary notification.
    */
-  private async finalizeBatchClone(): Promise<void> {
+  private finalizeBatchClone(): Promise<void> {
+    if (this.batchCloneFinalization !== null) {
+      return this.batchCloneFinalization
+    }
+    const operation = Promise.resolve().then(() =>
+      this.finalizeBatchCloneOnce()
+    )
+    this.batchCloneFinalization = operation
+    const clear = () => {
+      this.batchCloneFinalization = null
+    }
+    void operation.then(clear, clear)
+    return operation
+  }
+
+  private async finalizeBatchCloneOnce(): Promise<void> {
     const state = this.batchCloneState
     if (state === null || !state.isDone) {
       return
@@ -15395,14 +15417,7 @@ export class AppStore extends TypedBaseStore<IAppState> {
           unfinalizedPaths,
           addedRepositories
         )
-        await this.batchCloneStore.markFinalized(finalizedPaths)
         registrationComplete = finalizedPaths.length === unfinalizedPaths.length
-        // Mark registration durably before recording analytics. A crash between
-        // these steps may omit one statistic, but can never count one clone batch
-        // twice after recovery.
-        if (registrationComplete) {
-          this.statsStore.recordCloneRepository()
-        }
 
         // Detect point: each freshly-registered clone may carry committed
         // cheap-LFS pointers. Finish its verified materialization before the
@@ -15430,6 +15445,18 @@ export class AppStore extends TypedBaseStore<IAppState> {
                   expectedDefaultBranch: cloneItem.defaultBranch,
                 }),
           })
+          // Persist only after the optional restoration settles. Registration
+          // is idempotent by path, so an interrupted restore can safely resume
+          // even if this repository was already added before shutdown.
+          if (
+            cloneItem !== undefined &&
+            !(await this.batchCloneStore.markFinalized([cloneItem.path]))
+          ) {
+            registrationComplete = false
+          }
+        }
+        if (registrationComplete) {
+          this.statsStore.recordCloneRepository()
         }
       } finally {
         this.updateBatchCloneFinalizing(null)

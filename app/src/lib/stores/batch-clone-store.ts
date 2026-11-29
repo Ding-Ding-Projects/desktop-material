@@ -587,20 +587,27 @@ export class BatchCloneStore extends TypedBaseStore<IBatchCloneState | null> {
     await this.writeChain.catch(() => undefined)
   }
 
-  /** Persist that completed paths were added to the local repository list. */
-  public async markFinalized(paths: ReadonlyArray<string>): Promise<void> {
-    let changed = false
+  /** Persist the paths whose registration and optional restoration settled. */
+  public async markFinalized(paths: ReadonlyArray<string>): Promise<boolean> {
+    const changed = new Map<string, IBatchCloneItemStatus>()
     for (const path of paths) {
       const status = this.statuses.get(path)
       if (status?.kind === 'done' && status.finalized !== true) {
+        changed.set(path, status)
         this.statuses.set(path, { ...status, finalized: true })
-        changed = true
       }
     }
-    if (changed) {
-      this.emit()
-      await this.persist()
+    if (changed.size === 0) {
+      return true
     }
+    const committed = (await this.persist()) !== null
+    if (!committed) {
+      for (const [path, status] of changed) {
+        this.statuses.set(path, status)
+      }
+    }
+    this.emit()
+    return committed
   }
 
   /** Durably suppress duplicate completion summaries for this run generation. */
