@@ -5,6 +5,7 @@
     "github-slugger": "2.0.0",
     "jsdom": "26.1.0",
     "marked": "4.0.10",
+    "pdf-lib": "1.17.1",
     "playwright": "1.62.1"
   }
 }

@@ -3,6 +3,7 @@ import { mkdirSync, readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { dirname, posix, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { verifyDocumentationPdf } from './verify-documentation-pdf.mjs'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
 const [output, tooling] = process.argv.slice(2)
@@ -202,7 +203,19 @@ try {
   await page.goto(`${assetOrigin}/book`, { waitUntil: 'load', timeout: 120_000 })
   mkdirSync(dirname(resolve(output)), { recursive: true })
   await page.pdf({ path: output, preferCSSPageSize: true, printBackground: true, tagged: true, outline: true, timeout: 240_000 })
-  console.log(`Built ${output} from ${articles.size} documentation articles, including all ${wikiRoutes.size} published wiki source entries (${source}).`)
 } finally {
   await browser.close()
 }
+
+const verification = await verifyDocumentationPdf(
+  output,
+  [...articles.values()].map(article => article.id),
+  require
+)
+console.log(
+  'Verified ' + output + ' from ' + source + ': ' +
+  verification.pages + ' phone-size pages, ' +
+  articles.size + ' articles, ' +
+  wikiRoutes.size + ' published wiki entries, and ' +
+  verification.internalLinks + ' internal links.'
+)
