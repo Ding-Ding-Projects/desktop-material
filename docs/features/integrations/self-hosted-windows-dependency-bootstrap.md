@@ -161,18 +161,27 @@ release.
 
 ## Optional local dictionary lock
 
-The root Windows build and installer scripts share a dictionary lock check.
-Maintainers who use a private dictionary set
-`DESKTOP_MATERIAL_VOCABULARY_SOURCE` to its absolute path. Keep an approved
-SHA-256 value in a file beside it with the same name and a `.sha256` suffix.
-Review the dictionary before approving a new lock. The digest covers its UTF-8
-text after CRLF line endings are normalized to LF. Keep both files outside the
-public checkout.
+The root Windows build and installer entrypoints and the Linux wheel and
+source-distribution builds share a dictionary lock check. Maintainers who use
+a private dictionary set `DESKTOP_MATERIAL_VOCABULARY_SOURCE` to its absolute
+path. Keep the approved SHA-256 value in a file beside it with the same name
+and a `.terms.sha256` suffix. Calculate it over the UTF-8 bytes of
+`JSON.stringify(dictionary.terms)`, where `dictionary` is the parsed JSON.
+Review the dictionary before approving a new lock. Keep both files outside
+the public checkout.
 
-A public build with no configured dictionary prints a skip. An explicitly
-configured dictionary with a missing, malformed, or stale lock stops the build
-before dependency installation and build-output cleanup. The check reports
-outcomes without printing source paths or digests.
+An existing `.sha256` lock still works when the terms lock is absent. Its
+digest covers the whole UTF-8 file after CRLF normalization. Review and migrate
+to the terms lock when refreshing the dictionary. A terms lock takes precedence
+when both files exist.
+
+A public build with no configured dictionary reports a skip. A configured
+dictionary with an unreadable or invalid term inventory, or a missing,
+malformed, or stale lock, stops the build. The Windows check runs before
+dependency installation and build-output cleanup. A Linux source distribution
+ships the checker so a wheel built from it can apply the same check. Node.js
+is required only for the configured Linux check. Diagnostics omit source paths,
+terms, and digests.
 
 To enable the same check before a local push, point `core.hooksPath` at
 `.githooks` with `git config --local core.hooksPath .githooks` when the checkout
