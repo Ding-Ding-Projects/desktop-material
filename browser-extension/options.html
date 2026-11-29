@@ -2,6 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    <link rel="stylesheet" href="options.css">
     <title>Desktop Material download handoff</title>
   </head>
   <body>
@@ -11,6 +12,10 @@
         Choose the local Windows folder where confirmed downloads will be
         written.
       </p>
+      <details class="option-help" data-target="destination">
+        <summary aria-label="About the destination folder" title="About the destination folder" aria-controls="destination-guide"><span aria-hidden="true">ⓘ</span></summary>
+        <p id="destination-guide" data-copy="guide-destination">Enter an absolute Windows drive or network folder path. Select Save to use it for future handoffs. Editing this field alone does not move existing files.</p>
+      </details>
       <label for="destination" data-copy="destination">Destination folder</label>
       <input
         id="destination"
@@ -18,9 +23,17 @@
         autocomplete="off"
         spellcheck="false"
       />
+      <details class="option-help" data-target="save">
+        <summary aria-label="About saving the destination" title="About saving the destination" aria-controls="save-guide"><span aria-hidden="true">ⓘ</span></summary>
+        <p id="save-guide" data-copy="guide-save">Save checks the path format and stores the destination on this device. If the path is rejected, correct the field and try again. Saving does not start a download.</p>
+      </details>
       <button data-copy="save" id="save" type="button">Save</button>
       <fieldset>
         <legend data-copy="wording">Personal wording</legend>
+        <details class="option-help" data-target="language">
+          <summary aria-label="About the language selector" title="About the language selector" aria-controls="language-guide"><span aria-hidden="true">ⓘ</span></summary>
+          <p id="language-guide" data-copy="guide-language">Choose English, Cantonese or both. The labels change immediately and your destination and personal wording are preserved.</p>
+        </details>
         <label for="language" data-copy="language">Language</label>
         <select id="language">
           <option value="en">English</option>
@@ -28,8 +41,16 @@
           <option value="bi">English / 廣東話</option>
         </select>
         <p data-copy="help">Choose a JSON file or drop it anywhere in these options. Wording stays on this device.</p>
+        <details class="option-help" data-target="word-file">
+          <summary aria-label="About importing personal wording" title="About importing personal wording" aria-controls="word-file-guide"><span aria-hidden="true">ⓘ</span></summary>
+          <p id="word-file-guide" data-copy="guide-word-file">Choose one version-1 JSON vocabulary, up to 1 MiB and 2,000 entries. The whole file is checked before the new wording appears. An invalid file leaves the previous wording in place.</p>
+        </details>
         <label for="word-file" data-copy="file">Personal vocabulary file</label>
         <input id="word-file" type="file" accept=".json,application/json">
+        <details class="option-help" data-target="restore">
+          <summary aria-label="About restoring original wording" title="About restoring original wording" aria-controls="restore-guide"><span aria-hidden="true">ⓘ</span></summary>
+          <p id="restore-guide" data-copy="guide-restore">Restore removes the imported mapping from these options immediately. Keep the original JSON file if you want to import it again. The download destination and language stay selected.</p>
+        </details>
         <button id="restore" type="button" data-copy="restore">Restore original wording</button>
       </fieldset>
       <p id="status" role="status"></p>

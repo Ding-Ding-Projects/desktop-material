@@ -1,6 +1,16 @@
 import { readVocabulary, replaceWording, validateVocabulary } from './wording.js'
 
 const copy = {
+  "info-destination": ["About the destination folder","關於儲存資料夾"],
+  "guide-destination": ["Enter an absolute Windows drive or network folder path. Select Save to use it for future handoffs. Editing this field alone does not move existing files.","請輸入完整嘅 Windows 磁碟機或網絡資料夾路徑，再揀「儲存」。單係編輯呢欄唔會搬動現有檔案。"],
+  "info-save": ["About saving the destination","關於儲存目的地"],
+  "guide-save": ["Save checks the path format and stores the destination on this device. If the path is rejected, correct the field and try again. Saving does not start a download.","「儲存」會檢查路徑格式，再喺本機保存目的地。如果格式有錯，請改正後再試。儲存設定唔會開始下載。"],
+  "info-language": ["About the language selector","關於語言選擇"],
+  "guide-language": ["Choose English, Cantonese or both. The labels change immediately and your destination and personal wording are preserved.","揀英文、廣東話或雙語。標籤會即時轉換，目的地同個人用詞會保留。"],
+  "info-word-file": ["About importing personal wording","關於匯入個人用詞"],
+  "guide-word-file": ["Choose one version-1 JSON vocabulary, up to 1 MiB and 2,000 entries. The whole file is checked before the new wording appears. An invalid file leaves the previous wording in place.","揀一個版本 1 嘅 JSON 用詞檔案，上限為 1 MiB 同 2,000 個詞條。整份檔案通過檢查先會套用，唔合規嘅檔案唔會改動原有用詞。"],
+  "info-restore": ["About restoring original wording","關於還原原有用詞"],
+  "guide-restore": ["Restore removes the imported mapping from these options immediately. Keep the original JSON file if you want to import it again. The download destination and language stay selected.","還原會即時移除設定頁已匯入嘅用詞。如要再匯入，請保留原本嘅 JSON 檔案。下載目的地同語言設定會保留。"],
   intro: ['Choose the local Windows folder where confirmed downloads will be written.', '揀個本機 Windows 資料夾，用嚟儲存已確認嘅下載。'],
   destination: ['Destination folder', '儲存資料夾'],
   save: ['Save', '儲存'],
@@ -50,8 +60,22 @@ function render() {
   select.value = language
   document.documentElement.lang = language === 'yue' ? 'yue-Hant-HK' : 'en'
   for (const node of document.querySelectorAll('[data-copy]')) node.textContent = label(node.dataset.copy)
+  for (const details of document.querySelectorAll('.option-help')) {
+    const summary = details.querySelector('summary')
+    const name = label('info-' + details.dataset.target)
+    summary.setAttribute('aria-label', name)
+    summary.title = name
+  }
   status.textContent = message ? label(message) : ''
 }
+
+document.addEventListener('keydown', event => {
+  const details = event.target.closest('.option-help[open]')
+  if (event.key === 'Escape' && details) {
+    details.open = false
+    details.querySelector('summary').focus()
+  }
+})
 
 function report(key) { message = key; render() }
 render()

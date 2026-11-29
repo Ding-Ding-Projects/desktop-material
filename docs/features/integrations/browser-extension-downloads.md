@@ -105,3 +105,7 @@ runtime interaction, and captures therefore remain pending and are not claimed.
 ## Personal wording in extension options
 
 Drop one local vocabulary JSON file on the options page or choose it with the file picker. The complete version-1 file is validated before replacing the previous wording. Select **Restore original wording** to remove it from extension-local storage. The language selector supports English, Hong Kong Cantonese and both together. Wording applies only to extension-owned options labels and feedback. The extension never inserts it into visited pages, context-menu actions, download paths, browser history, native messages or exports. The destination remains a separate preference. Browser interaction and restart persistence have not been verified for this update.
+
+## Contextual help in extension options
+
+The information button above each of the five controls opens guidance about that control. The destination guidance describes valid paths. Save explains when the destination takes effect. Language describes immediate presentation changes. Import lists the accepted file limits and rejection behavior. Restore explains what is removed and how to reimport. Use Enter or Space to toggle a panel and Escape while focused inside it to collapse it. Open panels last only for the current options page. The labels and guidance follow the chosen language and personal wording. Browser interaction and narrow-layout checks are pending.
