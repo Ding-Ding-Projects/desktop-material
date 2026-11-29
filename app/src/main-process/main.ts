@@ -2237,8 +2237,12 @@ app.on('ready', () => {
 
   app.on('before-quit', () => minecraftHost.cancelGeneration())
   ipcMain.handle('minecraft-generation-catalog', (_event, id: string) => minecraftHost.generationCatalog(id))
-  ipcMain.handle('minecraft-generation-status', (_event, id: string) => minecraftHost.generationStatus(id))
-  ipcMain.handle('minecraft-generation-cancel', (_event, id: string) => minecraftHost.cancelGeneration(String(id)))
+  ipcMain.handle('minecraft-generation-status', async (_event, id) =>
+    minecraftHost.generationStatus(id)
+  )
+  ipcMain.handle('minecraft-generation-cancel', async (_event, id) =>
+    minecraftHost.cancelGeneration(String(id))
+  )
   ipcMain.handle('minecraft-generate-world', async (event, id: string, options) => {
     const parent = await getAppWindowFromWebContents(event.sender)?.showOpenDialog({
       title: 'Select the parent folder for the new world',
