@@ -1,7 +1,7 @@
 # Complete published wiki snapshot
 
 This directory contains every Markdown article from the hosted wiki at
-`70084f80efcdb8ddf429dde01befd6455c788101`, with only documentation-navigation links adapted for this tree.
+`1a1fe981b644a9cad83bd8427408c47d5a15be89`, with only documentation-navigation links adapted for this tree.
 The independent expanded guides remain available from the [wiki category index](../README.md).
 
 ## Articles

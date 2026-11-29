@@ -1,7 +1,7 @@
 {
   "version": 1,
   "sourceRepository": "https://github.com/Ding-Ding-Projects/desktop-material.wiki.git",
-  "sourceCommit": "70084f80efcdb8ddf429dde01befd6455c788101",
+  "sourceCommit": "1a1fe981b644a9cad83bd8427408c47d5a15be89",
   "sourceHashKind": "UTF-8 Git blob bytes",
   "articleCount": 16,
   "entries": [
@@ -62,8 +62,8 @@
     {
       "source": "Home.md",
       "path": "docs/wiki/published/Home.md",
-      "sourceSha256": "8efb3be72fbf7b9c70f074f81687f21ba3973ccea39741d5c017c718d96eb712",
-      "mirrorSha256": "24abb83ba1160c0a983d36bc514edaff4811da260a898de1837c8c94ce7b993a"
+      "sourceSha256": "2cf3a6d368415953857d85b708fc4e851bf2879bf259a75c13ee428ce67ed214",
+      "mirrorSha256": "2bff3dd6f6c4e1b4ef472f71b9686fbafaa38a04ba45cb7a2d334c4dd5ce5edc"
     },
     {
       "source": "README.md",
@@ -92,8 +92,8 @@
     {
       "source": "User-Guide.md",
       "path": "docs/wiki/published/User-Guide.md",
-      "sourceSha256": "7eba0b78b910cefbd1b47020f799c98219786b77b8806449c5532d3d517c753f",
-      "mirrorSha256": "b0a60d20413099383e31c25cad6bff863534fe8a5b629a3b56caeeeed45f4730"
+      "sourceSha256": "b500e7f22e15fa5dd452fc8eea6ab24f3a8a2503cc764ff2001515147eb60112",
+      "mirrorSha256": "cf3989e271db998cc96f8af00329f38f1d1670ab5257a6cf9628db612a2f59fb"
     },
     {
       "source": "Windows-Startup-Repair.md",

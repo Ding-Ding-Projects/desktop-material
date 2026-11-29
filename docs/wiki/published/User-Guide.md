@@ -10,11 +10,11 @@ A task-oriented tour of Desktop Material's features. It assumes you already know
 Desktop workflow (clone, commit, push, branch, pull request) — that all still works. This guide
 focuses on what Desktop Material adds on top.
 
-> Desktop Material is supported, built, packaged, released, and accepted on
-> Windows only. Use its published Windows x64 installer. The retained
-> [Linux TUI prototype](../../features/linux-tui/README.md),
-> package notes, parity ledger, and Xvfb captures are historical July 27
-> evidence, not a supported edition or Windows-release blocker.
+> **Platform support:** The Windows desktop edition uses the published Windows
+> x64 installer. The [Linux-first terminal edition](../../features/linux-tui/README.md)
+> provides a separate, interactive Textual application. See the
+> [installation guide](../../installation.md) for each edition's setup and
+> verification steps.
 
 **Feature guide**
 

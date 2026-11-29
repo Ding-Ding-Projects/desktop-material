@@ -14,12 +14,11 @@ review action and current verification boundaries.
 
 Use this map to choose a starting point: learn the daily workflow in the User Guide, browse shipped surfaces in the Feature Gallery, or open a specialist guide for deeper details.
 
-> **Platform support:** Desktop Material is Windows-only. Windows owns the
-> supported runtime, build, package, installer, release, and E2E paths. The
-> retained
-> [Linux TUI prototype](../../features/linux-tui/README.md),
-> package notes, and five Xvfb captures are historical July 27 evidence, not a
-> supported edition or Windows-release blocker.
+> **Platform support:** The Windows desktop edition uses the published Windows
+> x64 installer. The [Linux-first terminal edition](../../features/linux-tui/README.md)
+> provides a separate, interactive Textual application. See the
+> [installation guide](../../installation.md) for each edition's setup and
+> verification steps.
 
 **Desktop Material** is an independent Material Design 3 (M3 Expressive) remake of GitHub Desktop.
 It is a fork of [desktop/desktop](https://github.com/desktop/desktop) (MIT) with the entire
