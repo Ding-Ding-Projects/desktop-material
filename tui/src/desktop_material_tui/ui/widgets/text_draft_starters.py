@@ -5,6 +5,9 @@ from __future__ import annotations
 from pathlib import Path
 
 from textual.app import ComposeResult
+
+from ..i18n import t
+from textual.binding import Binding
 from textual.containers import VerticalScroll
 from textual.screen import ModalScreen
 from textual.widgets import Button, Label, Select, Static, TextArea
@@ -52,7 +55,7 @@ def repository_templates(root: Path | None, field_id: str) -> list[tuple[str, st
 
 
 class TextDraftDialog(ModalScreen[tuple[str, str] | None]):
-    BINDINGS = [("escape", "cancel", "Cancel")]
+    BINDINGS = [Binding("escape", "cancel", show=False)]
 
     def __init__(self, choices: list[tuple[str, str]], current: str) -> None:
         super().__init__()
@@ -61,16 +64,16 @@ class TextDraftDialog(ModalScreen[tuple[str, str] | None]):
 
     def compose(self) -> ComposeResult:
         with VerticalScroll(classes="modal-body"):
-            yield Label("Draft starting points", classes="modal-title")
+            yield Label(t("draft.title"), classes="modal-title")
             yield Select([(label, index) for index, (label, _) in enumerate(self.choices)],
                          value=0, allow_blank=False, id="draft-source")
-            yield Static("Only this text field changes. Review the text, then apply.")
+            yield Static(t("draft.info"))
             yield TextArea(self.choices[0][1], read_only=True, id="draft-preview")
             with ScrollableToolbar(classes="modal-actions"):
-                yield Button("Apply to draft", id="draft-apply", variant="primary")
-                yield Button("Keep current draft as a starter", id="draft-keep",
+                yield Button(t("draft.apply"), id="draft-apply", variant="primary")
+                yield Button(t("draft.keep"), id="draft-keep",
                              disabled=not self.current or len(self.current) > 65536)
-                yield Button("Cancel", id="draft-cancel")
+                yield Button(t("common.cancel"), id="draft-cancel")
 
     def on_select_changed(self, event: Select.Changed) -> None:
         if isinstance(event.value, int):
@@ -96,7 +99,7 @@ class TextDraftStarters(ScrollableToolbar):
         self.saved: tuple[Path | None, str] | None = None
 
     def compose(self) -> ComposeResult:
-        yield Button("Draft starting points…", id=self.target + "-starters")
+        yield Button(t("draft.open"), id=self.target + "-starters")
 
     def on_button_pressed(self, event: Button.Pressed) -> None:
         if event.button.id != self.target + "-starters":
@@ -104,18 +107,18 @@ class TextDraftStarters(ScrollableToolbar):
         event.stop()
         field = self.screen.query_one("#" + self.target, TextArea)
         root = getattr(self.app, "active_repository", None)
-        choices = [("Start empty (default)", ""), *repository_templates(root, self.target)]
+        choices = [(t("draft.empty"), ""), *repository_templates(root, self.target)]
         if self.target == "api-body":
-            choices.append(("Example request body", '{"title":"Example"}'))
+            choices.append((t("draft.api"), '{"title":"Example"}'))
         if self.saved is not None and self.saved[0] == root:
-            choices.append(("Saved draft from this session", self.saved[1]))
+            choices.append((t("draft.saved"), self.saved[1]))
         if root is not None and self.target == "batch-repositories":
-            choices.append(("Active repository", str(root)))
+            choices.append((t("draft.repo"), str(root)))
         if root is not None and self.target == "sparse-patterns":
             try:
                 for folder in sorted(root.iterdir())[:100]:
                     if folder.is_dir() and not folder.is_symlink() and not folder.name.startswith("."):
-                        choices.append(("Directory: " + folder.name, folder.name))
+                        choices.append((t("draft.dir", name=folder.name), folder.name))
             except OSError:
                 pass
 
@@ -125,7 +128,7 @@ class TextDraftStarters(ScrollableToolbar):
             action, value = result
             if action == "keep":
                 self.saved = (root, value)
-                self.app.notify("Starter saved for this repository and session.")
+                self.app.notify(t("draft.notice"))
                 return
             # A normal TextArea edit participates in its own undo and redo history.
             field.history.checkpoint()

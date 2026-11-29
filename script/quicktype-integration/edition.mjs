@@ -3,6 +3,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const adapters = path.dirname(fileURLToPath(import.meta.url))
+import starterCopy from './source-starter-copy.mjs'
 const libModule = '\0studio-typescript-libs'
 function replaceRange(text, first, last, replacement) {
   const start = text.indexOf(first)
@@ -73,12 +74,17 @@ export function studioEdition(studio) {
           'import { typescriptRequest } from "studio:typescript-client";'
         )
       }
+      if (file.endsWith('/src/lib/strings.ts')) {
+        const entries = Object.entries(starterCopy).map(([en, yue]) =>
+          JSON.stringify('starter.' + en) + ': ' + JSON.stringify([en, yue]) + ',')
+        return code.replace('export const STRINGS = {', 'export const STRINGS = {\n' + entries.join('\n'))
+      }
       if (file.endsWith('/src/pages/generate.ts')) {
         const graphqlExample = fs.readFileSync(path.join(studio, '../test/inputs/graphql/github1.graphql'), 'utf8')
         const shapes = 'const grid = h(\n        "div",\n        { class: "code-grid" },\n        gutter,\n        h("div", { class: "code-edit-wrap" }, pre, ta),\n    );'
         const result = replaceRange(code, '    return h(\n        "div",\n        { class: "code-grid" },',
           '        h("div", { class: "code-edit-wrap" }, pre, ta),\n    );',
-          shapes + '\n    return h("div", {}, sourceStarters(s, ta, gen.kind, [...SAMPLES, {kind:"graphql", title:"GitHub fixture query", text:' + JSON.stringify(graphqlExample) + '}]), grid);')
+          shapes + '\n    return h("div", {}, sourceStarters(s, ta, gen.kind, [...SAMPLES, {kind:"graphql", title:"GitHub fixture query", text:' + JSON.stringify(graphqlExample) + '}], t), grid);')
         return 'import { sourceStarters } from "studio:source-starters";\n' + result
       }
       if (file.endsWith('/src/pages/jsonEditor.ts')) {

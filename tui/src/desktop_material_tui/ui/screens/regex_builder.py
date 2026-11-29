@@ -7,6 +7,8 @@ from typing import ClassVar
 import re2  # type: ignore[import-untyped]
 from textual import on
 from textual.app import ComposeResult
+
+from ..i18n import t
 from textual.containers import Horizontal, Vertical
 from textual.widgets import Button, DataTable, Input, Label, SelectionList, Static, TextArea
 
@@ -74,13 +76,13 @@ class RegexBuilderPane(Vertical):
             yield Button("+", id="regex-plus")
             yield Button("{1,3}", id="regex-range")
         with ScrollableToolbar(id="regex-starters"):
-            yield Button("Opening pattern", id="regex-starter-opening")
-            yield Button("Start empty", id="regex-starter-empty")
-            yield Button("Lowercase word", id="regex-starter-word")
-            yield Button("Whole line", id="regex-starter-line")
-            yield Button("Undo pattern", id="regex-starter-undo", disabled=True)
-            yield Button("Redo pattern", id="regex-starter-redo", disabled=True)
-        yield Static("Choose a starting point to edit its pattern.", id="regex-starter-description", markup=False)
+            yield Button(t("draft.opening"), id="regex-starter-opening")
+            yield Button(t("draft.blank"), id="regex-starter-empty")
+            yield Button(t("draft.word"), id="regex-starter-word")
+            yield Button(t("draft.line"), id="regex-starter-line")
+            yield Button(t("draft.undo"), id="regex-starter-undo", disabled=True)
+            yield Button(t("draft.redo"), id="regex-starter-redo", disabled=True)
+        yield Static(t("draft.help"), id="regex-starter-description", markup=False)
         with ResponsiveFormRow():
             yield Input(
                 placeholder="Pattern",
@@ -194,7 +196,7 @@ class RegexBuilderPane(Vertical):
         field.value = value
         field.cursor_position = len(value)
         self.query_one("#regex-starter-description", Static).update(
-            f"Pattern: {value or '(empty)'}. Flags and sample text are unchanged."
+            t("draft.status", pattern=value or t("draft.none"))
         )
         self._record_draft(value)
         field.focus()

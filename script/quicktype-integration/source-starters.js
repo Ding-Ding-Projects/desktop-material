@@ -1,6 +1,7 @@
 /** Presets and a private draft history follow each source object across Studio renders. */
 const histories = new WeakMap()
-export function sourceStarters(source, field, kind, examples) {
+export function sourceStarters(source, field, kind, examples, translate) {
+  const text = english => translate('starter.' + english)
   let history = histories.get(source)
   if (!history) {
     history = { initial: field.value, entries: [field.value], index: 0 }
@@ -13,23 +14,23 @@ export function sourceStarters(source, field, kind, examples) {
   ]
   const details = document.createElement('details')
   const heading = document.createElement('summary')
-  heading.textContent = 'Source starting points'
+  heading.textContent = text('Source starting points')
   const label = document.createElement('label')
-  label.textContent = 'Starting point '
+  label.textContent = text('Starting point ')
   const select = document.createElement('select')
-  choices.forEach((item, index) => select.add(new Option(item.title, String(index))))
+  choices.forEach((item, index) => select.add(new Option(text(item.title), String(index))))
   label.append(select)
   const preview = document.createElement('pre')
   preview.style.maxHeight = '9rem'
   preview.style.overflow = 'auto'
   function refreshPreview() {
     const choice = choices[Number(select.value)]
-    preview.textContent = choice.text || '(empty)'
+    preview.textContent = choice.text || text('(empty)')
   }
   select.addEventListener('change', refreshPreview)
   const note = document.createElement('p')
-  note.textContent = 'Replace this document only. Its name, source kind, top-level name and output settings stay as selected.'
-  if (kind === 'graphql') note.textContent += ' A query also needs a compatible introspection document.'
+  note.textContent = text('Replace this document only. Its name, source kind, top-level name and output settings stay as selected.')
+  if (kind === 'graphql') note.textContent += text(' A query also needs a compatible introspection document.')
   function button(name, click) {
     const b = document.createElement('button')
     b.type = 'button'
@@ -42,11 +43,11 @@ export function sourceStarters(source, field, kind, examples) {
     field.dispatchEvent(new Event('input', { bubbles: true }))
     field.focus()
   }
-  const apply = button('Apply starting point', () => edit(choices[Number(select.value)].text))
-  const undo = button('Undo source edit', () => {
+  const apply = button(text('Apply starting point'), () => edit(choices[Number(select.value)].text))
+  const undo = button(text('Undo source edit'), () => {
     if (history.index > 0) edit(history.entries[--history.index])
   })
-  const redo = button('Redo source edit', () => {
+  const redo = button(text('Redo source edit'), () => {
     if (history.index + 1 < history.entries.length) edit(history.entries[++history.index])
   })
   function record() {

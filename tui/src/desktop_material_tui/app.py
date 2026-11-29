@@ -84,6 +84,7 @@ from .ui.screens.tab_management import RepositoryTabsPane
 from .ui.widgets.dim_sum_card import DimSumSurpriseCard
 from .ui.widgets.png_picture import decode_png_picture, render_terminal_picture
 from .ui.widgets.repository_splitter import RepositoryRailSplitter
+from .ui.widgets.text_draft_starters import TextDraftStarters
 from .ui.widgets.search_bar import SearchBar, SearchState
 
 if TYPE_CHECKING:
@@ -637,6 +638,12 @@ class DesktopMaterialTUI(App[None]):
         for selector, key in button_keys.items():
             self.query_one(selector, Button).label = translator.t(key)
         self._update_tab_labels()
+        for starter in self.query(TextDraftStarters):
+            starter.query_one(Button).label = translator.t("draft.open")
+        regex = self.query_one("#regex-pane", RegexBuilderPane)
+        for control, key in (("opening","opening"), ("empty","blank"), ("word","word"), ("line","line"), ("undo","undo"), ("redo","redo")):
+            regex.query_one("#regex-starter-" + control, Button).label = translator.t("draft." + key)
+        regex.query_one("#regex-starter-description", Static).update(translator.t("draft.help"))
         for search_bar in self.query(SearchBar):
             search_bar.localize(translator)
         self.query_one("#cheap-lfs-pane", CheapLfsPane).localize(translator)
