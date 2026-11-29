@@ -14,12 +14,11 @@ Desktop Material 嘅 Agent API 係產品自己擁有嘅 HTTP 介面，俾受信�
   requests for every shipped HTTP route and every static command.
 - [Project-wide Postman
   collection](../../postman/desktop-material.postman_collection.json) — the
-  master collection, including this API and the self-hosted diagnostic-log
-  service. Provider integrations do not add Desktop Material endpoints.
+  master collection for all product-owned HTTP APIs.
 
 - [本機 Agent HTTP API](local-agent-http-api.md) — 連線、端點、命令、持久化、失敗、保安同驗證契約。
 - [Agent API Postman 集合](desktop-material-agent-api.postman_collection.json) — 每一條已出貨 HTTP 路由同每一個靜態命令嘅可執行請求。
-- [全項目 Postman 集合](../../postman/desktop-material.postman_collection.json) — 主集合，包括呢個 API 同自架診斷記錄服務。供應方整合唔會加 Desktop Material 端點。
+- [全項目 Postman 集合](../../postman/desktop-material.postman_collection.json) — 主集合，包含產品提供嘅所有 HTTP API。
 
 The checked-in collections contain no token, pairing code, credential, or
 machine-specific path. Supply private values only through an unexported local

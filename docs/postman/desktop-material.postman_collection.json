@@ -2,48 +2,47 @@
   "info": {
     "_postman_id": "467b085a-2dcf-4e1a-9c41-dda6f584fabc",
     "name": "Desktop Material — All APIs",
-    "description": "Master Postman collection for Desktop Material. It contains the local Agent API and the self-hosted diagnostic log API. Provider integrations call external APIs but do not add Desktop Material endpoints.",
+    "description": "All product-owned HTTP API collections. Keep live credentials and fixture targets in a private, unexported environment.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
-  },
-  "auth": {
-    "type": "bearer",
-    "bearer": [
-      {
-        "key": "token",
-        "value": "{{agentToken}}",
-        "type": "string"
-      }
-    ]
   },
   "item": [
     {
       "name": "Diagnostic log server",
-      "description": "Authenticated, redacted diagnostic ingest and agent-readable search. Keep logToken in an unexported secret environment.",
+      "description": "Authenticated ingest, search, and storage status for the self-hosted diagnostic server. Keep the bearer token in an unexported Postman environment.",
+      "auth": {
+        "type": "bearer",
+        "bearer": [
+          {
+            "key": "token",
+            "value": "{{logToken}}",
+            "type": "string"
+          }
+        ]
+      },
       "item": [
         {
-          "name": "Log server health",
+          "name": "Health",
           "request": {
             "auth": {
               "type": "noauth"
             },
             "method": "GET",
-            "header": [],
             "url": "{{logBaseUrl}}/health"
+          }
+        },
+        {
+          "name": "Dashboard",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "url": "{{logBaseUrl}}/"
           }
         },
         {
           "name": "Ingest one diagnostic",
           "request": {
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{logToken}}",
-                  "type": "string"
-                }
-              ]
-            },
             "method": "POST",
             "header": [
               {
@@ -53,7 +52,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"clientId\": \"postman-client\",\n  \"sessionId\": \"postman-session\",\n  \"level\": \"info\",\n  \"message\": \"Postman diagnostic fixture\"\n}",
+              "raw": "{\n  \"clientId\": \"postman-client\",\n  \"sessionId\": \"postman-session\",\n  \"timestamp\": \"2026-07-29T00:00:00.000Z\",\n  \"level\": \"info\",\n  \"appVersion\": \"0.1.0\",\n  \"releaseChannel\": \"development\",\n  \"message\": \"Postman diagnostic fixture\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -66,900 +65,1960 @@
         {
           "name": "Search diagnostics",
           "request": {
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{logToken}}",
-                  "type": "string"
-                }
-              ]
-            },
             "method": "GET",
-            "header": [],
             "url": "{{logBaseUrl}}/v1/logs?level={{logLevel}}&q={{logQuery}}&limit=200"
           }
         },
         {
-          "name": "Log storage status",
+          "name": "Storage status",
           "request": {
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{logToken}}",
-                  "type": "string"
-                }
-              ]
-            },
             "method": "GET",
-            "header": [],
             "url": "{{logBaseUrl}}/v1/storage"
           }
         }
       ]
     },
     {
-      "name": "Server information",
+      "name": "Desktop Agent API",
+      "description": "Executable contract for every shipped Desktop Material Agent HTTP route and all 24 static version 1 commands. Defaults contain no credentials and point to an unreachable loopback port. Read request descriptions before sending mutations.",
+      "auth": {
+        "type": "bearer",
+        "bearer": [
+          {
+            "key": "token",
+            "value": "{{agentToken}}",
+            "type": "string"
+          }
+        ]
+      },
       "item": [
         {
-          "name": "Get API information and command catalog",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": "{{agentBaseUrl}}/api/v1/info",
-            "description": "Returns API version 1 metadata, exact limits, all 24 static commands, and any active `github_api_<name>` functions."
-          }
+          "name": "Server information",
+          "item": [
+            {
+              "name": "Get API information and command catalog",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{agentBaseUrl}}/api/v1/info",
+                "description": "Returns API version 1 metadata, exact limits, all 24 static commands, and any active `github_api_<name>` functions."
+              }
+            }
+          ]
+        },
+        {
+          "name": "Version 1 REST command catalog",
+          "description": "Every static command through the preferred `POST /api/v1/commands` envelope. Replace variables only for a request you intend to run; many commands mutate repositories, files, or provider state.",
+          "item": [
+            {
+              "name": "list-accounts",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"list-accounts\",\n  \"args\": {}\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": "{{agentBaseUrl}}/api/v1/commands",
+                "description": "Lists signed-in account metadata without credentials.\n\nStatic command: `list-accounts`."
+              }
+            },
+            {
+              "name": "list-repositories",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"list-repositories\",\n  \"args\": {}\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": "{{agentBaseUrl}}/api/v1/commands",
+                "description": "Lists repositories known to the active profile.\n\nStatic command: `list-repositories`."
+              }
+            },
+            {
+              "name": "list-tabs",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"list-tabs\",\n  \"args\": {}\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": "{{agentBaseUrl}}/api/v1/commands",
+                "description": "Lists repository tabs and the active tab.\n\nStatic command: `list-tabs`."
+              }
+            },
+            {
+              "name": "get-status",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"get-status\",\n  \"args\": {\n    \"repositoryId\": {{repositoryId}}\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": "{{agentBaseUrl}}/api/v1/commands",
+                "description": "Reads status for the exact repository selector.\n\nStatic command: `get-status`."
+              }
+            },
+            {
+              "name": "list-branches",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"list-branches\",\n  \"args\": {\n    \"repositoryId\": {{repositoryId}}\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": "{{agentBaseUrl}}/api/v1/commands",
+                "description": "Lists local and remote branches for the exact repository.\n\nStatic command: `list-branches`."
+              }
+            },
+            {
+              "name": "list-ssh-hosts",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"list-ssh-hosts\",\n  \"args\": {}\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": "{{agentBaseUrl}}/api/v1/commands",
+                "description": "Lists bounded non-secret metadata for saved SSH working-copy hosts.\n\nStatic command: `list-ssh-hosts`."
+              }
+            },
+            {
+              "name": "get-automation-status",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"get-automation-status\",\n  \"args\": {\n    \"repositoryId\": {{repositoryId}}\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": "{{agentBaseUrl}}/api/v1/commands",
+                "description": "Reads effective automation settings and current phases.\n\nStatic command: `get-automation-status`."
+              }
+            },
+            {
+              "name": "list-api-functions",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"list-api-functions\",\n  \"args\": {}\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": "{{agentBaseUrl}}/api/v1/commands",
+                "description": "Lists validated profile-backed named GitHub API functions without credentials.\n\nStatic command: `list-api-functions`."
+              }
+            },
+            {
+              "name": "open-repository",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"open-repository\",\n  \"args\": {\n    \"path\": \"{{repositoryPath}}\"\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": "{{agentBaseUrl}}/api/v1/commands",
+                "description": "Adds an existing local repository path and selects it. Mutates the visible workspace.\n\nStatic command: `open-repository`."
+              }
+            },
+            {
+              "name": "select-repository",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"select-repository\",\n  \"args\": {\n    \"repositoryId\": {{repositoryId}}\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": "{{agentBaseUrl}}/api/v1/commands",
+                "description": "Selects a known repository and ensures its tab is open.\n\nStatic command: `select-repository`."
+              }
+            },
+            {
+              "name": "select-tab",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"select-tab\",\n  \"args\": {\n    \"tabId\": \"{{tabId}}\"\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": "{{agentBaseUrl}}/api/v1/commands",
+                "description": "Activates an existing repository tab.\n\nStatic command: `select-tab`."
+              }
+            },
+            {
+              "name": "close-tab",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"close-tab\",\n  \"args\": {\n    \"tabId\": \"{{tabId}}\"\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": "{{agentBaseUrl}}/api/v1/commands",
+                "description": "Closes an existing repository tab.\n\nStatic command: `close-tab`."
+              }
+            },
+            {
+              "name": "clone",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"clone\",\n  \"args\": {\n    \"url\": \"{{cloneUrl}}\",\n    \"path\": \"{{cloneDestination}}\",\n    \"branch\": \"{{workflowRef}}\"\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": "{{agentBaseUrl}}/api/v1/commands",
+                "description": "Clones one credential-free URL to an explicit local path. Creates files.\n\nStatic command: `clone`."
+              }
+            },
+            {
+              "name": "clone-batch",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"clone-batch\",\n  \"args\": {\n    \"mode\": \"sequential\",\n    \"items\": [\n      {\n        \"url\": \"{{cloneUrl}}\",\n        \"path\": \"{{cloneDestination}}\",\n        \"branch\": \"{{workflowRef}}\"\n      }\n    ]\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": "{{agentBaseUrl}}/api/v1/commands",
+                "description": "Clones 1–50 repositories in parallel or sequential mode. Creates files.\n\nStatic command: `clone-batch`."
+              }
+            },
+            {
+              "name": "clone-to-ssh",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"clone-to-ssh\",\n  \"args\": {\n    \"hostId\": \"{{sshHostId}}\",\n    \"url\": \"{{cloneUrl}}\",\n    \"path\": \"{{sshDestination}}\",\n    \"branch\": \"{{workflowRef}}\"\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": "{{agentBaseUrl}}/api/v1/commands",
+                "description": "Clones to a prevalidated saved SSH host. Creates a remote working copy.\n\nStatic command: `clone-to-ssh`."
+              }
+            },
+            {
+              "name": "commit",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"commit\",\n  \"args\": {\n    \"repositoryId\": {{repositoryId}},\n    \"summary\": \"Postman fixture commit\",\n    \"description\": \"\"\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": "{{agentBaseUrl}}/api/v1/commands",
+                "description": "Commits changes already included in Desktop Material. Mutates Git history.\n\nStatic command: `commit`."
+              }
+            },
+            {
+              "name": "fetch",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"fetch\",\n  \"args\": {\n    \"repositoryId\": {{repositoryId}}\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": "{{agentBaseUrl}}/api/v1/commands",
+                "description": "Fetches all refs for the repository. Contacts its remotes.\n\nStatic command: `fetch`."
+              }
+            },
+            {
+              "name": "pull",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"pull\",\n  \"args\": {\n    \"repositoryId\": {{repositoryId}}\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": "{{agentBaseUrl}}/api/v1/commands",
+                "description": "Pulls the current branch. Can change the worktree and refs.\n\nStatic command: `pull`."
+              }
+            },
+            {
+              "name": "push",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"push\",\n  \"args\": {\n    \"repositoryId\": {{repositoryId}}\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": "{{agentBaseUrl}}/api/v1/commands",
+                "description": "Pushes the current branch. Changes remote state.\n\nStatic command: `push`."
+              }
+            },
+            {
+              "name": "create-branch",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"create-branch\",\n  \"args\": {\n    \"repositoryId\": {{repositoryId}},\n    \"name\": \"{{branchName}}\",\n    \"startPoint\": \"{{workflowRef}}\"\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": "{{agentBaseUrl}}/api/v1/commands",
+                "description": "Creates and checks out a branch. Mutates refs and visible selection.\n\nStatic command: `create-branch`."
+              }
+            },
+            {
+              "name": "merge-branch",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"merge-branch\",\n  \"args\": {\n    \"repositoryId\": {{repositoryId}},\n    \"branch\": \"{{sourceBranch}}\",\n    \"squash\": false\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": "{{agentBaseUrl}}/api/v1/commands",
+                "description": "Merges a named branch into the current branch. Mutates the worktree and refs.\n\nStatic command: `merge-branch`."
+              }
+            },
+            {
+              "name": "run-automation",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"run-automation\",\n  \"args\": {\n    \"repositoryId\": {{repositoryId}},\n    \"action\": \"{{automationAction}}\"\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": "{{agentBaseUrl}}/api/v1/commands",
+                "description": "Starts one supported reviewed automation action. Mutates repository or remote state.\n\nStatic command: `run-automation`."
+              }
+            },
+            {
+              "name": "trigger-workflow",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"trigger-workflow\",\n  \"args\": {\n    \"repositoryId\": {{repositoryId}},\n    \"workflowId\": {{workflowId}},\n    \"ref\": \"{{workflowRef}}\",\n    \"inputs\": {}\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": "{{agentBaseUrl}}/api/v1/commands",
+                "description": "Dispatches a GitHub Actions workflow. Changes provider state.\n\nStatic command: `trigger-workflow`."
+              }
+            },
+            {
+              "name": "invoke-api-function",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"invoke-api-function\",\n  \"args\": {\n    \"name\": \"{{apiFunctionName}}\",\n    \"arguments\": {}\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": "{{agentBaseUrl}}/api/v1/commands",
+                "description": "Invokes a validated named read function. Write/destructive definitions fail back to interactive app review.\n\nStatic command: `invoke-api-function`."
+              }
+            }
+          ]
+        },
+        {
+          "name": "REST route forms and dynamic functions",
+          "item": [
+            {
+              "name": "Preferred command envelope (parameterized)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"{{commandName}}\",\n  \"args\": {{commandArgs}}\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": "{{agentBaseUrl}}/api/v1/commands",
+                "description": "The preferred REST form. `commandArgs` must expand to one JSON object and the resulting body may contain only `name` and `args`."
+              }
+            },
+            {
+              "name": "Legacy named command route",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{{commandArgs}}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": "{{agentBaseUrl}}/api/v1/command/{{commandName}}",
+                "description": "Compatibility form used by the shipped CLI. The body is the argument object itself."
+              }
+            },
+            {
+              "name": "Direct dynamic named API function",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"{{dynamicToolName}}\",\n  \"args\": {}\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": "{{agentBaseUrl}}/api/v1/commands",
+                "description": "Calls an active `github_api_<name>` route advertised by `/api/v1/info`. The `args` object must match its generated closed schema."
+              }
+            }
+          ]
+        },
+        {
+          "name": "MCP over HTTP",
+          "description": "Sessionless MCP JSON-RPC. HTTP authentication and transport limits are shared with REST.",
+          "item": [
+            {
+              "name": "Initialize",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 1,\n  \"method\": \"initialize\",\n  \"params\": {}\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": "{{agentBaseUrl}}/mcp",
+                "description": "Negotiates the implemented MCP protocol version `2025-03-26`."
+              }
+            },
+            {
+              "name": "Ping",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 2,\n  \"method\": \"ping\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": "{{agentBaseUrl}}/mcp",
+                "description": "Checks the MCP handler without executing an app command."
+              }
+            },
+            {
+              "name": "List tools",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 3,\n  \"method\": \"tools/list\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": "{{agentBaseUrl}}/mcp",
+                "description": "Returns the 24 static tool schemas plus validated active `github_api_<name>` tools."
+              }
+            },
+            {
+              "name": "Call tool",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 4,\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"{{commandName}}\",\n    \"arguments\": {{commandArgs}}\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": "{{agentBaseUrl}}/mcp",
+                "description": "Calls one MCP tool. Replace `commandName` and ensure `commandArgs` expands to a JSON object."
+              }
+            },
+            {
+              "name": "Initialized notification",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"method\": \"notifications/initialized\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": "{{agentBaseUrl}}/mcp",
+                "description": "A JSON-RPC notification has no `id`; Desktop Material acknowledges accepted `notifications/*` messages with HTTP 202 and no response body."
+              }
+            }
+          ]
+        },
+        {
+          "name": "Remote access mode lifecycle",
+          "description": "These routes are hosted by the same server. Status is public transport metadata. Pairing exists only in Paired LAN mode. Local mode remains the recommended default. The collection never stores a pairing code or returned device token.",
+          "item": [
+            {
+              "name": "Get public remote status",
+              "request": {
+                "auth": {
+                  "type": "noauth"
+                },
+                "method": "GET",
+                "header": [],
+                "url": "{{agentBaseUrl}}/api/v1/remote/status",
+                "description": "Returns mode, transport, gateway host policy, pairing availability, and route names without returning a pairing code or token."
+              }
+            },
+            {
+              "name": "Exchange one-use pairing code",
+              "request": {
+                "auth": {
+                  "type": "noauth"
+                },
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"code\": \"{{pairingCode}}\",\n  \"deviceName\": \"{{deviceName}}\",\n  \"stayLoggedIn\": false\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": "{{agentBaseUrl}}/api/v1/remote/pair",
+                "description": "Paired LAN mode only. Exchanges the current five-minute one-use code for a per-device token exactly once. Move the returned token to a private secret environment variable; never save it in this collection."
+              }
+            },
+            {
+              "name": "List paired devices",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{agentBaseUrl}}/api/v1/remote/devices",
+                "description": "Lists bounded device display metadata. Requires the desktop token or a valid paired-device token, except in explicitly confirmed YOLO LAN mode."
+              }
+            },
+            {
+              "name": "Revoke paired device",
+              "request": {
+                "method": "DELETE",
+                "header": [],
+                "url": "{{agentBaseUrl}}/api/v1/remote/devices/{{pairedDeviceId}}",
+                "description": "Deletes one paired-device credential and returns HTTP 204. This is destructive and cannot be undone."
+              }
+            }
+          ]
         }
       ]
     },
     {
-      "name": "Version 1 REST command catalog",
-      "description": "Every static command through the preferred `POST /api/v1/commands` envelope. Replace variables only for a request you intend to run; many commands mutate repositories, files, or provider state.",
+      "name": "Linux terminal Agent API",
+      "description": "Loopback-only REST and sessionless MCP contract. Defaults are unreachable and contain no credentials. Put live values only in a private, unexported Postman environment.",
+      "auth": {
+        "type": "bearer",
+        "bearer": [
+          {
+            "key": "token",
+            "value": "{{tuiAgentToken}}",
+            "type": "string"
+          }
+        ]
+      },
       "item": [
         {
-          "name": "list-accounts",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json",
-                "type": "text"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"name\": \"list-accounts\",\n  \"args\": {}\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
+          "name": "REST",
+          "item": [
+            {
+              "name": "Information and command catalog",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{tuiAgentBaseUrl}}/v1/info",
+                "description": "Returns non-secret protocol and command metadata. The connection capability is never returned."
               }
             },
-            "url": "{{agentBaseUrl}}/api/v1/commands",
-            "description": "Lists signed-in account metadata without credentials.\n\nStatic command: `list-accounts`."
-          }
+            {
+              "name": "Read repository status",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"get-status\",\n  \"arguments\": {}\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": "{{tuiAgentBaseUrl}}/v1/command",
+                "description": "Invokes a read-only command advertised by /v1/info."
+              }
+            },
+            {
+              "name": "Reviewed mutation template",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"fetch\",\n  \"arguments\": {},\n  \"reviewToken\": \"{{tuiReviewToken}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": "{{tuiAgentBaseUrl}}/v1/command",
+                "description": "Mutation example. It fails closed until the visible TUI has approved these exact arguments and supplied a fresh single-use review capability."
+              }
+            }
+          ]
         },
         {
-          "name": "list-repositories",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json",
-                "type": "text"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"name\": \"list-repositories\",\n  \"args\": {}\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": "{{agentBaseUrl}}/api/v1/commands",
-            "description": "Lists repositories known to the active profile.\n\nStatic command: `list-repositories`."
-          }
-        },
-        {
-          "name": "list-tabs",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json",
-                "type": "text"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"name\": \"list-tabs\",\n  \"args\": {}\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
+          "name": "Sessionless MCP",
+          "item": [
+            {
+              "name": "Initialize",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 1,\n  \"method\": \"initialize\",\n  \"params\": {}\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": "{{tuiAgentBaseUrl}}/mcp"
               }
             },
-            "url": "{{agentBaseUrl}}/api/v1/commands",
-            "description": "Lists repository tabs and the active tab.\n\nStatic command: `list-tabs`."
-          }
-        },
-        {
-          "name": "get-status",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json",
-                "type": "text"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"name\": \"get-status\",\n  \"args\": {\n    \"repositoryId\": {{repositoryId}}\n  }\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": "{{agentBaseUrl}}/api/v1/commands",
-            "description": "Reads status for the exact repository selector.\n\nStatic command: `get-status`."
-          }
-        },
-        {
-          "name": "list-branches",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json",
-                "type": "text"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"name\": \"list-branches\",\n  \"args\": {\n    \"repositoryId\": {{repositoryId}}\n  }\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
+            {
+              "name": "Ping",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 2,\n  \"method\": \"ping\",\n  \"params\": {}\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": "{{tuiAgentBaseUrl}}/mcp"
               }
             },
-            "url": "{{agentBaseUrl}}/api/v1/commands",
-            "description": "Lists local and remote branches for the exact repository.\n\nStatic command: `list-branches`."
-          }
-        },
-        {
-          "name": "list-ssh-hosts",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json",
-                "type": "text"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"name\": \"list-ssh-hosts\",\n  \"args\": {}\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": "{{agentBaseUrl}}/api/v1/commands",
-            "description": "Lists bounded non-secret metadata for saved SSH working-copy hosts.\n\nStatic command: `list-ssh-hosts`."
-          }
-        },
-        {
-          "name": "get-automation-status",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json",
-                "type": "text"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"name\": \"get-automation-status\",\n  \"args\": {\n    \"repositoryId\": {{repositoryId}}\n  }\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
+            {
+              "name": "List tools",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 3,\n  \"method\": \"tools/list\",\n  \"params\": {}\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": "{{tuiAgentBaseUrl}}/mcp"
               }
             },
-            "url": "{{agentBaseUrl}}/api/v1/commands",
-            "description": "Reads effective automation settings and current phases.\n\nStatic command: `get-automation-status`."
-          }
-        },
-        {
-          "name": "list-api-functions",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json",
-                "type": "text"
+            {
+              "name": "Call read tool",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 4,\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"get-status\",\n    \"arguments\": {}\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": "{{tuiAgentBaseUrl}}/mcp"
               }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"name\": \"list-api-functions\",\n  \"args\": {}\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": "{{agentBaseUrl}}/api/v1/commands",
-            "description": "Lists validated profile-backed named GitHub API functions without credentials.\n\nStatic command: `list-api-functions`."
-          }
-        },
-        {
-          "name": "open-repository",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json",
-                "type": "text"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"name\": \"open-repository\",\n  \"args\": {\n    \"path\": \"{{repositoryPath}}\"\n  }\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": "{{agentBaseUrl}}/api/v1/commands",
-            "description": "Adds an existing local repository path and selects it. Mutates the visible workspace.\n\nStatic command: `open-repository`."
-          }
-        },
-        {
-          "name": "select-repository",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json",
-                "type": "text"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"name\": \"select-repository\",\n  \"args\": {\n    \"repositoryId\": {{repositoryId}}\n  }\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": "{{agentBaseUrl}}/api/v1/commands",
-            "description": "Selects a known repository and ensures its tab is open.\n\nStatic command: `select-repository`."
-          }
-        },
-        {
-          "name": "select-tab",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json",
-                "type": "text"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"name\": \"select-tab\",\n  \"args\": {\n    \"tabId\": \"{{tabId}}\"\n  }\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": "{{agentBaseUrl}}/api/v1/commands",
-            "description": "Activates an existing repository tab.\n\nStatic command: `select-tab`."
-          }
-        },
-        {
-          "name": "close-tab",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json",
-                "type": "text"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"name\": \"close-tab\",\n  \"args\": {\n    \"tabId\": \"{{tabId}}\"\n  }\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": "{{agentBaseUrl}}/api/v1/commands",
-            "description": "Closes an existing repository tab.\n\nStatic command: `close-tab`."
-          }
-        },
-        {
-          "name": "clone",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json",
-                "type": "text"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"name\": \"clone\",\n  \"args\": {\n    \"url\": \"{{cloneUrl}}\",\n    \"path\": \"{{cloneDestination}}\",\n    \"branch\": \"{{workflowRef}}\"\n  }\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": "{{agentBaseUrl}}/api/v1/commands",
-            "description": "Clones one credential-free URL to an explicit local path. Creates files.\n\nStatic command: `clone`."
-          }
-        },
-        {
-          "name": "clone-batch",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json",
-                "type": "text"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"name\": \"clone-batch\",\n  \"args\": {\n    \"mode\": \"sequential\",\n    \"items\": [\n      {\n        \"url\": \"{{cloneUrl}}\",\n        \"path\": \"{{cloneDestination}}\",\n        \"branch\": \"{{workflowRef}}\"\n      }\n    ]\n  }\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": "{{agentBaseUrl}}/api/v1/commands",
-            "description": "Clones 1–50 repositories in parallel or sequential mode. Creates files.\n\nStatic command: `clone-batch`."
-          }
-        },
-        {
-          "name": "clone-to-ssh",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json",
-                "type": "text"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"name\": \"clone-to-ssh\",\n  \"args\": {\n    \"hostId\": \"{{sshHostId}}\",\n    \"url\": \"{{cloneUrl}}\",\n    \"path\": \"{{sshDestination}}\",\n    \"branch\": \"{{workflowRef}}\"\n  }\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": "{{agentBaseUrl}}/api/v1/commands",
-            "description": "Clones to a prevalidated saved SSH host. Creates a remote working copy.\n\nStatic command: `clone-to-ssh`."
-          }
-        },
-        {
-          "name": "commit",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json",
-                "type": "text"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"name\": \"commit\",\n  \"args\": {\n    \"repositoryId\": {{repositoryId}},\n    \"summary\": \"Postman fixture commit\",\n    \"description\": \"\"\n  }\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": "{{agentBaseUrl}}/api/v1/commands",
-            "description": "Commits changes already included in Desktop Material. Mutates Git history.\n\nStatic command: `commit`."
-          }
-        },
-        {
-          "name": "fetch",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json",
-                "type": "text"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"name\": \"fetch\",\n  \"args\": {\n    \"repositoryId\": {{repositoryId}}\n  }\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": "{{agentBaseUrl}}/api/v1/commands",
-            "description": "Fetches all refs for the repository. Contacts its remotes.\n\nStatic command: `fetch`."
-          }
-        },
-        {
-          "name": "pull",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json",
-                "type": "text"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"name\": \"pull\",\n  \"args\": {\n    \"repositoryId\": {{repositoryId}}\n  }\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": "{{agentBaseUrl}}/api/v1/commands",
-            "description": "Pulls the current branch. Can change the worktree and refs.\n\nStatic command: `pull`."
-          }
-        },
-        {
-          "name": "push",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json",
-                "type": "text"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"name\": \"push\",\n  \"args\": {\n    \"repositoryId\": {{repositoryId}}\n  }\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": "{{agentBaseUrl}}/api/v1/commands",
-            "description": "Pushes the current branch. Changes remote state.\n\nStatic command: `push`."
-          }
-        },
-        {
-          "name": "create-branch",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json",
-                "type": "text"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"name\": \"create-branch\",\n  \"args\": {\n    \"repositoryId\": {{repositoryId}},\n    \"name\": \"{{branchName}}\",\n    \"startPoint\": \"{{workflowRef}}\"\n  }\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": "{{agentBaseUrl}}/api/v1/commands",
-            "description": "Creates and checks out a branch. Mutates refs and visible selection.\n\nStatic command: `create-branch`."
-          }
-        },
-        {
-          "name": "merge-branch",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json",
-                "type": "text"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"name\": \"merge-branch\",\n  \"args\": {\n    \"repositoryId\": {{repositoryId}},\n    \"branch\": \"{{sourceBranch}}\",\n    \"squash\": false\n  }\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": "{{agentBaseUrl}}/api/v1/commands",
-            "description": "Merges a named branch into the current branch. Mutates the worktree and refs.\n\nStatic command: `merge-branch`."
-          }
-        },
-        {
-          "name": "run-automation",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json",
-                "type": "text"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"name\": \"run-automation\",\n  \"args\": {\n    \"repositoryId\": {{repositoryId}},\n    \"action\": \"{{automationAction}}\"\n  }\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": "{{agentBaseUrl}}/api/v1/commands",
-            "description": "Starts one supported reviewed automation action. Mutates repository or remote state.\n\nStatic command: `run-automation`."
-          }
-        },
-        {
-          "name": "trigger-workflow",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json",
-                "type": "text"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"name\": \"trigger-workflow\",\n  \"args\": {\n    \"repositoryId\": {{repositoryId}},\n    \"workflowId\": {{workflowId}},\n    \"ref\": \"{{workflowRef}}\",\n    \"inputs\": {}\n  }\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": "{{agentBaseUrl}}/api/v1/commands",
-            "description": "Dispatches a GitHub Actions workflow. Changes provider state.\n\nStatic command: `trigger-workflow`."
-          }
-        },
-        {
-          "name": "invoke-api-function",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json",
-                "type": "text"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"name\": \"invoke-api-function\",\n  \"args\": {\n    \"name\": \"{{apiFunctionName}}\",\n    \"arguments\": {}\n  }\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": "{{agentBaseUrl}}/api/v1/commands",
-            "description": "Invokes a validated named read function. Write/destructive definitions fail back to interactive app review.\n\nStatic command: `invoke-api-function`."
-          }
+            }
+          ]
         }
       ]
     },
     {
-      "name": "REST route forms and dynamic functions",
+      "name": "Self-hosted collaboration server",
+      "description": "Owner setup, device enrollment, team presence, workspaces, cloud patches, and identity endpoints. Use a disposable server and an unexported local environment for live values.",
+      "auth": {
+        "type": "bearer",
+        "bearer": [
+          {
+            "key": "token",
+            "value": "{{collaborationDeviceToken}}",
+            "type": "string"
+          }
+        ]
+      },
       "item": [
         {
-          "name": "Preferred command envelope (parameterized)",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json",
-                "type": "text"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"name\": \"{{commandName}}\",\n  \"args\": {{commandArgs}}\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
+          "name": "Health and owner setup",
+          "item": [
+            {
+              "name": "Health",
+              "request": {
+                "method": "GET",
+                "auth": {
+                  "type": "noauth"
+                },
+                "url": "{{collaborationBaseUrl}}/healthz"
               }
             },
-            "url": "{{agentBaseUrl}}/api/v1/commands",
-            "description": "The preferred REST form. `commandArgs` must expand to one JSON object and the resulting body may contain only `name` and `args`."
-          }
+            {
+              "name": "Owner form",
+              "request": {
+                "method": "GET",
+                "auth": {
+                  "type": "noauth"
+                },
+                "url": "{{collaborationBaseUrl}}/owner"
+              }
+            },
+            {
+              "name": "Register the first owner",
+              "request": {
+                "method": "POST",
+                "auth": {
+                  "type": "noauth"
+                },
+                "header": [
+                  {
+                    "key": "Origin",
+                    "value": "{{collaborationBaseUrl}}"
+                  }
+                ],
+                "url": "{{collaborationBaseUrl}}/owner/register",
+                "body": {
+                  "mode": "urlencoded",
+                  "urlencoded": [
+                    {
+                      "key": "username",
+                      "value": "{{ownerUsername}}",
+                      "type": "text"
+                    },
+                    {
+                      "key": "password",
+                      "value": "{{ownerPassword}}",
+                      "type": "text"
+                    }
+                  ]
+                },
+                "description": "Use a disposable server. The first registration is accepted only on its direct local owner listener."
+              }
+            },
+            {
+              "name": "Sign in as owner",
+              "request": {
+                "method": "POST",
+                "auth": {
+                  "type": "noauth"
+                },
+                "header": [
+                  {
+                    "key": "Origin",
+                    "value": "{{collaborationBaseUrl}}"
+                  }
+                ],
+                "url": "{{collaborationBaseUrl}}/owner/sign-in",
+                "body": {
+                  "mode": "urlencoded",
+                  "urlencoded": [
+                    {
+                      "key": "username",
+                      "value": "{{ownerUsername}}",
+                      "type": "text"
+                    },
+                    {
+                      "key": "password",
+                      "value": "{{ownerPassword}}",
+                      "type": "text"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
         },
         {
-          "name": "Legacy named command route",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json",
-                "type": "text"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{{commandArgs}}",
-              "options": {
-                "raw": {
-                  "language": "json"
+          "name": "Membership and workspaces",
+          "item": [
+            {
+              "name": "Rotate and issue a join invitation",
+              "request": {
+                "method": "POST",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{collaborationAdminToken}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "url": "{{collaborationBaseUrl}}/v1/admin/join-links",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"lifetimeMs\": 900000\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
                 }
               }
             },
-            "url": "{{agentBaseUrl}}/api/v1/command/{{commandName}}",
-            "description": "Compatibility form used by the shipped CLI. The body is the argument object itself."
-          }
+            {
+              "name": "Redeem a join invitation",
+              "request": {
+                "method": "POST",
+                "auth": {
+                  "type": "noauth"
+                },
+                "url": "{{collaborationBaseUrl}}/v1/join",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"token\": \"{{collaborationJoinToken}}\",\n  \"deviceName\": \"Postman demo\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "Current device",
+              "request": {
+                "method": "GET",
+                "url": "{{collaborationBaseUrl}}/v1/whoami"
+              }
+            },
+            {
+              "name": "Server capabilities",
+              "request": {
+                "method": "GET",
+                "url": "{{collaborationBaseUrl}}/v1/capabilities"
+              }
+            },
+            {
+              "name": "Team members",
+              "request": {
+                "method": "GET",
+                "url": "{{collaborationBaseUrl}}/v1/team/members"
+              }
+            },
+            {
+              "name": "Update team presence",
+              "request": {
+                "method": "POST",
+                "url": "{{collaborationBaseUrl}}/v1/team/heartbeat",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"status\": \"online\",\n  \"activity\": null\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "Create workspace share",
+              "request": {
+                "method": "POST",
+                "url": "{{collaborationBaseUrl}}/v1/workspaces",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Postman example workspace\",\n  \"repositoryUrl\": \"https://example.invalid/example/repository.git\",\n  \"branch\": \"main\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "Resolve workspace share",
+              "request": {
+                "method": "GET",
+                "url": "{{collaborationBaseUrl}}/v1/workspaces/{{workspaceShareToken}}"
+              }
+            }
+          ]
         },
         {
-          "name": "Direct dynamic named API function",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json",
-                "type": "text"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"name\": \"{{dynamicToolName}}\",\n  \"args\": {}\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
+          "name": "Cloud patches",
+          "item": [
+            {
+              "name": "Upload a patch for the recipient",
+              "request": {
+                "method": "POST",
+                "url": "{{collaborationBaseUrl}}/v1/patches",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"recipientDeviceIds\": [\n    \"{{patchRecipientDeviceId}}\"\n  ],\n  \"expectedArtifactSha256\": \"{{patchArtifactSha256}}\",\n  \"artifactBase64\": \"{{patchArtifactBase64}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
                 }
               }
             },
-            "url": "{{agentBaseUrl}}/api/v1/commands",
-            "description": "Calls an active `github_api_<name>` route advertised by `/api/v1/info`. The `args` object must match its generated closed schema."
-          }
+            {
+              "name": "Download a recipient patch",
+              "request": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{collaborationBaseUrl}}/v1/patches/{{patchShareId}}?shareSecret={{patchShareSecret}}",
+                  "host": [
+                    "{{collaborationBaseUrl}}"
+                  ],
+                  "path": [
+                    "v1",
+                    "patches",
+                    "{{patchShareId}}"
+                  ],
+                  "query": [
+                    {
+                      "key": "shareSecret",
+                      "value": "{{patchShareSecret}}"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Revoke a patch share",
+              "request": {
+                "method": "POST",
+                "url": "{{collaborationBaseUrl}}/v1/patches/{{patchShareId}}/revoke"
+              }
+            }
+          ]
+        },
+        {
+          "name": "OAuth and discovery",
+          "item": [
+            {
+              "name": "Authorization server metadata",
+              "request": {
+                "method": "GET",
+                "auth": {
+                  "type": "noauth"
+                },
+                "url": "{{collaborationBaseUrl}}/.well-known/oauth-authorization-server"
+              }
+            },
+            {
+              "name": "OpenID configuration alias",
+              "request": {
+                "method": "GET",
+                "auth": {
+                  "type": "noauth"
+                },
+                "url": "{{collaborationBaseUrl}}/.well-known/openid-configuration"
+              }
+            },
+            {
+              "name": "Public signing keys",
+              "request": {
+                "method": "GET",
+                "auth": {
+                  "type": "noauth"
+                },
+                "url": "{{collaborationBaseUrl}}/oauth/jwks.json"
+              }
+            },
+            {
+              "name": "SAML metadata",
+              "request": {
+                "method": "GET",
+                "auth": {
+                  "type": "noauth"
+                },
+                "url": "{{collaborationBaseUrl}}/oauth/saml/metadata"
+              }
+            },
+            {
+              "name": "Authorize using PKCE S256",
+              "request": {
+                "method": "GET",
+                "auth": {
+                  "type": "basic",
+                  "basic": [
+                    {
+                      "key": "username",
+                      "value": "admin",
+                      "type": "string"
+                    },
+                    {
+                      "key": "password",
+                      "value": "{{collaborationAdminToken}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "{{collaborationBaseUrl}}/oauth/authorize?response_type=code&client_id={{oauthClientId}}&redirect_uri={{oauthRedirectUri}}&state={{oauthState}}&code_challenge={{oauthCodeChallenge}}&code_challenge_method=S256&scope=openid",
+                  "host": [
+                    "{{collaborationBaseUrl}}"
+                  ],
+                  "path": [
+                    "oauth",
+                    "authorize"
+                  ],
+                  "query": [
+                    {
+                      "key": "response_type",
+                      "value": "code"
+                    },
+                    {
+                      "key": "client_id",
+                      "value": "{{oauthClientId}}"
+                    },
+                    {
+                      "key": "redirect_uri",
+                      "value": "{{oauthRedirectUri}}"
+                    },
+                    {
+                      "key": "state",
+                      "value": "{{oauthState}}"
+                    },
+                    {
+                      "key": "code_challenge",
+                      "value": "{{oauthCodeChallenge}}"
+                    },
+                    {
+                      "key": "code_challenge_method",
+                      "value": "S256"
+                    },
+                    {
+                      "key": "scope",
+                      "value": "openid"
+                    }
+                  ]
+                },
+                "description": "Disable automatic redirects to inspect the registered callback. Supply the matching verifier, S256 challenge and state from the same local flow."
+              }
+            },
+            {
+              "name": "Exchange authorization code",
+              "request": {
+                "method": "POST",
+                "auth": {
+                  "type": "noauth"
+                },
+                "url": "{{collaborationBaseUrl}}/oauth/token",
+                "body": {
+                  "mode": "urlencoded",
+                  "urlencoded": [
+                    {
+                      "key": "grant_type",
+                      "value": "authorization_code",
+                      "type": "text"
+                    },
+                    {
+                      "key": "client_id",
+                      "value": "{{oauthClientId}}",
+                      "type": "text"
+                    },
+                    {
+                      "key": "redirect_uri",
+                      "value": "{{oauthRedirectUri}}",
+                      "type": "text"
+                    },
+                    {
+                      "key": "code",
+                      "value": "{{oauthCode}}",
+                      "type": "text"
+                    },
+                    {
+                      "key": "code_verifier",
+                      "value": "{{oauthCodeVerifier}}",
+                      "type": "text"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Rotate refresh token",
+              "request": {
+                "method": "POST",
+                "auth": {
+                  "type": "noauth"
+                },
+                "url": "{{collaborationBaseUrl}}/oauth/token",
+                "body": {
+                  "mode": "urlencoded",
+                  "urlencoded": [
+                    {
+                      "key": "grant_type",
+                      "value": "refresh_token",
+                      "type": "text"
+                    },
+                    {
+                      "key": "client_id",
+                      "value": "{{oauthClientId}}",
+                      "type": "text"
+                    },
+                    {
+                      "key": "refresh_token",
+                      "value": "{{oauthRefreshToken}}",
+                      "type": "text"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "name": "OAuth user information",
+              "request": {
+                "method": "GET",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{oauthAccessToken}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "url": "{{collaborationBaseUrl}}/oauth/userinfo"
+              }
+            }
+          ]
         }
       ]
     },
     {
-      "name": "MCP over HTTP",
-      "description": "Sessionless MCP JSON-RPC. HTTP authentication and transport limits are shared with REST.",
+      "name": "Minecraft web panel",
+      "description": "Pair a client first and allow Postman’s local cookie jar to retain the panel session for the same origin. Mutating examples require deliberate environment values and a disposable server.",
+      "auth": {
+        "type": "noauth"
+      },
       "item": [
         {
-          "name": "Initialize",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json",
-                "type": "text"
+          "name": "Panel assets and pairing",
+          "item": [
+            {
+              "name": "Panel HTML",
+              "request": {
+                "method": "GET",
+                "url": "{{webPanelBaseUrl}}/"
               }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 1,\n  \"method\": \"initialize\",\n  \"params\": {}\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
+            },
+            {
+              "name": "Panel stylesheet",
+              "request": {
+                "method": "GET",
+                "url": "{{webPanelBaseUrl}}/panel.css"
+              }
+            },
+            {
+              "name": "Panel script",
+              "request": {
+                "method": "GET",
+                "url": "{{webPanelBaseUrl}}/panel.js"
+              }
+            },
+            {
+              "name": "Pair a disposable client",
+              "request": {
+                "method": "POST",
+                "url": "{{webPanelBaseUrl}}/api/pair",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"code\": \"{{webPanelPairCode}}\",\n  \"label\": \"Postman demo\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
                 }
               }
             },
-            "url": "{{agentBaseUrl}}/mcp",
-            "description": "Negotiates the implemented MCP protocol version `2025-03-26`."
-          }
+            {
+              "name": "Sign out and revoke the paired device",
+              "request": {
+                "method": "POST",
+                "url": "{{webPanelBaseUrl}}/api/signout",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            }
+          ]
         },
         {
-          "name": "Ping",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json",
-                "type": "text"
+          "name": "Read server state",
+          "item": [
+            {
+              "name": "Server overview",
+              "request": {
+                "method": "GET",
+                "url": "{{webPanelBaseUrl}}/api/state"
               }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 2,\n  \"method\": \"ping\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
+            },
+            {
+              "name": "Console output",
+              "request": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{webPanelBaseUrl}}/api/console?id={{minecraftServerId}}&after=0",
+                  "host": [
+                    "{{webPanelBaseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "console"
+                  ],
+                  "query": [
+                    {
+                      "key": "id",
+                      "value": "{{minecraftServerId}}"
+                    },
+                    {
+                      "key": "after",
+                      "value": "0"
+                    }
+                  ]
                 }
               }
             },
-            "url": "{{agentBaseUrl}}/mcp",
-            "description": "Checks the MCP handler without executing an app command."
-          }
-        },
-        {
-          "name": "List tools",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json",
-                "type": "text"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 3,\n  \"method\": \"tools/list\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
+            {
+              "name": "List files",
+              "request": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{webPanelBaseUrl}}/api/files?id={{minecraftServerId}}&path={{minecraftRelativeDirectory}}",
+                  "host": [
+                    "{{webPanelBaseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "files"
+                  ],
+                  "query": [
+                    {
+                      "key": "id",
+                      "value": "{{minecraftServerId}}"
+                    },
+                    {
+                      "key": "path",
+                      "value": "{{minecraftRelativeDirectory}}"
+                    }
+                  ]
                 }
               }
             },
-            "url": "{{agentBaseUrl}}/mcp",
-            "description": "Returns the 24 static tool schemas plus validated active `github_api_<name>` tools."
-          }
-        },
-        {
-          "name": "Call tool",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json",
-                "type": "text"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 4,\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"{{commandName}}\",\n    \"arguments\": {{commandArgs}}\n  }\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
+            {
+              "name": "Read a text file",
+              "request": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{webPanelBaseUrl}}/api/file?id={{minecraftServerId}}&path={{minecraftRelativeFile}}",
+                  "host": [
+                    "{{webPanelBaseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "file"
+                  ],
+                  "query": [
+                    {
+                      "key": "id",
+                      "value": "{{minecraftServerId}}"
+                    },
+                    {
+                      "key": "path",
+                      "value": "{{minecraftRelativeFile}}"
+                    }
+                  ]
                 }
               }
             },
-            "url": "{{agentBaseUrl}}/mcp",
-            "description": "Calls one MCP tool. Replace `commandName` and ensure `commandArgs` expands to a JSON object."
-          }
-        },
-        {
-          "name": "Initialized notification",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json",
-                "type": "text"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"method\": \"notifications/initialized\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
+            {
+              "name": "World",
+              "request": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{webPanelBaseUrl}}/api/world?id={{minecraftServerId}}",
+                  "host": [
+                    "{{webPanelBaseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "world"
+                  ],
+                  "query": [
+                    {
+                      "key": "id",
+                      "value": "{{minecraftServerId}}"
+                    }
+                  ]
                 }
               }
             },
-            "url": "{{agentBaseUrl}}/mcp",
-            "description": "A JSON-RPC notification has no `id`; Desktop Material acknowledges accepted `notifications/*` messages with HTTP 202 and no response body."
-          }
-        }
-      ]
-    },
-    {
-      "name": "Remote access mode lifecycle",
-      "description": "These routes are hosted by the same server. Status is public transport metadata. Pairing exists only in Paired LAN mode. Local mode remains the recommended default. The collection never stores a pairing code or returned device token.",
-      "item": [
-        {
-          "name": "Get public remote status",
-          "request": {
-            "auth": {
-              "type": "noauth"
-            },
-            "method": "GET",
-            "header": [],
-            "url": "{{agentBaseUrl}}/api/v1/remote/status",
-            "description": "Returns mode, transport, gateway host policy, pairing availability, and route names without returning a pairing code or token."
-          }
-        },
-        {
-          "name": "Exchange one-use pairing code",
-          "request": {
-            "auth": {
-              "type": "noauth"
-            },
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json",
-                "type": "text"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"code\": \"{{pairingCode}}\",\n  \"deviceName\": \"{{deviceName}}\",\n  \"stayLoggedIn\": false\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
+            {
+              "name": "Schedules",
+              "request": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{webPanelBaseUrl}}/api/schedules?id={{minecraftServerId}}",
+                  "host": [
+                    "{{webPanelBaseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "schedules"
+                  ],
+                  "query": [
+                    {
+                      "key": "id",
+                      "value": "{{minecraftServerId}}"
+                    }
+                  ]
                 }
               }
             },
-            "url": "{{agentBaseUrl}}/api/v1/remote/pair",
-            "description": "Paired LAN mode only. Exchanges the current five-minute one-use code for a per-device token exactly once. Move the returned token to a private secret environment variable; never save it in this collection."
-          }
+            {
+              "name": "Settings",
+              "request": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{webPanelBaseUrl}}/api/config?id={{minecraftServerId}}",
+                  "host": [
+                    "{{webPanelBaseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "config"
+                  ],
+                  "query": [
+                    {
+                      "key": "id",
+                      "value": "{{minecraftServerId}}"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Backups",
+              "request": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{webPanelBaseUrl}}/api/backups?id={{minecraftServerId}}",
+                  "host": [
+                    "{{webPanelBaseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "backups"
+                  ],
+                  "query": [
+                    {
+                      "key": "id",
+                      "value": "{{minecraftServerId}}"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Add-ons",
+              "request": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{webPanelBaseUrl}}/api/addons?id={{minecraftServerId}}",
+                  "host": [
+                    "{{webPanelBaseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "addons"
+                  ],
+                  "query": [
+                    {
+                      "key": "id",
+                      "value": "{{minecraftServerId}}"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
         },
         {
-          "name": "List paired devices",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": "{{agentBaseUrl}}/api/v1/remote/devices",
-            "description": "Lists bounded device display metadata. Requires the desktop token or a valid paired-device token, except in explicitly confirmed YOLO LAN mode."
-          }
-        },
-        {
-          "name": "Revoke paired device",
-          "request": {
-            "method": "DELETE",
-            "header": [],
-            "url": "{{agentBaseUrl}}/api/v1/remote/devices/{{pairedDeviceId}}",
-            "description": "Deletes one paired-device credential and returns HTTP 204. This is destructive and cannot be undone."
-          }
+          "name": "Mutate a disposable server",
+          "item": [
+            {
+              "name": "Start server",
+              "request": {
+                "method": "POST",
+                "url": "{{webPanelBaseUrl}}/api/start",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"id\": \"{{minecraftServerId}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "Stop server",
+              "request": {
+                "method": "POST",
+                "url": "{{webPanelBaseUrl}}/api/stop",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"id\": \"{{minecraftServerId}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "Send console command",
+              "request": {
+                "method": "POST",
+                "url": "{{webPanelBaseUrl}}/api/command",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"id\": \"{{minecraftServerId}}\",\n  \"command\": \"{{minecraftConsoleCommand}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "Update a server setting",
+              "request": {
+                "method": "POST",
+                "url": "{{webPanelBaseUrl}}/api/config",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"id\": \"{{minecraftServerId}}\",\n  \"key\": \"{{minecraftSettingKey}}\",\n  \"value\": \"{{minecraftSettingValue}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "Create backup",
+              "request": {
+                "method": "POST",
+                "url": "{{webPanelBaseUrl}}/api/backup",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"id\": \"{{minecraftServerId}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "Restore backup",
+              "request": {
+                "method": "POST",
+                "url": "{{webPanelBaseUrl}}/api/restore",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"id\": \"{{minecraftServerId}}\",\n  \"name\": \"{{minecraftBackupName}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "Add schedule",
+              "request": {
+                "method": "POST",
+                "url": "{{webPanelBaseUrl}}/api/schedule",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"id\": \"{{minecraftServerId}}\",\n  \"time\": \"{{minecraftScheduleTime}}\",\n  \"action\": \"{{minecraftScheduleAction}}\",\n  \"command\": \"{{minecraftConsoleCommand}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "Remove schedule",
+              "request": {
+                "method": "POST",
+                "url": "{{webPanelBaseUrl}}/api/schedule-remove",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"id\": \"{{minecraftServerId}}\",\n  \"scheduleId\": \"{{minecraftScheduleId}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "Create a world",
+              "request": {
+                "method": "POST",
+                "url": "{{webPanelBaseUrl}}/api/world",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"id\": \"{{minecraftServerId}}\",\n  \"name\": \"{{minecraftWorldName}}\",\n  \"seed\": \"{{minecraftWorldSeed}}\",\n  \"type\": \"{{minecraftWorldType}}\",\n  \"structures\": true\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "Kick a player",
+              "request": {
+                "method": "POST",
+                "url": "{{webPanelBaseUrl}}/api/kick",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"id\": \"{{minecraftServerId}}\",\n  \"player\": \"{{minecraftPlayerName}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            }
+          ]
         }
       ]
     }
@@ -967,25 +2026,20 @@
   "variable": [
     {
       "key": "logBaseUrl",
-      "value": "http://127.0.0.1:4318",
-      "type": "string",
-      "description": "Diagnostic log server base URL."
+      "value": "http://127.0.0.1:4318"
     },
     {
       "key": "logToken",
       "value": "",
-      "type": "secret",
-      "description": "Keep the real value in an unexported secret environment."
+      "type": "string"
     },
     {
       "key": "logLevel",
-      "value": "error",
-      "type": "string"
+      "value": "error"
     },
     {
       "key": "logQuery",
-      "value": "",
-      "type": "string"
+      "value": ""
     },
     {
       "key": "agentBaseUrl",
@@ -1112,6 +2166,206 @@
       "value": "",
       "type": "string",
       "description": "Device ID returned by pairing or remote/devices."
+    },
+    {
+      "key": "tuiAgentBaseUrl",
+      "value": "http://127.0.0.1:0",
+      "type": "string",
+      "description": "Replace privately with the exact ephemeral endpoint. Port 0 is intentionally unreachable."
+    },
+    {
+      "key": "tuiAgentToken",
+      "value": "",
+      "type": "string",
+      "description": "Keep the live bearer capability only in a private, unexported environment."
+    },
+    {
+      "key": "tuiReviewToken",
+      "value": "",
+      "type": "string",
+      "description": "Fresh, single-use capability minted only after visible TUI mutation review."
+    },
+    {
+      "key": "collaborationBaseUrl",
+      "value": "https://collaboration.example.invalid",
+      "type": "string",
+      "description": "Replace locally with an authorized server origin."
+    },
+    {
+      "key": "collaborationDeviceToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "collaborationAdminToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "collaborationJoinToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "ownerUsername",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "ownerPassword",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "workspaceShareToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "patchRecipientDeviceId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "patchArtifactSha256",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "patchArtifactBase64",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "patchShareId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "patchShareSecret",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "oauthClientId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "oauthState",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "oauthCodeChallenge",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "oauthCode",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "oauthCodeVerifier",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "oauthRefreshToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "oauthAccessToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "oauthRedirectUri",
+      "value": "https://callback.example.invalid/oauth",
+      "type": "string"
+    },
+    {
+      "key": "webPanelBaseUrl",
+      "value": "https://panel.example.invalid",
+      "type": "string",
+      "description": "Replace locally with an authorized panel origin."
+    },
+    {
+      "key": "webPanelPairCode",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "minecraftServerId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "minecraftRelativeDirectory",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "minecraftRelativeFile",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "minecraftConsoleCommand",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "minecraftSettingKey",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "minecraftSettingValue",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "minecraftBackupName",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "minecraftScheduleTime",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "minecraftScheduleAction",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "minecraftScheduleId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "minecraftWorldName",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "minecraftWorldSeed",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "minecraftWorldType",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "minecraftPlayerName",
+      "value": "",
+      "type": "string"
     }
   ]
 }
