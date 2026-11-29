@@ -111,8 +111,8 @@ families, and multiple requirements can reference the same family.
 
 | Review state | Requirements | Meaning |
 | --- | ---: | --- |
-| Evidence candidate | 110 | An existing evidence family or source reference can be used in the next review. |
-| Pending review | 5 | The requirement still needs source mapping, implementation, or verification. |
+| Evidence candidate | 111 | An existing evidence family or source reference can be used in the next review. |
+| Pending review | 4 | The requirement still needs source mapping, implementation, or verification. |
 | Outside product scope | 11 | The row records the specific product or condition that puts it outside this scope. |
 
 The crosswalk grants no completion credit. Its scope labels identify owning
@@ -131,7 +131,7 @@ The pending table covers rows still awaiting first usable proof or a decision on
 | `blank-editors` | Inventory applicable empty editors. Add useful presets where missing and preserve the existing manual start path. |
 | `screen-recording` | A current genuine screen recording and source-bound readback require a built release and a separate recording pass. |
 | `self-signing` | The Squirrel package is deliberately unsigned. Determine whether an associated extension release requires a project-owned CRX3 signature. Verify the applicable signed format only when delivered. |
-| `vocabulary-hash-lock` | Locate or implement the owner-only dictionary-derived local build and publication check. Keep the private inputs and digest out of tracked source. |
+| `vocabulary-hash-lock` | Verify owner hook activation and the current, stale, and absent-source results for the dictionary checker in the Windows and Linux build paths. |
 | `project-board` | GitHub CLI project discovery is blocked because the current authentication lacks read:project. Repository-linked project and task-item readback remains open. |
 
 ### Requirement index
@@ -249,7 +249,7 @@ The pending table covers rows still awaiting first usable proof or a decision on
 | `human-time-estimate` | repository | Evidence candidate |
 | `sanitized-instruction-copy` | repository | Evidence candidate |
 | `agents-md-vocabulary-block` | repository | Evidence candidate |
-| `vocabulary-hash-lock` | repository | Pending review |
+| `vocabulary-hash-lock` | repository | Evidence candidate. Windows and Linux build wiring and the versioned pre-push hook are present. |
 | `roadmap-checklist` | repository | Evidence candidate |
 | `feature-docs` | repository | Evidence candidate |
 | `postman-collections` | repository | Evidence candidate |
