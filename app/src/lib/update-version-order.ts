@@ -154,13 +154,15 @@ function parsePackageFileName(
  */
 export function parseReleasesManifest(
   manifest: string,
-  packageName: string = SquirrelPackageName
+  packageName: string = SquirrelPackageName,
+  requireValidEntries = false
 ): ReadonlyArray<IReleasesManifestEntry> {
   if (typeof manifest !== 'string') {
     return []
   }
 
   const entries = new Array<IReleasesManifestEntry>()
+  const seen = new Set<string>()
   for (const rawLine of manifest.split(/\r?\n/)) {
     const line = rawLine.replace(releaseEntryCommentPattern, '').trim()
     if (line.length === 0) {
@@ -169,10 +171,26 @@ export function parseReleasesManifest(
 
     const match = releaseEntryPattern.exec(line)
     if (match === null) {
+      if (requireValidEntries) {
+        return []
+      }
       continue
     }
 
     const entry = parsePackageFileName(match[2], packageName)
+    if (requireValidEntries) {
+      const size = Number(match[3])
+      const file = match[2].toLowerCase()
+      if (
+        entry === null ||
+        !Number.isSafeInteger(size) ||
+        size <= 0 ||
+        seen.has(file)
+      ) {
+        return []
+      }
+      seen.add(file)
+    }
     if (entry !== null) {
       entries.push(entry)
     }
@@ -188,7 +206,8 @@ export function parseReleasesManifest(
 export function judgeUpdateFeed(
   currentVersion: string,
   manifest: string,
-  packageName: string = SquirrelPackageName
+  packageName: string = SquirrelPackageName,
+  requireValidEntries = false
 ): UpdateFeedVerdict {
   const current = parseUpdateVersion(currentVersion)
   if (current === null) {
@@ -197,7 +216,12 @@ export function judgeUpdateFeed(
 
   let best: IUpdateVersion | null = null
   let bestVersion: string | null = null
-  for (const entry of parseReleasesManifest(manifest, packageName)) {
+  const entries = parseReleasesManifest(
+    manifest,
+    packageName,
+    requireValidEntries
+  )
+  for (const entry of entries) {
     const candidate = parseUpdateVersion(entry.version)
     if (
       candidate !== null &&
@@ -208,7 +232,12 @@ export function judgeUpdateFeed(
     }
   }
 
-  if (best === null || bestVersion === null) {
+  if (
+    best === null ||
+    bestVersion === null ||
+    (requireValidEntries &&
+      !entries.some(entry => !entry.isDelta && entry.version === bestVersion))
+  ) {
     return { kind: 'indeterminate' }
   }
 
@@ -257,6 +286,34 @@ export interface IUpdateFeedProbe {
   readonly packageName?: string
   readonly fetcher?: Fetcher
   readonly signal?: AbortSignal
+  readonly requireVerifiedHttps?: boolean
+}
+
+async function fetchHttpsManifest(
+  url: string,
+  fetcher: Fetcher,
+  signal: AbortSignal
+) {
+  let next = new URL(url)
+  for (let redirects = 0; redirects <= 5; redirects++) {
+    if (next.protocol !== 'https:' || next.username || next.password) {
+      return null
+    }
+    const response = await fetcher(next.toString(), {
+      signal,
+      redirect: 'manual',
+    })
+    if (response.status < 300 || response.status >= 400) {
+      return response
+    }
+    const location = response.headers.get('location')
+    await response.body?.cancel().catch(() => undefined)
+    if (location === null) {
+      return null
+    }
+    next = new URL(location, next)
+  }
+  return null
 }
 
 /**
@@ -266,7 +323,8 @@ export interface IUpdateFeedProbe {
  * unreadable body, or anything that isn't a manifest for this package all
  * return `indeterminate` so Squirrel keeps its normal behaviour. Only a
  * manifest that was read successfully and genuinely regresses is reported as a
- * downgrade, because that is the one case worth overriding Squirrel for.
+ * downgrade. Windows production callers require a verified HTTPS manifest
+ * before starting Squirrel's native update operation.
  */
 export async function probeUpdateFeed({
   feedURL,
@@ -274,6 +332,7 @@ export async function probeUpdateFeed({
   packageName = SquirrelPackageName,
   fetcher = fetch,
   signal: callerSignal,
+  requireVerifiedHttps = false,
 }: IUpdateFeedProbe): Promise<UpdateFeedVerdict> {
   const manifestURL = getReleasesManifestURL(feedURL)
   if (manifestURL === null || parseUpdateVersion(currentVersion) === null) {
@@ -287,12 +346,19 @@ export async function probeUpdateFeed({
       : AbortSignal.any([callerSignal, timeout])
 
   try {
-    const manifest = await readBoundedManifest(
-      await fetcher(manifestURL, { signal })
-    )
+    const response = requireVerifiedHttps
+      ? await fetchHttpsManifest(manifestURL, fetcher, signal)
+      : await fetcher(manifestURL, { signal })
+    const manifest =
+      response === null ? null : await readBoundedManifest(response)
     return manifest === null
       ? { kind: 'indeterminate' }
-      : judgeUpdateFeed(currentVersion, manifest, packageName)
+      : judgeUpdateFeed(
+          currentVersion,
+          manifest,
+          packageName,
+          requireVerifiedHttps
+        )
   } catch {
     return { kind: 'indeterminate' }
   }

@@ -804,18 +804,48 @@ export class AppWindow {
 
   public async checkForUpdates(url: string) {
     try {
-      const feedURL = await trySetUpdaterGuid(url)
+      const configured = __WIN32__ ? new URL(__UPDATES_URL__) : null
+      const requested = new URL(url)
+      const loopback =
+        configured?.protocol === 'http:' && configured.hostname === '127.0.0.1'
+      if (configured !== null) {
+        const armPath = configured.pathname.replace(
+          /\/desktop\/desktop\/(x64\/)?latest/,
+          '/desktop/desktop/arm64/latest'
+        )
+        if (
+          requested.origin !== configured.origin ||
+          requested.username ||
+          requested.password ||
+          requested.hash ||
+          (requested.pathname !== configured.pathname &&
+            requested.pathname !== armPath) ||
+          (!loopback && requested.protocol !== 'https:')
+        ) {
+          throw new Error(
+            'The Windows update feed does not match this build’s configured channel.'
+          )
+        }
+        configured.pathname = requested.pathname
+        if (requested.searchParams.get('skipGuidCheck') === '1') {
+          configured.searchParams.set('skipGuidCheck', '1')
+        }
+      }
+      const feedURL = await trySetUpdaterGuid(configured?.toString() ?? url)
 
-      // Squirrel installs the highest version the feed advertises without ever
-      // comparing it to the version already running, so a feed that regresses
-      // reads to it as an ordinary update and moves the install backwards. Look
-      // first, and refuse to hand over a feed whose best offer is older than
-      // this build. The probe fails open, so an unreachable or unfamiliar feed
-      // still goes to Squirrel exactly as before.
+      // Verify the manifest and version before handing the approved feed to
+      // Squirrel, which validates the package during download.
+      const requireVerifiedHttps = __WIN32__ && !loopback
       const verdict = await probeUpdateFeed({
         feedURL,
         currentVersion: app.getVersion(),
+        requireVerifiedHttps,
       })
+      if (requireVerifiedHttps && verdict.kind === 'indeterminate') {
+        throw new Error(
+          'Could not verify the Windows update manifest. Try checking for updates again.'
+        )
+      }
 
       if (verdict.kind === 'downgrade') {
         log.warn(

@@ -353,13 +353,20 @@ The app checks before it hands the feed over. `app/src/lib/update-version-order.
 reproduces Squirrel's legacy NuGet ordering — a four-part numeric core, then the
 prerelease label compared case-insensitively as one whole string, with a missing
 prerelease outranking a present one — and `probeUpdateFeed` fetches the feed's
-`RELEASES` and judges its highest entry against `app.getVersion()`. Only a
-`downgrade` verdict is acted on: `AppWindow.checkForUpdates` then reports the
-ordinary no-update state instead of calling `autoUpdater.checkForUpdates()`. An
-unreachable feed, an oversized or undecodable body, a response that is not a
-manifest for this package, and an unreadable running version all return
-`indeterminate`, so the guard never blocks an update check it could not
-actually evaluate.
+`RELEASES` and judges its highest entry against `app.getVersion()`.
+
+On Windows, the main process accepts its configured feed origin and path,
+plus the existing ARM64 path adjustment for compatible custom feeds.
+Production update requests require HTTPS throughout the bounded manifest
+redirect chain. The manifest must contain valid entries and a full package
+for the newest advertised version. An unavailable, oversized, malformed, or
+unverifiable manifest reports a check error and leaves Squirrel idle. A
+verified downgrade still reports the ordinary no-update state.
+
+Squirrel checks a downloaded package against the hash in the manifest for
+download integrity. The packages are unsigned, and the ready update uses the
+existing work-safe restart path. An explicitly configured loopback build
+keeps the local update fixture route.
 
 Only the update feed is guarded. The release promoter also refuses to select a
 published release without the `RELEASES` manifest and a full Squirrel package,
