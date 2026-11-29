@@ -603,6 +603,12 @@ function copyStaticResources() {
     force: false,
   })
 
+  // Share the licensed browser worker and studio interface with the documentation hub.
+  copyStaticResourceTree(
+    path.join(projectRoot, 'docs', 'assets', 'quicktype-studio'),
+    path.join(destination, 'quicktype-studio')
+  )
+
   // The pre-generated narration + melody assets live in a top-level static dir
   // (not under common/), so copy them into the packaged static/audio folder the
   // renderer references via encodePathAsUrl(__dirname, 'static/audio', …).

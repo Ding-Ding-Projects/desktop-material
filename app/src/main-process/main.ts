@@ -16,6 +16,7 @@ import * as Fs from 'fs'
 import * as Path from 'path'
 import { randomUUID } from 'crypto'
 
+import { openQuicktypeStudio, registerStudioScheme } from './quicktype-studio'
 import { AppWindow } from './app-window'
 import type { IAppWindowUpdateDownloadState } from './app-window'
 import { buildDefaultMenu, getAllMenuItems } from './menu'
@@ -546,6 +547,8 @@ async function openExternalTarget(
 if (__WIN32__ && __DEV__) {
   app.setAppUserModelId('com.squirrel.GitHubDesktop.GitHubDesktop')
 }
+
+registerStudioScheme()
 
 app.on('window-all-closed', () => {
   // If we don't subscribe to this event and all windows are closed, the default
@@ -1711,6 +1714,8 @@ app.on('ready', () => {
       )
     }
   })
+
+  ipcMain.on('open-quicktype-studio', openQuicktypeStudio)
 
   ipcMain.on('open-repository-in-new-window', (_, path: string | null) => {
     createWindow(

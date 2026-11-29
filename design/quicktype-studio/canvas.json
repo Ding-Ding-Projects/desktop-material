@@ -1,0 +1,16 @@
+{
+  "v": 3,
+  "title": "Desktop Material · quicktype Studio",
+  "launch": { "view": "canvas", "page": "generate" },
+  "pages": [{ "id": "generate", "name": "Generate types" }, { "id": "json", "name": "Edit JSON" }],
+  "boards": {
+    "DirA.dc.html": { "x": 0, "y": 0, "w": 1440, "h": 900, "title": "Generate · Midnight forge", "page": "generate", "is_interactive": true },
+    "JsonEditor.dc.html": { "x": 0, "y": 0, "w": 1440, "h": 900, "title": "JSON document editor", "page": "json", "is_interactive": true }
+  },
+  "order": ["DirA.dc.html", "JsonEditor.dc.html"],
+  "notes": {
+    "generate-handoff": { "x": 1480, "y": 40, "kind": "note", "maxW": 360, "page": "generate", "text": "Use the embedded Studio from File converter or the documentation feature catalog. Try a target language and its renderer options. Runtime interaction remains unverified." },
+    "json-handoff": { "x": 1480, "y": 40, "kind": "note", "maxW": 360, "page": "json", "text": "Inspect the tree beside the code view. Try selecting and editing a value. The product also runs schema checks in a separate worker. Runtime interaction remains unverified." }
+  },
+  "designSystems": []
+}

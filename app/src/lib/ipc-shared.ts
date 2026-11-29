@@ -269,6 +269,7 @@ export type RequestChannels = {
   'browser-external-open-failed': () => void
   'quit-and-install-updates': () => void
   'quit-app': (evenIfUpdating: boolean) => void
+  'open-quicktype-studio': () => void
   'open-repository-in-new-window': (path: string | null) => void
   'set-window-title': (title: string) => void
   'set-window-repository-state': (

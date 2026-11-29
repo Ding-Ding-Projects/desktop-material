@@ -7,6 +7,7 @@ Material is displaying or how a repository is represented in the application.
 
 ## Features / 功能
 
+- [quicktype Studio](quicktype-studio.md) generates models from local data and edits JSON documents.
 - [Direct clone recovery](direct-clone-recovery.md): clear proven stale journal
   records while preserving occupied destinations and uncertain recovery data.
 - [Direct clone progress and long paths](direct-clone-progress.md): immediate

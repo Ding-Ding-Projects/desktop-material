@@ -2,6 +2,7 @@ import * as React from 'react'
 import { Button } from '../lib/button'
 import { webUtils } from 'electron'
 import {
+  openQuicktypeStudio,
   showOpenDialogMultiple,
   inspectFileConverterSource,
   expandFileConverterDrop,
@@ -509,6 +510,7 @@ export class FileConverter extends React.Component<
               ? t('fileConverter.converting')
               : t('fileConverter.browseSource')}
           </Button>
+          <Button onClick={openQuicktypeStudio}>quicktype Studio</Button>
           <Button onClick={this.onPauseToggle} ariaPressed={queue.paused}>
             {queue.paused ? 'Resume queue' : 'Pause queue'}
           </Button>
