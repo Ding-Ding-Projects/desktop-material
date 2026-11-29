@@ -213,3 +213,15 @@ uv run mypy src
 Full installation, interaction, architecture, failure-mode, security, and
 verification documentation lives in the repository's
 [Linux TUI guide](https://github.com/Ding-Ding-Projects/desktop-material/tree/main/docs/features/linux-tui).
+
+### First workspace and source date
+
+On launch with no restored repository, Workspace setup offers settings search,
+opening a local repository, cloning a repository, or finishing with an empty
+workspace. Escape postpones setup. Use the command palette's Workspace setup
+entry to return. Saving preferences uses the existing Settings controls.
+
+The header shows the terminal version and the source commit time in UTC when
+the package was built from a checkout. Archives without provenance and direct
+source launches show an unavailable date. Successful clones stay at their
+chosen path even when opening or saving the workspace record fails.

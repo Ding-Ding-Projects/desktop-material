@@ -59,6 +59,9 @@ Homepage = "https://github.com/Ding-Ding-Projects/desktop-material"
 Documentation = "https://ding-ding-projects.github.io/desktop-material/"
 Issues = "https://github.com/Ding-Ding-Projects/desktop-material/issues"
 
+[tool.hatch.build.hooks.custom]
+path = "hatch_build.py"
+
 [tool.hatch.build.targets.wheel]
 packages = ["src/desktop_material_tui"]
 
@@ -66,6 +69,7 @@ packages = ["src/desktop_material_tui"]
 include = [
   ".dockerignore",
   "contracts/",
+  "hatch_build.py",
   "Dockerfile",
   "src/",
   "tests/",
