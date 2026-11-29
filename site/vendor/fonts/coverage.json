@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "retrievedAtUtc": "2026-08-06T01:09:41Z",
+  "retrievedAtUtc": "2026-11-29T22:08:38Z",
   "note": "What the two content-subsetted faces were built to cover. script/site-dc-pages-test.mjs compares this against what site/index.html actually renders.",
   "materialSymbolsOutlined": [
     "account_circle",

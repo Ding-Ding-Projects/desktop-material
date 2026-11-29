@@ -32,7 +32,14 @@
 // are committed.
 
 import { createHash } from 'node:crypto'
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import {
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  renameSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -44,11 +51,15 @@ import {
   requiredIconNames,
 } from './site-dc-assets.mjs'
 
+import {
+  assertFontWeight,
+  inspectFontAxes,
+  parseFontFaces,
+} from './font-vendoring.mjs'
+
 const repositoryRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const siteRoot = join(repositoryRoot, 'site')
-const vendorRoot = join(siteRoot, 'vendor')
-const fontRoot = join(vendorRoot, 'fonts')
-const licenseRoot = join(vendorRoot, 'licenses')
+const publishedVendorRoot = join(siteRoot, 'vendor')
 
 // Google's CSS API serves WOFF2 only to browsers that advertise support for it.
 const BROWSER_USER_AGENT =
@@ -109,36 +120,11 @@ async function download(url, { asText = false } = {}) {
   return asText ? buffer.toString('utf8') : buffer
 }
 
-/**
- * Splits a Google Fonts CSS response into its @font-face blocks, keeping the
- * `/* latin *\/`-style comment that labels each one. A content-subsetted
- * response carries no such comment, so `subset` is null there.
- */
-function parseFontFaces(css) {
-  const faces = []
-  const blocks = /(?:\/\*\s*([^*]+?)\s*\*\/\s*)?@font-face\s*\{([^}]*)\}/g
-  let match
-  while ((match = blocks.exec(css)) !== null) {
-    const body = match[2]
-    const url = /src:\s*url\(([^)]+)\)/.exec(body)?.[1]
-    if (!url) continue
-    faces.push({
-      subset: match[1] ?? null,
-      body,
-      url: url.replace(/^['"]|['"]$/g, ''),
-      style: /font-style:\s*([^;]+);/.exec(body)?.[1].trim() ?? 'normal',
-      weight: /font-weight:\s*([^;]+);/.exec(body)?.[1].trim() ?? '400',
-      stretch: /font-stretch:\s*([^;]+);/.exec(body)?.[1].trim() ?? null,
-      display: /font-display:\s*([^;]+);/.exec(body)?.[1].trim() ?? 'swap',
-      unicodeRange: /unicode-range:\s*([^;]+);/.exec(body)?.[1].trim() ?? null,
-    })
-  }
-  return faces
-}
-
 const slug = value => value.toLowerCase().replace(/[^a-z0-9]+/g, '-')
 
-async function main() {
+async function vendorSiteAssets(vendorRoot) {
+  const fontRoot = join(vendorRoot, 'fonts')
+  const licenseRoot = join(vendorRoot, 'licenses')
   const html = DC_SOURCE_FILES.map(name =>
     readFileSync(join(siteRoot, name), 'utf8')
   ).join('\n')
@@ -151,9 +137,6 @@ async function main() {
     } icon ligatures, ${cjkText.length} CJK code points.\n`
   )
 
-  // A clean slate keeps a renamed or dropped face from lingering as an
-  // unreferenced binary that nothing serves but everything ships.
-  rmSync(vendorRoot, { recursive: true, force: true })
   mkdirSync(fontRoot, { recursive: true })
   mkdirSync(licenseRoot, { recursive: true })
 
@@ -192,7 +175,10 @@ async function main() {
           'Refusing to vendor a build the runtime would have rejected.'
       )
     }
-    writeFileSync(join(siteRoot, resource.local), bytes)
+    writeFileSync(
+      join(vendorRoot, resource.local.slice('vendor/'.length)),
+      bytes
+    )
     manifest.runtime.push({
       url: resource.url,
       path: `site/${resource.local}`,
@@ -208,11 +194,9 @@ async function main() {
   for (const request of fontRequests({ iconNames, cjkText })) {
     const cssUrl = `https://fonts.googleapis.com/css2?${request.query}`
     const css = await download(cssUrl, { asText: true })
-    const faces = parseFontFaces(css).filter(
-      face => request.subsets == null || request.subsets.includes(face.subset)
-    )
+    const faces = parseFontFaces(css, cssUrl)
     if (faces.length === 0) {
-      throw new Error(`no @font-face survived filtering for ${request.family}`)
+      throw new Error(`No font faces returned by ${cssUrl}`)
     }
 
     const rules = []
@@ -224,11 +208,18 @@ async function main() {
       const label = face.subset ? slug(face.subset) : 'subset'
       const bytes = await download(face.url)
       const digest = sha256(bytes)
+      const axes = inspectFontAxes(bytes, face.url)
+      assertFontWeight(face.weight, axes, face.url)
+      // Preserve the existing Latin asset URLs when adding the other subsets.
+      const previousIndex =
+        request.id === 'roboto-flex' || request.id === 'roboto-mono'
+          ? { 'latin-ext': 0, latin: 1 }[face.subset]
+          : undefined
       const name =
         writtenByDigest.get(digest) ??
         `${request.id}-${label}-${slug(face.style)}-${slug(
           face.weight
-        )}-${index}.woff2`
+        )}-${previousIndex ?? index}.woff2`
       if (writtenByDigest.has(digest)) {
         process.stdout.write(
           `  font     ${name} reused for weight ${face.weight}\n`
@@ -246,30 +237,18 @@ async function main() {
         subset: face.subset,
         style: face.style,
         weight: face.weight,
+        unicodeRange: face.unicodeRange,
+        axes,
         bytes: bytes.length,
         sha256: digest,
       })
-      rules.push(
-        [
-          '@font-face {',
-          `  font-family: '${request.family}';`,
-          `  font-style: ${face.style};`,
-          `  font-weight: ${face.weight};`,
-          ...(face.stretch ? [`  font-stretch: ${face.stretch};`] : []),
-          `  font-display: ${face.display};`,
-          `  src: url('./${name}') format('woff2');`,
-          ...(face.unicodeRange
-            ? [`  unicode-range: ${face.unicodeRange};`]
-            : []),
-          '}',
-        ].join('\n')
+      const localBody = face.body.replace(
+        /src:\s*url\([^)]+\)/,
+        `src: url('./${name}')`
       )
+      rules.push(`@font-face {${localBody}}`)
     }
-    cssSections.push(
-      `/* ${request.family} — ${
-        request.subsets ? request.subsets.join(', ') : 'content subset'
-      } */\n${rules.join('\n\n')}`
-    )
+    cssSections.push(`/* ${request.family} */\n${rules.join('\n\n')}`)
   }
 
   writeFileSync(
@@ -360,6 +339,40 @@ async function main() {
         onDisk.size - manifest.runtime.length
       } files (${(total / 1024).toFixed(1)} KiB on disk).\n`
   )
+}
+
+async function main() {
+  const stagingRoot = mkdtempSync(join(siteRoot, '.vendor-stage-'))
+  const next = join(stagingRoot, 'next')
+  const previous = join(stagingRoot, 'previous')
+  let preserveRecovery = false
+  try {
+    await vendorSiteAssets(next)
+    let retained = true
+    try {
+      renameSync(publishedVendorRoot, previous)
+    } catch (error) {
+      if (error.code !== 'ENOENT') throw error
+      retained = false
+    }
+    try {
+      renameSync(next, publishedVendorRoot)
+    } catch (error) {
+      if (retained) {
+        try {
+          renameSync(previous, publishedVendorRoot)
+        } catch {
+          preserveRecovery = true
+          throw new Error(
+            `Could not restore vendor assets. Preserved the previous tree at ${previous}.`
+          )
+        }
+      }
+      throw error
+    }
+  } finally {
+    if (!preserveRecovery) rmSync(stagingRoot, { recursive: true, force: true })
+  }
 }
 
 main().catch(error => {

@@ -92,24 +92,18 @@ export function requiredCjkCharacters(html) {
   return [...found].sort()
 }
 
-/**
- * Font families to vendor. `subsets` filters Google's `/* latin *\/`-style
- * section comments; a family that is subsetted by content (icons, CJK text)
- * returns a single unlabelled face instead and sets `subsets` to null.
- */
+/** Requests every required face, with source-side subsets for icons and CJK. */
 export function fontRequests({ iconNames, cjkText }) {
   return [
     {
       id: 'roboto-flex',
       family: 'Roboto Flex',
       query: 'family=Roboto+Flex:opsz,wght@8..144,400..700&display=swap',
-      subsets: ['latin', 'latin-ext'],
     },
     {
       id: 'roboto-mono',
       family: 'Roboto Mono',
       query: 'family=Roboto+Mono:wght@400..500&display=swap',
-      subsets: ['latin', 'latin-ext'],
     },
     {
       id: 'material-symbols-outlined',
@@ -121,7 +115,6 @@ export function fontRequests({ iconNames, cjkText }) {
       ]
         .sort()
         .join(',')}&display=block`,
-      subsets: null,
       covers: [...iconNames].sort(),
     },
     {
@@ -130,7 +123,6 @@ export function fontRequests({ iconNames, cjkText }) {
       query: `family=Noto+Sans+HK:wght@400;500;700&text=${encodeURIComponent(
         cjkText.join('')
       )}&display=swap`,
-      subsets: null,
       covers: cjkText,
     },
   ]

@@ -14,3 +14,6 @@
 
 .github/workflows/*.lock.yml linguist-generated=true merge=ours
 /.githooks/pre-push text eol=lf
+# Preserve and hash upstream license bytes, including original line endings.
+/site/vendor/licenses/*.txt -text -whitespace
+/site/vendor/react*.production.min.js text eol=lf

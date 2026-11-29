@@ -20,7 +20,7 @@ claims is verified.
 | `site/index.html` | The Design Component: an `<x-dc>` template and the logic class in a `data-dc-script` block. Every page, panel, and piece of state lives here. |
 | `site/Listbox.dc.html` | A sibling Design Component. Every select on the site is one of these — a searchable listbox with its own regex builder. |
 | `site/support.js` | The Design Component runtime, byte-for-byte upstream. It parses the template, compiles the logic, and renders through React. |
-| `site/vendor/**` | Everything the runtime would otherwise fetch from a CDN: React, ReactDOM, four font subsets, their licences, and the map that points the runtime at them. |
+| `site/vendor/**` | Everything the runtime would otherwise fetch from a CDN: React, ReactDOM, vendored font faces, their licences, and the map that points the runtime at them. |
 | `site/cheap-lfs.html`, `site/cheap-lfs-vs-git-lfs.html` | Redirects. See [the two retired routes](#the-two-retired-routes). |
 
 Six pages live in that one component — Overview, Cheap LFS, Cheap LFS vs Git
@@ -61,8 +61,14 @@ perfectly on any machine with a network and fails closed on one without.
 ## The vendored assets
 
 `script/vendor-site-assets.mjs` downloads everything and writes
-`site/vendor/`. It needs a network; nothing in the build does, because its
-output is committed.
+`site/vendor/`. Regeneration needs network access and Python with
+`fonttools[woff]`. Set `FONTTOOLS_PYTHON` if the interpreter is available
+under a name other than `python3`. The build uses the checked-in output.
+
+The script keeps every face returned by the required CSS requests, preserves
+the upstream weights and Unicode ranges, and checks the WOFF2 variation
+tables before publishing the generated assets. It stages the complete vendor
+tree before replacing the current files.
 
 ```sh
 node script/vendor-site-assets.mjs
@@ -71,14 +77,28 @@ node script/vendor-site-assets.mjs
 | Asset | Source | Notes |
 | --- | --- | --- |
 | React 18.3.1, ReactDOM 18.3.1 | unpkg UMD builds | The downloaded bytes are re-hashed and compared against the SRI digests `support.js` pins. A mirror that served something else fails at vendoring time rather than in a reader's browser. |
-| Roboto Flex, Roboto Mono | Google Fonts CSS v2 | Latin and Latin-Extended subsets only. |
-| Material Symbols Outlined | Google Fonts, `icon_names=` | Subsetted to the ligatures the site actually names — 54 of them, roughly 13 KiB rather than several megabytes. |
-| Noto Sans HK | Google Fonts, `text=` | Subsetted to the CJK characters the Cantonese copy actually renders — about 230 of them. |
+| Roboto Flex, Roboto Mono | Google Fonts CSS v2 | Every subset returned by the requested CSS. |
+| Material Symbols Outlined | Google Fonts, `icon_names=` | Subsetted to the ligatures the site actually names — 55 in the recorded inventory, roughly 13 KiB rather than several megabytes. |
+| Noto Sans HK | Google Fonts, `text=` | Subsetted to the CJK characters the Cantonese copy actually renders — 250 in the recorded inventory. |
 | Licences | Upstream `LICENSE`/`OFL.txt` | Checked in under `site/vendor/licenses/`, with byte counts and digests recorded in `site/vendor/manifest.json`. |
 
-Total: about 420 KiB on disk. A variable family answers every weight in a
+The recorded responses produced 16 font faces in 14 WOFF2 files, plus two runtime files. A variable family answers every weight in a
 `wght@400;500;700` request with the same binary, so the downloads are
 content-addressed and the three Noto Sans HK faces share one file.
+
+The Windows desktop font requests are pinned in
+`app/styles/fonts/font-assets-manifest.json`. Run
+`node script/vendor-desktop-fonts.mjs` with the same Python setup to download
+all 25 Roboto, Roboto Mono, and Roboto Serif faces. Four Latin faces already
+match the pinned desktop binaries. The 21 additional files retain the
+upstream CSS weights and ranges and their hashes and variation axes are
+recorded in `app/styles/fonts/complete-font-assets-manifest.json`. The separate
+Material Symbols Rounded script owns the desktop icon font. The application
+packages the tracked notices under `app/static/common/licenses/fonts/`.
+
+A built desktop and deployed-site check still needs to load every used weight
+and verify computed font families. Acquisition and file digests establish the
+source inventory.
 
 ### Changing the copy means re-running the vendoring
 
