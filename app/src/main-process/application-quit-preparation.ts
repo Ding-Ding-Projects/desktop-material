@@ -1,4 +1,4 @@
-export type ApplicationQuitIntent = 'quit' | 'install-update'
+export type ApplicationQuitIntent = 'quit' | 'install-update' | 'restart-profile'
 export type ApplicationClosePreparationClaim = 'application' | 'native-window'
 
 export interface IApplicationQuitPreparationWindow {
