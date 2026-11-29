@@ -219,7 +219,7 @@ The pending table covers rows still awaiting first usable proof or a decision on
 | `mobile-documentation` | documentation | Evidence candidate |
 | `installer-download-button` | documentation | Evidence candidate |
 | `feature-articles` | documentation | Evidence candidate |
-| `vendored-fonts` | documentation, application, repository | Evidence candidate |
+| `vendored-fonts` | documentation, application, repository | Evidence candidate. Complete face downloads and binary metadata are recorded. Built font loading and computed families still need verification. |
 | `shared-link-embed` | repository, documentation | Evidence candidate |
 | `homepage-link` | repository, documentation | Verified. See the dated homepage readback below. |
 | `vocabulary-unlock-boundary` | documentation, application | Outside product scope. The public documentation remains anonymous and carries no private mapping. |

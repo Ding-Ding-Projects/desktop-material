@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "retrievedAtUtc": "2026-08-06T01:09:41Z",
+  "retrievedAtUtc": "2026-11-29T22:08:38Z",
   "generatedBy": "script/vendor-site-assets.mjs",
   "acquisition": {
     "method": "Official unpkg UMD builds and Google Fonts CSS v2 responses with their fonts.gstatic.com WOFF2 URLs",
@@ -31,24 +31,206 @@
     {
       "family": "Roboto Flex",
       "cssUrl": "https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,400..700&display=swap",
-      "woff2Url": "https://fonts.gstatic.com/s/robotoflex/v30/NaNNepOXO_NexZs0b5QrzlOHb8wCikXpYqmZsWI-__OGbt8jZktqc2V3Zs0KvDLdBP8SBZtOs2IifRuUZQMsPJtUsR4DEK6cULNeUx9XgTnH37Ha_FIAp4Fm0PP1hw45DntW2x0wZGzhPmr1YNMYKYn9_1IQXGwJAiUJVUMdN5YUW4O8HtSoXjC79QRyaLshNDUf3e0O-gn5rrZCu20YNau2OPF80A.woff2",
-      "path": "site/vendor/fonts/roboto-flex-latin-ext-normal-400-700-0.woff2",
-      "subset": "latin-ext",
+      "woff2Url": "https://fonts.gstatic.com/s/robotoflex/v31/NaNNepOXO_NexZs0b5QrzlOHb8wCikXpYqmZsWI-__OGbt8jZktqc2V3Zs0KvDLdBP8SBZtOs2IifRuUZQMsPJtUsR4DEK6cULNeUx9XgTnH37Ha_FIAp4Fm0PP1hw45DntW2x0wZGzhPmr1YNMYKYn9_1IQXGwJAiUJVUMdN5YUW4O8HtSoXjC79QRyaLshNDUf3e0O-gn5rrZCu20YNau1OPF80A.woff2",
+      "path": "site/vendor/fonts/roboto-flex-cyrillic-ext-normal-400-700-0.woff2",
+      "subset": "cyrillic-ext",
       "style": "normal",
       "weight": "400 700",
-      "bytes": 59020,
-      "sha256": "014d773ca7925baa663a7d7f8b2475a81623d6ae7d35e66fdf100f261abd79ed"
+      "unicodeRange": "U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F",
+      "axes": {
+        "opsz": [
+          8,
+          144
+        ],
+        "wght": [
+          100,
+          1000
+        ]
+      },
+      "bytes": 26608,
+      "sha256": "35e7b3593339087eb3d5c4aa7fba0446190fe392ddccc6560f855cd4e582d47f"
     },
     {
       "family": "Roboto Flex",
       "cssUrl": "https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,400..700&display=swap",
-      "woff2Url": "https://fonts.gstatic.com/s/robotoflex/v30/NaNNepOXO_NexZs0b5QrzlOHb8wCikXpYqmZsWI-__OGbt8jZktqc2V3Zs0KvDLdBP8SBZtOs2IifRuUZQMsPJtUsR4DEK6cULNeUx9XgTnH37Ha_FIAp4Fm0PP1hw45DntW2x0wZGzhPmr1YNMYKYn9_1IQXGwJAiUJVUMdN5YUW4O8HtSoXjC79QRyaLshNDUf3e0O-gn5rrZCu20YNau4OPE.woff2",
+      "woff2Url": "https://fonts.gstatic.com/s/robotoflex/v31/NaNNepOXO_NexZs0b5QrzlOHb8wCikXpYqmZsWI-__OGbt8jZktqc2V3Zs0KvDLdBP8SBZtOs2IifRuUZQMsPJtUsR4DEK6cULNeUx9XgTnH37Ha_FIAp4Fm0PP1hw45DntW2x0wZGzhPmr1YNMYKYn9_1IQXGwJAiUJVUMdN5YUW4O8HtSoXjC79QRyaLshNDUf3e0O-gn5rrZCu20YNau8OPF80A.woff2",
+      "path": "site/vendor/fonts/roboto-flex-cyrillic-normal-400-700-1.woff2",
+      "subset": "cyrillic",
+      "style": "normal",
+      "weight": "400 700",
+      "unicodeRange": "U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116",
+      "axes": {
+        "opsz": [
+          8,
+          144
+        ],
+        "wght": [
+          100,
+          1000
+        ]
+      },
+      "bytes": 41888,
+      "sha256": "488490a9698e6d195f5b339fe1c5085e898baeecd7c79367f802fe9302f07a8d"
+    },
+    {
+      "family": "Roboto Flex",
+      "cssUrl": "https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,400..700&display=swap",
+      "woff2Url": "https://fonts.gstatic.com/s/robotoflex/v31/NaNNepOXO_NexZs0b5QrzlOHb8wCikXpYqmZsWI-__OGbt8jZktqc2V3Zs0KvDLdBP8SBZtOs2IifRuUZQMsPJtUsR4DEK6cULNeUx9XgTnH37Ha_FIAp4Fm0PP1hw45DntW2x0wZGzhPmr1YNMYKYn9_1IQXGwJAiUJVUMdN5YUW4O8HtSoXjC79QRyaLshNDUf3e0O-gn5rrZCu20YNau7OPF80A.woff2",
+      "path": "site/vendor/fonts/roboto-flex-greek-normal-400-700-2.woff2",
+      "subset": "greek",
+      "style": "normal",
+      "weight": "400 700",
+      "unicodeRange": "U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF",
+      "axes": {
+        "opsz": [
+          8,
+          144
+        ],
+        "wght": [
+          100,
+          1000
+        ]
+      },
+      "bytes": 27384,
+      "sha256": "22cf7145754d3482ac95acf66ec41fc5656842c3764cf187833998c51257c827"
+    },
+    {
+      "family": "Roboto Flex",
+      "cssUrl": "https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,400..700&display=swap",
+      "woff2Url": "https://fonts.gstatic.com/s/robotoflex/v31/NaNNepOXO_NexZs0b5QrzlOHb8wCikXpYqmZsWI-__OGbt8jZktqc2V3Zs0KvDLdBP8SBZtOs2IifRuUZQMsPJtUsR4DEK6cULNeUx9XgTnH37Ha_FIAp4Fm0PP1hw45DntW2x0wZGzhPmr1YNMYKYn9_1IQXGwJAiUJVUMdN5YUW4O8HtSoXjC79QRyaLshNDUf3e0O-gn5rrZCu20YNau3OPF80A.woff2",
+      "path": "site/vendor/fonts/roboto-flex-vietnamese-normal-400-700-3.woff2",
+      "subset": "vietnamese",
+      "style": "normal",
+      "weight": "400 700",
+      "unicodeRange": "U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB",
+      "axes": {
+        "opsz": [
+          8,
+          144
+        ],
+        "wght": [
+          100,
+          1000
+        ]
+      },
+      "bytes": 22844,
+      "sha256": "1217b9910b9794ccc3af856ecc551934de3eed969cb916ec74337bcc21f995a3"
+    },
+    {
+      "family": "Roboto Flex",
+      "cssUrl": "https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,400..700&display=swap",
+      "woff2Url": "https://fonts.gstatic.com/s/robotoflex/v31/NaNNepOXO_NexZs0b5QrzlOHb8wCikXpYqmZsWI-__OGbt8jZktqc2V3Zs0KvDLdBP8SBZtOs2IifRuUZQMsPJtUsR4DEK6cULNeUx9XgTnH37Ha_FIAp4Fm0PP1hw45DntW2x0wZGzhPmr1YNMYKYn9_1IQXGwJAiUJVUMdN5YUW4O8HtSoXjC79QRyaLshNDUf3e0O-gn5rrZCu20YNau2OPF80A.woff2",
+      "path": "site/vendor/fonts/roboto-flex-latin-ext-normal-400-700-0.woff2",
+      "subset": "latin-ext",
+      "style": "normal",
+      "weight": "400 700",
+      "unicodeRange": "U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF",
+      "axes": {
+        "opsz": [
+          8,
+          144
+        ],
+        "wght": [
+          100,
+          1000
+        ]
+      },
+      "bytes": 59352,
+      "sha256": "ed3a88caf46151931f817da61513a69af89129a82eb788d46296ed88c167b2d7"
+    },
+    {
+      "family": "Roboto Flex",
+      "cssUrl": "https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,400..700&display=swap",
+      "woff2Url": "https://fonts.gstatic.com/s/robotoflex/v31/NaNNepOXO_NexZs0b5QrzlOHb8wCikXpYqmZsWI-__OGbt8jZktqc2V3Zs0KvDLdBP8SBZtOs2IifRuUZQMsPJtUsR4DEK6cULNeUx9XgTnH37Ha_FIAp4Fm0PP1hw45DntW2x0wZGzhPmr1YNMYKYn9_1IQXGwJAiUJVUMdN5YUW4O8HtSoXjC79QRyaLshNDUf3e0O-gn5rrZCu20YNau4OPE.woff2",
       "path": "site/vendor/fonts/roboto-flex-latin-normal-400-700-1.woff2",
       "subset": "latin",
       "style": "normal",
       "weight": "400 700",
-      "bytes": 84304,
-      "sha256": "e97ca92cebcf4df3539f6514cd652a84a827939e6d5eaf5edece6d83c8229138"
+      "unicodeRange": "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD",
+      "axes": {
+        "opsz": [
+          8,
+          144
+        ],
+        "wght": [
+          100,
+          1000
+        ]
+      },
+      "bytes": 84764,
+      "sha256": "6ccf7a9846bd137f4a7355538df60ef177a01fc7cc3edbbabc69413062f72db0"
+    },
+    {
+      "family": "Roboto Mono",
+      "cssUrl": "https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400..500&display=swap",
+      "woff2Url": "https://fonts.gstatic.com/s/robotomono/v31/L0x5DF4xlVMF-BfR8bXMIjhGq3-OXg.woff2",
+      "path": "site/vendor/fonts/roboto-mono-cyrillic-ext-normal-400-500-0.woff2",
+      "subset": "cyrillic-ext",
+      "style": "normal",
+      "weight": "400 500",
+      "unicodeRange": "U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F",
+      "axes": {
+        "wght": [
+          100,
+          700
+        ]
+      },
+      "bytes": 35912,
+      "sha256": "6d72c2150c28b5305e7bfd0290edcf6038e556a9dd11a6ef15a1652548a35693"
+    },
+    {
+      "family": "Roboto Mono",
+      "cssUrl": "https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400..500&display=swap",
+      "woff2Url": "https://fonts.gstatic.com/s/robotomono/v31/L0x5DF4xlVMF-BfR8bXMIjhPq3-OXg.woff2",
+      "path": "site/vendor/fonts/roboto-mono-cyrillic-normal-400-500-1.woff2",
+      "subset": "cyrillic",
+      "style": "normal",
+      "weight": "400 500",
+      "unicodeRange": "U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116",
+      "axes": {
+        "wght": [
+          100,
+          700
+        ]
+      },
+      "bytes": 18592,
+      "sha256": "4052cc0b0f8b1b39da6cfaf90460f8b3c84dfc4b7562e9308ffa0998c3b9a005"
+    },
+    {
+      "family": "Roboto Mono",
+      "cssUrl": "https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400..500&display=swap",
+      "woff2Url": "https://fonts.gstatic.com/s/robotomono/v31/L0x5DF4xlVMF-BfR8bXMIjhIq3-OXg.woff2",
+      "path": "site/vendor/fonts/roboto-mono-greek-normal-400-500-2.woff2",
+      "subset": "greek",
+      "style": "normal",
+      "weight": "400 500",
+      "unicodeRange": "U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF",
+      "axes": {
+        "wght": [
+          100,
+          700
+        ]
+      },
+      "bytes": 14044,
+      "sha256": "308f763acd5f648b0556c1f79b848102f494d0450072cfd2fd8064ddf287f4f8"
+    },
+    {
+      "family": "Roboto Mono",
+      "cssUrl": "https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400..500&display=swap",
+      "woff2Url": "https://fonts.gstatic.com/s/robotomono/v31/L0x5DF4xlVMF-BfR8bXMIjhEq3-OXg.woff2",
+      "path": "site/vendor/fonts/roboto-mono-vietnamese-normal-400-500-3.woff2",
+      "subset": "vietnamese",
+      "style": "normal",
+      "weight": "400 500",
+      "unicodeRange": "U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB",
+      "axes": {
+        "wght": [
+          100,
+          700
+        ]
+      },
+      "bytes": 10308,
+      "sha256": "a4f562a288609dcb8f13e2b52296f1f3360957f09060735d4f00b5886e5bc7e0"
     },
     {
       "family": "Roboto Mono",
@@ -58,6 +240,13 @@
       "subset": "latin-ext",
       "style": "normal",
       "weight": "400 500",
+      "unicodeRange": "U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF",
+      "axes": {
+        "wght": [
+          100,
+          700
+        ]
+      },
       "bytes": 22916,
       "sha256": "4cc0d52e0fa37c28084e0cbce3589a8ab32dd21e6ea619489c5f7c6e8c43b922"
     },
@@ -69,52 +258,87 @@
       "subset": "latin",
       "style": "normal",
       "weight": "400 500",
+      "unicodeRange": "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD",
+      "axes": {
+        "wght": [
+          100,
+          700
+        ]
+      },
       "bytes": 32796,
       "sha256": "b81cd55177300649be8f95b3b747d721ce607e8ed2856e25bd0c630cfd631faf"
     },
     {
       "family": "Material Symbols Outlined",
       "cssUrl": "https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght@20..48,400&icon_names=account_circle,add,arrow_back,arrow_drop_down,arrow_forward,article,auto_awesome,balance,build,check,check_circle,close,cloud_download,code,content_copy,contrast,dark_mode,data_object,description,difference,download,drive_file_move,error,explore,extension,first_page,folder_managed,format_paint,group,history,home,info,inventory_2,last_page,light_mode,menu_book,more_horiz,my_location,notifications,open_in_new,palette,play_arrow,push_pin,search,search_off,smart_toy,tab,tab_close,tab_group,table,terminal,translate,tune,verified,web_asset&display=block",
-      "woff2Url": "https://fonts.gstatic.com/l/font?kit=kJF4BvYX7BgnkSrUwT8OhrdQw4oELdPIeeII9v6oDMzByHX9rA6RzaxHMPdY43zj-jCxv3fzvRNU22ZZLsYEpzC_1ver5Y0RzYMA-vdvyFUBOK_PLbEXwU5Dqadr68GL6NaoGOYfIJsOhygYW0y2SbR5gbQl966wtes8nWen5jzuRma8xGzwsI1V8RfuuH09AOCZQMdJ6Y0YMUiFcVDvQB5zZ-Ep8ohCt6cu9_k&skey=b8dc2088854b122f&v=v364",
+      "woff2Url": "https://fonts.gstatic.com/l/font?kit=kJF4BvYX7BgnkSrUwT8OhrdQw4oELdPIeeII9v6oDMzByHX9rA6RzaxHMPdY43zj-jCxv3fzvRNU22ZZLsYEpzC_1ver5Y0RzYMA-vdvyFUBOK_PLbEXwU5Dqadr68GL6NaoGOYfIJsOhygYW0y2SbR5gbQl966wtes8nWen5jzuRma8xGzwsI1V8RfuuH09AOCZQMdJ6Y0YMUiFcVDvQB5zZ-Ep8ohCt6cu9_k&skey=b8dc2088854b122f&v=v387",
       "path": "site/vendor/fonts/material-symbols-outlined-subset-normal-400-0.woff2",
       "subset": null,
       "style": "normal",
       "weight": "400",
-      "bytes": 13456,
-      "sha256": "083e6d4c1b216349569afc85da6d69d2d79a34055eb8e3c57e3f1ada5c94c95b"
+      "unicodeRange": null,
+      "axes": {
+        "opsz": [
+          20,
+          48
+        ]
+      },
+      "bytes": 13180,
+      "sha256": "13dd5fc994065ad8a1bdb84b33698b55146f472e14dceaf6c5d4aa379560700b"
     },
     {
       "family": "Noto Sans HK",
       "cssUrl": "https://fonts.googleapis.com/css2?family=Noto+Sans+HK:wght@400;500;700&text=%E3%80%81%E3%80%82%E3%80%8C%E3%80%8D%E4%B8%80%E4%B8%89%E4%B8%8B%E4%B9%BE%E4%BA%92%E4%BA%A4%E4%BB%8B%E4%BB%96%E4%BB%A4%E4%BB%A5%E4%BB%B2%E4%BB%B6%E4%BB%BB%E4%BC%BC%E4%BD%88%E4%BD%8D%E4%BD%8F%E4%BD%95%E4%BD%9C%E4%BD%A0%E4%BF%82%E4%BF%9D%E5%80%8B%E5%81%9A%E5%82%B3%E5%84%AA%E5%84%B2%E5%85%83%E5%85%88%E5%85%A5%E5%85%A8%E5%85%B6%E5%85%B7%E5%87%BA%E5%88%86%E5%88%B0%E5%88%B6%E5%89%87%E5%89%96%E5%89%9B%E5%8A%9F%E5%8B%95%E5%8C%AF%E5%8D%81%E5%8D%94%E5%8D%A1%E5%8E%9F%E5%8E%BB%E5%8F%96%E5%8F%A6%E5%8F%AA%E5%8F%AF%E5%8F%B2%E5%8F%B3%E5%90%84%E5%90%88%E5%90%8C%E5%90%8D%E5%90%91%E5%90%AB%E5%90%B9%E5%91%83%E5%91%A2%E5%92%97%E5%93%81%E5%94%94%E5%95%9F%E5%96%AE%E5%96%BA%E5%97%B0%E5%98%85%E5%98%A2%E5%99%A8%E5%9C%96%E5%9C%B0%E5%9F%8B%E5%A3%93%E5%A4%96%E5%A4%9A%E5%A5%BD%E5%A7%8B%E5%AD%97%E5%AD%98%E5%AE%89%E5%AE%8C%E5%AE%9A%E5%AE%A2%E5%AF%84%E5%AF%AB%E5%B0%8D%E5%B0%B1%E5%B7%A5%E5%B7%A6%E5%B7%B1%E5%B7%B2%E5%BB%A3%E5%BC%8F%E5%BE%97%E6%85%A3%E6%88%90%E6%88%96%E6%88%AA%E6%88%B6%E6%89%80%E6%89%93%E6%89%AE%E6%8B%8E%E6%8C%87%E6%8E%A7%E6%8F%80%E6%8F%90%E6%90%9C%E6%93%87%E6%93%9A%E6%94%B6%E6%94%B9%E6%95%B4%E6%96%87%E6%96%B0%E6%99%92%E6%9C%80%E6%9C%83%E6%9C%89%E6%9C%AA%E6%9C%AC%E6%9D%B1%E6%9E%9C%E6%9E%B1%E6%A0%B9%E6%A1%88%E6%A3%92%E6%A8%99%E6%A8%A1%E6%A8%A3%E6%AA%94%E6%AD%A4%E6%AD%B7%E6%B0%B4%E6%B3%95%E6%B6%88%E6%B7%A8%E6%B8%85%E6%BA%90%E7%80%8F%E7%82%B8%E7%82%BA%E7%84%A1%E7%89%88%E7%8F%BE%E7%90%86%E7%94%A2%E7%94%A8%E7%94%B1%E7%95%8C%E7%95%99%E7%95%B6%E7%99%BB%E7%99%BC%E7%9A%84%E7%9B%AE%E7%9D%87%E7%9F%A5%E7%9F%A9%E7%A2%BC%E7%A7%92%E7%A7%BB%E7%AB%99%E7%AB%AF%E7%AC%A6%E7%AD%94%E7%AF%87%E7%B4%84%E7%B4%85%E7%B4%A0%E7%B4%B0%E7%B5%84%E7%B5%90%E7%B6%A0%E7%B6%B2%E7%B7%8A%E7%B8%AE%E7%B8%BD%E7%B9%94%E7%BF%92%E8%80%85%E8%83%BD%E8%87%AA%E8%89%B2%E8%93%8B%E8%A3%9D%E8%A3%BD%E8%A4%87%E8%A6%86%E8%A6%8F%E8%A6%BD%E8%A7%80%E8%A7%A3%E8%A8%80%E8%A8%82%E8%A8%98%E8%A8%AD%E8%A9%A6%E8%A9%B1%E8%AA%9E%E8%AA%A4%E8%AC%9B%E8%AD%89%E8%AD%98%E8%AE%80%E8%AE%8A%E8%AE%93%E8%B2%A8%E8%B7%9F%E8%BA%AB%E8%BC%89%E8%BD%89%E8%BF%91%E8%BF%94%E9%80%81%E9%80%9A%E9%81%8E%E9%81%B8%E9%82%84%E9%82%8A%E9%83%A8%E9%85%8D%E9%87%8D%E9%87%98%E9%8C%84%E9%8C%AF%E9%8D%B5%E9%90%98%E9%96%89%E9%96%8B%E9%97%9C%E9%99%A3%E9%99%A4%E9%9D%9C%E9%9D%A2%E9%A0%81%E9%A1%9E%E9%A9%97%EF%BC%81%EF%BC%8C%EF%BC%9A%EF%BC%9B&display=swap",
-      "woff2Url": "https://fonts.gstatic.com/l/font?kit=nKKQ-GM_FYFRJvXzVXaAPe9hMWidHwx-uUv6Klu9VmY5AGR0JbUo2H_gQLm1UEEEqlKennvkbu-R2OpPiOgPd6Onl84ZqbHC2fj8fkkZv2i43Xjr9bAFPg2lRVTVqKaHdI47vBX2_PzaEsuuEQ3geXJLbgIuIfEbAHpNSXcYsnSB3SdGE0gLuz0iOqqcuf9Hu0_S7lkclWB14EIauyK6xLCyM4CxdCade7e4Tk1foWqc57JUw3L4FRtoFqxuaO23JG60z5bvHMQzF7YGFJl3rNAbiBn8imPZO8bvf2emaFXIRIwZ5yOu2VBbYf1QWOc9drrG9nIJj3UPtivViEb1k6ibzegXlFwheaDBozaMU3K2UPU55QCbU3B-ROUw7imbC5aSrSa1BTniTsv4jncQYNKZHmNptGrJAS66HLyCgG12byKTRMkvVOWSRbsh-rATo_Edb-fEhp0sixV0Ra8iMw7h9mRM6nzrvJhszY4z34Nv4xsiChkn5rQ4mt86xCYRg7-eSR5KOWccIccV6lv_6bOUCc50-zqbNL5Wec3Q8Qg4MHXcZKHjpKYAeqVfHrM974AH2j4GJZXzq3FkWFLxuNZb5XaBYckr6L4KfSRf4fK1vAPwPCtDRIEPy193gjzZxi_2gIV3U-g0V0uNKRiOWteREzkeun-e276xTCZz6iKrhq3KcSMuSkHUP-pFLludYkjT9rHNXtE2DshPvU7DyKuB0H82MbdLNp5ZVoB7XFFN24Byy7xtxjcH7KMdJOr-teavnxwejUFt-lDF4l55MXyyUBfCAeEhbHc8EUl2M8W1pPGJGYppd6tx1dK_mSgX6F9twr0iljWjKSEsa7W5x956b4cPp6xhAepNooRsBSRqT-cNdkWfQXYQRaK23v9dGX26Bge-61WETt4KQHZ4xLDbOy4Kyzo8tBolpf1gYk7zT14ZPJm4_DaI_TMlHmVK80UuaK9nVy9ULAAAbbOuzHeYNc5OG2ZdCjBt4bC-2X9YA6P4rSYbA2bJ-krfS3DzbPtgjg&skey=60af75d43cbb84fe&v=v35",
+      "woff2Url": "https://fonts.gstatic.com/l/font?kit=nKKQ-GM_FYFRJvXzVXaAPe9hMWidHwx-uUv6Klu9VmY5AGR0JbUo2H_gQLm1UEEEqlKennvkbu-R2OpPiOgPd6Onl84ZqbHC2fj8fkkZv2i43Xjr9bAFPg2lRVTVqKaHdI47vBX2_PzaEsuuEQ3geXJLbgIuIfEbAHpNSXcYsnSB3SdGE0gLuz0iOqqcuf9Hu0_S7lkclWB14EIauyK6xLCyM4CxdCade7e4Tk1foWqc57JUw3L4FRtoFqxuaO23JG60z5bvHMQzF7YGFJl3rNAbiBn8imPZO8bvf2emaFXIRIwZ5yOu2VBbYf1QWOc9drrG9nIJj3UPtivViEb1k6ibzegXlFwheaDBozaMU3K2UPU55QCbU3B-ROUw7imbC5aSrSa1BTniTsv4jncQYNKZHmNptGrJAS66HLyCgG12byKTRMkvVOWSRbsh-rATo_Edb-fEhp0sixV0Ra8iMw7h9mRM6nzrvJhszY4z34Nv4xsiChkn5rQ4mt86xCYRg7-eSR5KOWccIccV6lv_6bOUCc50-zqbNL5Wec3Q8Qg4MHXcZKHjpKYAeqVfHrM974AH2j4GJZXzq3FkWFLxuNZb5XaBYckr6L4KfSRf4fK1vAPwPCtDRIEPy193gjzZxi_2gIV3U-g0V0uNKRiOWteREzkeun-e276xTCZz6iKrhq3KcSMuSkHUP-pFLludYkjT9rHNXtE2DshPvU7DyKuB0H82MbdLNp5ZVoB7XFFN24Byy7xtxjcH7KMdJOr-teavnxwejUFt-lDF4l55MXyyUBfCAeEhbHc8EUl2M8W1pPGJGYppd6tx1dK_mSgX6F9twr0iljWjKSEsa7W5x956b4cPp6xhAepNooRsBSRqT-cNdkWfQXYQRaK23v9dGX26Bge-61WETt4KQHZ4xLDbOy4Kyzo8tBolpf1gYk7zT14ZPJm4_DaI_TMlHmVK80UuaK9nVy9ULAAAbbOuzHeYNc5OG2ZdCjBt4bC-2X9YA6P4rSYbA2bJ-krfS3DzbPtgjg&skey=60af75d43cbb84fe&v=v36",
       "path": "site/vendor/fonts/noto-sans-hk-subset-normal-400-0.woff2",
       "subset": null,
       "style": "normal",
       "weight": "400",
-      "bytes": 80640,
-      "sha256": "9cd35940b9a16af39f56dcd886a10f2ced48c7a78e306ab747ba92f6e1c6cde6"
+      "unicodeRange": "U+3001-3002, U+300c-300d, U+4e00, U+4e09, U+4e0b, U+4e7e, U+4e92, U+4ea4, U+4ecb, U+4ed6, U+4ee4-4ee5, U+4ef2, U+4ef6, U+4efb, U+4f3c, U+4f48, U+4f4d, U+4f4f, U+4f55, U+4f5c, U+4f60, U+4fc2, U+4fdd, U+500b, U+505a, U+50b3, U+512a, U+5132, U+5143, U+5148, U+5165, U+5168, U+5176-5177, U+51fa, U+5206, U+5230, U+5236, U+5247, U+5256, U+525b, U+529f, U+52d5, U+532f, U+5341, U+5354, U+5361, U+539f, U+53bb, U+53d6, U+53e6, U+53ea, U+53ef, U+53f2-53f3, U+5404, U+5408, U+540c-540d, U+5411, U+542b, U+5439, U+5443, U+5462, U+5497, U+54c1, U+5514, U+555f, U+55ae, U+55ba, U+55f0, U+5605, U+5622, U+5668, U+5716, U+5730, U+57cb, U+58d3, U+5916, U+591a, U+597d, U+59cb, U+5b57-5b58, U+5b89, U+5b8c, U+5b9a, U+5ba2, U+5bc4, U+5beb, U+5c0d, U+5c31, U+5de5-5de6, U+5df1-5df2, U+5ee3, U+5f0f, U+5f97, U+6163, U+6210, U+6216, U+622a, U+6236, U+6240, U+6253, U+626e, U+62ce, U+6307, U+63a7, U+63c0, U+63d0, U+641c, U+64c7, U+64da, U+6536, U+6539, U+6574, U+6587, U+65b0, U+6652, U+6700, U+6703, U+6709, U+672a, U+672c, U+6771, U+679c, U+67b1, U+6839, U+6848, U+68d2, U+6a19, U+6a21, U+6a23, U+6a94, U+6b64, U+6b77, U+6c34, U+6cd5, U+6d88, U+6de8, U+6e05, U+6e90, U+700f, U+70b8, U+70ba, U+7121, U+7248, U+73fe, U+7406, U+7522, U+7528, U+7531, U+754c, U+7559, U+7576, U+767b-767c, U+7684, U+76ee, U+7747, U+77e5, U+77e9, U+78bc, U+79d2, U+79fb, U+7ad9, U+7aef, U+7b26, U+7b54, U+7bc7, U+7d04-7d05, U+7d20, U+7d30, U+7d44, U+7d50, U+7da0, U+7db2, U+7dca, U+7e2e, U+7e3d, U+7e54, U+7fd2, U+8005, U+80fd, U+81ea, U+8272, U+84cb, U+88dd, U+88fd, U+8907, U+8986, U+898f, U+89bd, U+89c0, U+89e3, U+8a00, U+8a02, U+8a18, U+8a2d, U+8a66, U+8a71, U+8a9e, U+8aa4, U+8b1b, U+8b49, U+8b58, U+8b80, U+8b8a, U+8b93, U+8ca8, U+8ddf, U+8eab, U+8f09, U+8f49, U+8fd1, U+8fd4, U+9001, U+901a, U+904e, U+9078, U+9084, U+908a, U+90e8, U+914d, U+91cd, U+91d8, U+9304, U+932f, U+9375, U+9418, U+9589, U+958b, U+95dc, U+9663-9664, U+975c, U+9762, U+9801, U+985e, U+9a57, U+ff01, U+ff0c, U+ff1a-ff1b",
+      "axes": {
+        "wght": [
+          100,
+          900
+        ]
+      },
+      "bytes": 80328,
+      "sha256": "bf17e0580b088ae761a15f35916e1c640aabb868a012ef8603301baa79610a19"
     },
     {
       "family": "Noto Sans HK",
       "cssUrl": "https://fonts.googleapis.com/css2?family=Noto+Sans+HK:wght@400;500;700&text=%E3%80%81%E3%80%82%E3%80%8C%E3%80%8D%E4%B8%80%E4%B8%89%E4%B8%8B%E4%B9%BE%E4%BA%92%E4%BA%A4%E4%BB%8B%E4%BB%96%E4%BB%A4%E4%BB%A5%E4%BB%B2%E4%BB%B6%E4%BB%BB%E4%BC%BC%E4%BD%88%E4%BD%8D%E4%BD%8F%E4%BD%95%E4%BD%9C%E4%BD%A0%E4%BF%82%E4%BF%9D%E5%80%8B%E5%81%9A%E5%82%B3%E5%84%AA%E5%84%B2%E5%85%83%E5%85%88%E5%85%A5%E5%85%A8%E5%85%B6%E5%85%B7%E5%87%BA%E5%88%86%E5%88%B0%E5%88%B6%E5%89%87%E5%89%96%E5%89%9B%E5%8A%9F%E5%8B%95%E5%8C%AF%E5%8D%81%E5%8D%94%E5%8D%A1%E5%8E%9F%E5%8E%BB%E5%8F%96%E5%8F%A6%E5%8F%AA%E5%8F%AF%E5%8F%B2%E5%8F%B3%E5%90%84%E5%90%88%E5%90%8C%E5%90%8D%E5%90%91%E5%90%AB%E5%90%B9%E5%91%83%E5%91%A2%E5%92%97%E5%93%81%E5%94%94%E5%95%9F%E5%96%AE%E5%96%BA%E5%97%B0%E5%98%85%E5%98%A2%E5%99%A8%E5%9C%96%E5%9C%B0%E5%9F%8B%E5%A3%93%E5%A4%96%E5%A4%9A%E5%A5%BD%E5%A7%8B%E5%AD%97%E5%AD%98%E5%AE%89%E5%AE%8C%E5%AE%9A%E5%AE%A2%E5%AF%84%E5%AF%AB%E5%B0%8D%E5%B0%B1%E5%B7%A5%E5%B7%A6%E5%B7%B1%E5%B7%B2%E5%BB%A3%E5%BC%8F%E5%BE%97%E6%85%A3%E6%88%90%E6%88%96%E6%88%AA%E6%88%B6%E6%89%80%E6%89%93%E6%89%AE%E6%8B%8E%E6%8C%87%E6%8E%A7%E6%8F%80%E6%8F%90%E6%90%9C%E6%93%87%E6%93%9A%E6%94%B6%E6%94%B9%E6%95%B4%E6%96%87%E6%96%B0%E6%99%92%E6%9C%80%E6%9C%83%E6%9C%89%E6%9C%AA%E6%9C%AC%E6%9D%B1%E6%9E%9C%E6%9E%B1%E6%A0%B9%E6%A1%88%E6%A3%92%E6%A8%99%E6%A8%A1%E6%A8%A3%E6%AA%94%E6%AD%A4%E6%AD%B7%E6%B0%B4%E6%B3%95%E6%B6%88%E6%B7%A8%E6%B8%85%E6%BA%90%E7%80%8F%E7%82%B8%E7%82%BA%E7%84%A1%E7%89%88%E7%8F%BE%E7%90%86%E7%94%A2%E7%94%A8%E7%94%B1%E7%95%8C%E7%95%99%E7%95%B6%E7%99%BB%E7%99%BC%E7%9A%84%E7%9B%AE%E7%9D%87%E7%9F%A5%E7%9F%A9%E7%A2%BC%E7%A7%92%E7%A7%BB%E7%AB%99%E7%AB%AF%E7%AC%A6%E7%AD%94%E7%AF%87%E7%B4%84%E7%B4%85%E7%B4%A0%E7%B4%B0%E7%B5%84%E7%B5%90%E7%B6%A0%E7%B6%B2%E7%B7%8A%E7%B8%AE%E7%B8%BD%E7%B9%94%E7%BF%92%E8%80%85%E8%83%BD%E8%87%AA%E8%89%B2%E8%93%8B%E8%A3%9D%E8%A3%BD%E8%A4%87%E8%A6%86%E8%A6%8F%E8%A6%BD%E8%A7%80%E8%A7%A3%E8%A8%80%E8%A8%82%E8%A8%98%E8%A8%AD%E8%A9%A6%E8%A9%B1%E8%AA%9E%E8%AA%A4%E8%AC%9B%E8%AD%89%E8%AD%98%E8%AE%80%E8%AE%8A%E8%AE%93%E8%B2%A8%E8%B7%9F%E8%BA%AB%E8%BC%89%E8%BD%89%E8%BF%91%E8%BF%94%E9%80%81%E9%80%9A%E9%81%8E%E9%81%B8%E9%82%84%E9%82%8A%E9%83%A8%E9%85%8D%E9%87%8D%E9%87%98%E9%8C%84%E9%8C%AF%E9%8D%B5%E9%90%98%E9%96%89%E9%96%8B%E9%97%9C%E9%99%A3%E9%99%A4%E9%9D%9C%E9%9D%A2%E9%A0%81%E9%A1%9E%E9%A9%97%EF%BC%81%EF%BC%8C%EF%BC%9A%EF%BC%9B&display=swap",
-      "woff2Url": "https://fonts.gstatic.com/l/font?kit=nKKQ-GM_FYFRJvXzVXaAPe9hMWidHwx-uUv6Klu9VmY5AGR0JbUo2H_gQLm1UEEEqlKennvkbu-R2OpPiOgPd6Onl84ZqbHC2fj8fkkZv2i43Xjr9bAFPg2lRVTVqKaHdI47vBX2_PzaEsuuEQ3geXJLbgIuIfEbAHpNSXcYsnSB3SdGE0gLuz0iOqqcuf9Hu0_S7lkclWB14EIauyK6xLCyM4CxdCade7e4Tk1foWqc57JUw3L4FRtoFqxuaO23JG60z5bvHMQzF7YGFJl3rNAbiBn8imPZO8bvf2emaFXIRIwZ5yOu2VBbYf1QWOc9drrG9nIJj3UPtivViEb1k6ibzegXlFwheaDBozaMU3K2UPU55QCbU3B-ROUw7imbC5aSrSa1BTniTsv4jncQYNKZHmNptGrJAS66HLyCgG12byKTRMkvVOWSRbsh-rATo_Edb-fEhp0sixV0Ra8iMw7h9mRM6nzrvJhszY4z34Nv4xsiChkn5rQ4mt86xCYRg7-eSR5KOWccIccV6lv_6bOUCc50-zqbNL5Wec3Q8Qg4MHXcZKHjpKYAeqVfHrM974AH2j4GJZXzq3FkWFLxuNZb5XaBYckr6L4KfSRf4fK1vAPwPCtDRIEPy193gjzZxi_2gIV3U-g0V0uNKRiOWteREzkeun-e276xTCZz6iKrhq3KcSMuSkHUP-pFLludYkjT9rHNXtE2DshPvU7DyKuB0H82MbdLNp5ZVoB7XFFN24Byy7xtxjcH7KMdJOr-teavnxwejUFt-lDF4l55MXyyUBfCAeEhbHc8EUl2M8W1pPGJGYppd6tx1dK_mSgX6F9twr0iljWjKSEsa7W5x956b4cPp6xhAepNooRsBSRqT-cNdkWfQXYQRaK23v9dGX26Bge-61WETt4KQHZ4xLDbOy4Kyzo8tBolpf1gYk7zT14ZPJm4_DaI_TMlHmVK80UuaK9nVy9ULAAAbbOuzHeYNc5OG2ZdCjBt4bC-2X9YA6P4rSYbA2bJ-krfS3DzbPtgjg&skey=60af75d43cbb84fe&v=v35",
+      "woff2Url": "https://fonts.gstatic.com/l/font?kit=nKKQ-GM_FYFRJvXzVXaAPe9hMWidHwx-uUv6Klu9VmY5AGR0JbUo2H_gQLm1UEEEqlKennvkbu-R2OpPiOgPd6Onl84ZqbHC2fj8fkkZv2i43Xjr9bAFPg2lRVTVqKaHdI47vBX2_PzaEsuuEQ3geXJLbgIuIfEbAHpNSXcYsnSB3SdGE0gLuz0iOqqcuf9Hu0_S7lkclWB14EIauyK6xLCyM4CxdCade7e4Tk1foWqc57JUw3L4FRtoFqxuaO23JG60z5bvHMQzF7YGFJl3rNAbiBn8imPZO8bvf2emaFXIRIwZ5yOu2VBbYf1QWOc9drrG9nIJj3UPtivViEb1k6ibzegXlFwheaDBozaMU3K2UPU55QCbU3B-ROUw7imbC5aSrSa1BTniTsv4jncQYNKZHmNptGrJAS66HLyCgG12byKTRMkvVOWSRbsh-rATo_Edb-fEhp0sixV0Ra8iMw7h9mRM6nzrvJhszY4z34Nv4xsiChkn5rQ4mt86xCYRg7-eSR5KOWccIccV6lv_6bOUCc50-zqbNL5Wec3Q8Qg4MHXcZKHjpKYAeqVfHrM974AH2j4GJZXzq3FkWFLxuNZb5XaBYckr6L4KfSRf4fK1vAPwPCtDRIEPy193gjzZxi_2gIV3U-g0V0uNKRiOWteREzkeun-e276xTCZz6iKrhq3KcSMuSkHUP-pFLludYkjT9rHNXtE2DshPvU7DyKuB0H82MbdLNp5ZVoB7XFFN24Byy7xtxjcH7KMdJOr-teavnxwejUFt-lDF4l55MXyyUBfCAeEhbHc8EUl2M8W1pPGJGYppd6tx1dK_mSgX6F9twr0iljWjKSEsa7W5x956b4cPp6xhAepNooRsBSRqT-cNdkWfQXYQRaK23v9dGX26Bge-61WETt4KQHZ4xLDbOy4Kyzo8tBolpf1gYk7zT14ZPJm4_DaI_TMlHmVK80UuaK9nVy9ULAAAbbOuzHeYNc5OG2ZdCjBt4bC-2X9YA6P4rSYbA2bJ-krfS3DzbPtgjg&skey=60af75d43cbb84fe&v=v36",
       "path": "site/vendor/fonts/noto-sans-hk-subset-normal-400-0.woff2",
       "subset": null,
       "style": "normal",
       "weight": "500",
-      "bytes": 80640,
-      "sha256": "9cd35940b9a16af39f56dcd886a10f2ced48c7a78e306ab747ba92f6e1c6cde6"
+      "unicodeRange": "U+3001-3002, U+300c-300d, U+4e00, U+4e09, U+4e0b, U+4e7e, U+4e92, U+4ea4, U+4ecb, U+4ed6, U+4ee4-4ee5, U+4ef2, U+4ef6, U+4efb, U+4f3c, U+4f48, U+4f4d, U+4f4f, U+4f55, U+4f5c, U+4f60, U+4fc2, U+4fdd, U+500b, U+505a, U+50b3, U+512a, U+5132, U+5143, U+5148, U+5165, U+5168, U+5176-5177, U+51fa, U+5206, U+5230, U+5236, U+5247, U+5256, U+525b, U+529f, U+52d5, U+532f, U+5341, U+5354, U+5361, U+539f, U+53bb, U+53d6, U+53e6, U+53ea, U+53ef, U+53f2-53f3, U+5404, U+5408, U+540c-540d, U+5411, U+542b, U+5439, U+5443, U+5462, U+5497, U+54c1, U+5514, U+555f, U+55ae, U+55ba, U+55f0, U+5605, U+5622, U+5668, U+5716, U+5730, U+57cb, U+58d3, U+5916, U+591a, U+597d, U+59cb, U+5b57-5b58, U+5b89, U+5b8c, U+5b9a, U+5ba2, U+5bc4, U+5beb, U+5c0d, U+5c31, U+5de5-5de6, U+5df1-5df2, U+5ee3, U+5f0f, U+5f97, U+6163, U+6210, U+6216, U+622a, U+6236, U+6240, U+6253, U+626e, U+62ce, U+6307, U+63a7, U+63c0, U+63d0, U+641c, U+64c7, U+64da, U+6536, U+6539, U+6574, U+6587, U+65b0, U+6652, U+6700, U+6703, U+6709, U+672a, U+672c, U+6771, U+679c, U+67b1, U+6839, U+6848, U+68d2, U+6a19, U+6a21, U+6a23, U+6a94, U+6b64, U+6b77, U+6c34, U+6cd5, U+6d88, U+6de8, U+6e05, U+6e90, U+700f, U+70b8, U+70ba, U+7121, U+7248, U+73fe, U+7406, U+7522, U+7528, U+7531, U+754c, U+7559, U+7576, U+767b-767c, U+7684, U+76ee, U+7747, U+77e5, U+77e9, U+78bc, U+79d2, U+79fb, U+7ad9, U+7aef, U+7b26, U+7b54, U+7bc7, U+7d04-7d05, U+7d20, U+7d30, U+7d44, U+7d50, U+7da0, U+7db2, U+7dca, U+7e2e, U+7e3d, U+7e54, U+7fd2, U+8005, U+80fd, U+81ea, U+8272, U+84cb, U+88dd, U+88fd, U+8907, U+8986, U+898f, U+89bd, U+89c0, U+89e3, U+8a00, U+8a02, U+8a18, U+8a2d, U+8a66, U+8a71, U+8a9e, U+8aa4, U+8b1b, U+8b49, U+8b58, U+8b80, U+8b8a, U+8b93, U+8ca8, U+8ddf, U+8eab, U+8f09, U+8f49, U+8fd1, U+8fd4, U+9001, U+901a, U+904e, U+9078, U+9084, U+908a, U+90e8, U+914d, U+91cd, U+91d8, U+9304, U+932f, U+9375, U+9418, U+9589, U+958b, U+95dc, U+9663-9664, U+975c, U+9762, U+9801, U+985e, U+9a57, U+ff01, U+ff0c, U+ff1a-ff1b",
+      "axes": {
+        "wght": [
+          100,
+          900
+        ]
+      },
+      "bytes": 80328,
+      "sha256": "bf17e0580b088ae761a15f35916e1c640aabb868a012ef8603301baa79610a19"
     },
     {
       "family": "Noto Sans HK",
       "cssUrl": "https://fonts.googleapis.com/css2?family=Noto+Sans+HK:wght@400;500;700&text=%E3%80%81%E3%80%82%E3%80%8C%E3%80%8D%E4%B8%80%E4%B8%89%E4%B8%8B%E4%B9%BE%E4%BA%92%E4%BA%A4%E4%BB%8B%E4%BB%96%E4%BB%A4%E4%BB%A5%E4%BB%B2%E4%BB%B6%E4%BB%BB%E4%BC%BC%E4%BD%88%E4%BD%8D%E4%BD%8F%E4%BD%95%E4%BD%9C%E4%BD%A0%E4%BF%82%E4%BF%9D%E5%80%8B%E5%81%9A%E5%82%B3%E5%84%AA%E5%84%B2%E5%85%83%E5%85%88%E5%85%A5%E5%85%A8%E5%85%B6%E5%85%B7%E5%87%BA%E5%88%86%E5%88%B0%E5%88%B6%E5%89%87%E5%89%96%E5%89%9B%E5%8A%9F%E5%8B%95%E5%8C%AF%E5%8D%81%E5%8D%94%E5%8D%A1%E5%8E%9F%E5%8E%BB%E5%8F%96%E5%8F%A6%E5%8F%AA%E5%8F%AF%E5%8F%B2%E5%8F%B3%E5%90%84%E5%90%88%E5%90%8C%E5%90%8D%E5%90%91%E5%90%AB%E5%90%B9%E5%91%83%E5%91%A2%E5%92%97%E5%93%81%E5%94%94%E5%95%9F%E5%96%AE%E5%96%BA%E5%97%B0%E5%98%85%E5%98%A2%E5%99%A8%E5%9C%96%E5%9C%B0%E5%9F%8B%E5%A3%93%E5%A4%96%E5%A4%9A%E5%A5%BD%E5%A7%8B%E5%AD%97%E5%AD%98%E5%AE%89%E5%AE%8C%E5%AE%9A%E5%AE%A2%E5%AF%84%E5%AF%AB%E5%B0%8D%E5%B0%B1%E5%B7%A5%E5%B7%A6%E5%B7%B1%E5%B7%B2%E5%BB%A3%E5%BC%8F%E5%BE%97%E6%85%A3%E6%88%90%E6%88%96%E6%88%AA%E6%88%B6%E6%89%80%E6%89%93%E6%89%AE%E6%8B%8E%E6%8C%87%E6%8E%A7%E6%8F%80%E6%8F%90%E6%90%9C%E6%93%87%E6%93%9A%E6%94%B6%E6%94%B9%E6%95%B4%E6%96%87%E6%96%B0%E6%99%92%E6%9C%80%E6%9C%83%E6%9C%89%E6%9C%AA%E6%9C%AC%E6%9D%B1%E6%9E%9C%E6%9E%B1%E6%A0%B9%E6%A1%88%E6%A3%92%E6%A8%99%E6%A8%A1%E6%A8%A3%E6%AA%94%E6%AD%A4%E6%AD%B7%E6%B0%B4%E6%B3%95%E6%B6%88%E6%B7%A8%E6%B8%85%E6%BA%90%E7%80%8F%E7%82%B8%E7%82%BA%E7%84%A1%E7%89%88%E7%8F%BE%E7%90%86%E7%94%A2%E7%94%A8%E7%94%B1%E7%95%8C%E7%95%99%E7%95%B6%E7%99%BB%E7%99%BC%E7%9A%84%E7%9B%AE%E7%9D%87%E7%9F%A5%E7%9F%A9%E7%A2%BC%E7%A7%92%E7%A7%BB%E7%AB%99%E7%AB%AF%E7%AC%A6%E7%AD%94%E7%AF%87%E7%B4%84%E7%B4%85%E7%B4%A0%E7%B4%B0%E7%B5%84%E7%B5%90%E7%B6%A0%E7%B6%B2%E7%B7%8A%E7%B8%AE%E7%B8%BD%E7%B9%94%E7%BF%92%E8%80%85%E8%83%BD%E8%87%AA%E8%89%B2%E8%93%8B%E8%A3%9D%E8%A3%BD%E8%A4%87%E8%A6%86%E8%A6%8F%E8%A6%BD%E8%A7%80%E8%A7%A3%E8%A8%80%E8%A8%82%E8%A8%98%E8%A8%AD%E8%A9%A6%E8%A9%B1%E8%AA%9E%E8%AA%A4%E8%AC%9B%E8%AD%89%E8%AD%98%E8%AE%80%E8%AE%8A%E8%AE%93%E8%B2%A8%E8%B7%9F%E8%BA%AB%E8%BC%89%E8%BD%89%E8%BF%91%E8%BF%94%E9%80%81%E9%80%9A%E9%81%8E%E9%81%B8%E9%82%84%E9%82%8A%E9%83%A8%E9%85%8D%E9%87%8D%E9%87%98%E9%8C%84%E9%8C%AF%E9%8D%B5%E9%90%98%E9%96%89%E9%96%8B%E9%97%9C%E9%99%A3%E9%99%A4%E9%9D%9C%E9%9D%A2%E9%A0%81%E9%A1%9E%E9%A9%97%EF%BC%81%EF%BC%8C%EF%BC%9A%EF%BC%9B&display=swap",
-      "woff2Url": "https://fonts.gstatic.com/l/font?kit=nKKQ-GM_FYFRJvXzVXaAPe9hMWidHwx-uUv6Klu9VmY5AGR0JbUo2H_gQLm1UEEEqlKennvkbu-R2OpPiOgPd6Onl84ZqbHC2fj8fkkZv2i43Xjr9bAFPg2lRVTVqKaHdI47vBX2_PzaEsuuEQ3geXJLbgIuIfEbAHpNSXcYsnSB3SdGE0gLuz0iOqqcuf9Hu0_S7lkclWB14EIauyK6xLCyM4CxdCade7e4Tk1foWqc57JUw3L4FRtoFqxuaO23JG60z5bvHMQzF7YGFJl3rNAbiBn8imPZO8bvf2emaFXIRIwZ5yOu2VBbYf1QWOc9drrG9nIJj3UPtivViEb1k6ibzegXlFwheaDBozaMU3K2UPU55QCbU3B-ROUw7imbC5aSrSa1BTniTsv4jncQYNKZHmNptGrJAS66HLyCgG12byKTRMkvVOWSRbsh-rATo_Edb-fEhp0sixV0Ra8iMw7h9mRM6nzrvJhszY4z34Nv4xsiChkn5rQ4mt86xCYRg7-eSR5KOWccIccV6lv_6bOUCc50-zqbNL5Wec3Q8Qg4MHXcZKHjpKYAeqVfHrM974AH2j4GJZXzq3FkWFLxuNZb5XaBYckr6L4KfSRf4fK1vAPwPCtDRIEPy193gjzZxi_2gIV3U-g0V0uNKRiOWteREzkeun-e276xTCZz6iKrhq3KcSMuSkHUP-pFLludYkjT9rHNXtE2DshPvU7DyKuB0H82MbdLNp5ZVoB7XFFN24Byy7xtxjcH7KMdJOr-teavnxwejUFt-lDF4l55MXyyUBfCAeEhbHc8EUl2M8W1pPGJGYppd6tx1dK_mSgX6F9twr0iljWjKSEsa7W5x956b4cPp6xhAepNooRsBSRqT-cNdkWfQXYQRaK23v9dGX26Bge-61WETt4KQHZ4xLDbOy4Kyzo8tBolpf1gYk7zT14ZPJm4_DaI_TMlHmVK80UuaK9nVy9ULAAAbbOuzHeYNc5OG2ZdCjBt4bC-2X9YA6P4rSYbA2bJ-krfS3DzbPtgjg&skey=60af75d43cbb84fe&v=v35",
+      "woff2Url": "https://fonts.gstatic.com/l/font?kit=nKKQ-GM_FYFRJvXzVXaAPe9hMWidHwx-uUv6Klu9VmY5AGR0JbUo2H_gQLm1UEEEqlKennvkbu-R2OpPiOgPd6Onl84ZqbHC2fj8fkkZv2i43Xjr9bAFPg2lRVTVqKaHdI47vBX2_PzaEsuuEQ3geXJLbgIuIfEbAHpNSXcYsnSB3SdGE0gLuz0iOqqcuf9Hu0_S7lkclWB14EIauyK6xLCyM4CxdCade7e4Tk1foWqc57JUw3L4FRtoFqxuaO23JG60z5bvHMQzF7YGFJl3rNAbiBn8imPZO8bvf2emaFXIRIwZ5yOu2VBbYf1QWOc9drrG9nIJj3UPtivViEb1k6ibzegXlFwheaDBozaMU3K2UPU55QCbU3B-ROUw7imbC5aSrSa1BTniTsv4jncQYNKZHmNptGrJAS66HLyCgG12byKTRMkvVOWSRbsh-rATo_Edb-fEhp0sixV0Ra8iMw7h9mRM6nzrvJhszY4z34Nv4xsiChkn5rQ4mt86xCYRg7-eSR5KOWccIccV6lv_6bOUCc50-zqbNL5Wec3Q8Qg4MHXcZKHjpKYAeqVfHrM974AH2j4GJZXzq3FkWFLxuNZb5XaBYckr6L4KfSRf4fK1vAPwPCtDRIEPy193gjzZxi_2gIV3U-g0V0uNKRiOWteREzkeun-e276xTCZz6iKrhq3KcSMuSkHUP-pFLludYkjT9rHNXtE2DshPvU7DyKuB0H82MbdLNp5ZVoB7XFFN24Byy7xtxjcH7KMdJOr-teavnxwejUFt-lDF4l55MXyyUBfCAeEhbHc8EUl2M8W1pPGJGYppd6tx1dK_mSgX6F9twr0iljWjKSEsa7W5x956b4cPp6xhAepNooRsBSRqT-cNdkWfQXYQRaK23v9dGX26Bge-61WETt4KQHZ4xLDbOy4Kyzo8tBolpf1gYk7zT14ZPJm4_DaI_TMlHmVK80UuaK9nVy9ULAAAbbOuzHeYNc5OG2ZdCjBt4bC-2X9YA6P4rSYbA2bJ-krfS3DzbPtgjg&skey=60af75d43cbb84fe&v=v36",
       "path": "site/vendor/fonts/noto-sans-hk-subset-normal-400-0.woff2",
       "subset": null,
       "style": "normal",
       "weight": "700",
-      "bytes": 80640,
-      "sha256": "9cd35940b9a16af39f56dcd886a10f2ced48c7a78e306ab747ba92f6e1c6cde6"
+      "unicodeRange": "U+3001-3002, U+300c-300d, U+4e00, U+4e09, U+4e0b, U+4e7e, U+4e92, U+4ea4, U+4ecb, U+4ed6, U+4ee4-4ee5, U+4ef2, U+4ef6, U+4efb, U+4f3c, U+4f48, U+4f4d, U+4f4f, U+4f55, U+4f5c, U+4f60, U+4fc2, U+4fdd, U+500b, U+505a, U+50b3, U+512a, U+5132, U+5143, U+5148, U+5165, U+5168, U+5176-5177, U+51fa, U+5206, U+5230, U+5236, U+5247, U+5256, U+525b, U+529f, U+52d5, U+532f, U+5341, U+5354, U+5361, U+539f, U+53bb, U+53d6, U+53e6, U+53ea, U+53ef, U+53f2-53f3, U+5404, U+5408, U+540c-540d, U+5411, U+542b, U+5439, U+5443, U+5462, U+5497, U+54c1, U+5514, U+555f, U+55ae, U+55ba, U+55f0, U+5605, U+5622, U+5668, U+5716, U+5730, U+57cb, U+58d3, U+5916, U+591a, U+597d, U+59cb, U+5b57-5b58, U+5b89, U+5b8c, U+5b9a, U+5ba2, U+5bc4, U+5beb, U+5c0d, U+5c31, U+5de5-5de6, U+5df1-5df2, U+5ee3, U+5f0f, U+5f97, U+6163, U+6210, U+6216, U+622a, U+6236, U+6240, U+6253, U+626e, U+62ce, U+6307, U+63a7, U+63c0, U+63d0, U+641c, U+64c7, U+64da, U+6536, U+6539, U+6574, U+6587, U+65b0, U+6652, U+6700, U+6703, U+6709, U+672a, U+672c, U+6771, U+679c, U+67b1, U+6839, U+6848, U+68d2, U+6a19, U+6a21, U+6a23, U+6a94, U+6b64, U+6b77, U+6c34, U+6cd5, U+6d88, U+6de8, U+6e05, U+6e90, U+700f, U+70b8, U+70ba, U+7121, U+7248, U+73fe, U+7406, U+7522, U+7528, U+7531, U+754c, U+7559, U+7576, U+767b-767c, U+7684, U+76ee, U+7747, U+77e5, U+77e9, U+78bc, U+79d2, U+79fb, U+7ad9, U+7aef, U+7b26, U+7b54, U+7bc7, U+7d04-7d05, U+7d20, U+7d30, U+7d44, U+7d50, U+7da0, U+7db2, U+7dca, U+7e2e, U+7e3d, U+7e54, U+7fd2, U+8005, U+80fd, U+81ea, U+8272, U+84cb, U+88dd, U+88fd, U+8907, U+8986, U+898f, U+89bd, U+89c0, U+89e3, U+8a00, U+8a02, U+8a18, U+8a2d, U+8a66, U+8a71, U+8a9e, U+8aa4, U+8b1b, U+8b49, U+8b58, U+8b80, U+8b8a, U+8b93, U+8ca8, U+8ddf, U+8eab, U+8f09, U+8f49, U+8fd1, U+8fd4, U+9001, U+901a, U+904e, U+9078, U+9084, U+908a, U+90e8, U+914d, U+91cd, U+91d8, U+9304, U+932f, U+9375, U+9418, U+9589, U+958b, U+95dc, U+9663-9664, U+975c, U+9762, U+9801, U+985e, U+9a57, U+ff01, U+ff0c, U+ff1a-ff1b",
+      "axes": {
+        "wght": [
+          100,
+          900
+        ]
+      },
+      "bytes": 80328,
+      "sha256": "bf17e0580b088ae761a15f35916e1c640aabb868a012ef8603301baa79610a19"
     }
   ],
   "licenses": [
