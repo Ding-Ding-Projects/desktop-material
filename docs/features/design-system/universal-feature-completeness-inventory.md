@@ -101,6 +101,175 @@ surface matrix proves that every feature has an accountable destination; it
 does not turn a pending implementation, localization, persistence, test,
 built-artifact interaction, or real capture into present evidence.
 
+## Product requirements crosswalk
+
+The [machine-readable product requirements crosswalk](../../assets/site/required-feature-crosswalk.json)
+tracks the 126 reviewed requirements across the application, documentation,
+associated browser extension, and repository. The 62 evidence families above
+use a different taxonomy. A requirement can reference multiple evidence
+families, and multiple requirements can reference the same family.
+
+| Review state | Requirements | Meaning |
+| --- | ---: | --- |
+| Evidence candidate | 61 | An existing evidence family or source reference can be used in the next review. |
+| Pending review | 54 | The requirement still needs source mapping, implementation, or verification. |
+| Outside product scope | 11 | The row records the specific product or condition that puts it outside this scope. |
+
+The crosswalk grants no completion credit. Its scope labels identify owning
+surfaces for follow-up. Each owning surface still needs independent implementation
+and verification, including platform-specific equivalents where required.
+Use the evidence-family IDs to match records in the evidence manifest.
+
+### Implementation and review gaps
+
+| Requirement | Work needed |
+| --- | --- |
+| `vocabulary-drop-apply` | Verify window-wide drop, persistence, invalid input, sounds, and restoration in the built application. |
+| `motion` | Existing motion preferences need a full animation and transition editor with live application of saved profiles. |
+| `data-folder-choice` | Folder selection, validated migration, rollback, and local profile history need coverage. |
+| `first-account-owner` | Determine which setup routes create accounts and verify ownership selection atomically where offered. |
+| `dockview-workspace` | The pinned workspace integration and preservation of tab behavior need proof. |
+| `rich-text-editor` | Inventory the rich text controls and verify the editor in each applicable surface. |
+| `quicktype-studio` | Type generation and the JSON editing workflow need implementation evidence. |
+| `minecraft-server-manager` | Edition discovery, typed configuration, and the four supported execution targets need implementation. |
+| `minecraft-world-generator` | Version-bound world generation and verified output need implementation. |
+| `drawesome-drawing` | Drawing and annotation need a supported runtime integration. |
+| `portable-documentation-companion` | A source-bound portable documentation build and launch evidence are needed. |
+| `documentation-pdf-edition` | A phone-size PDF with all articles, wiki content, internal links, and a release attachment needs delivery evidence. |
+
+
+### Requirement index
+
+| Requirement | Owning surface | Review state |
+| --- | --- | --- |
+| `job-experience-document-label` | application | Outside product scope. Desktop Material has no employment-document workflow. |
+| `language` | application, documentation, browser-extension | Evidence candidate |
+| `funny-emoji` | application, documentation, browser-extension | Evidence candidate |
+| `personal-vocabulary` | application, documentation, browser-extension | Evidence candidate |
+| `vocabulary-drop-apply` | application, browser-extension | Pending review |
+| `school-mode` | application, documentation, browser-extension | Evidence candidate |
+| `narration` | application, documentation | Evidence candidate |
+| `action-sound-effects` | application, browser-extension | Pending review |
+| `scheduled-settings` | application, documentation | Evidence candidate |
+| `display-name` | application | Evidence candidate |
+| `adhd-modes` | application, documentation | Evidence candidate |
+| `dim-sum` | application, documentation | Evidence candidate |
+| `dim-sum-photo-source` | application, documentation, repository | Pending review |
+| `material-design` | application, documentation, browser-extension | Evidence candidate |
+| `workflow-navigation` | application, documentation, browser-extension | Evidence candidate |
+| `motion` | application, documentation, browser-extension | Pending review |
+| `live-charts` | application, documentation, browser-extension | Pending review |
+| `update-coming-soon` | application, documentation, browser-extension | Evidence candidate |
+| `appearance-editor` | application, documentation, browser-extension | Evidence candidate |
+| `color-picker` | application, documentation, browser-extension | Evidence candidate |
+| `logo-customization` | application, documentation | Evidence candidate |
+| `overlay-panels` | application, documentation, browser-extension | Evidence candidate |
+| `collapse-filters` | application, documentation, browser-extension | Evidence candidate |
+| `accessibility-sizing` | application, documentation, browser-extension | Evidence candidate |
+| `functional-ui` | application, documentation, browser-extension | Evidence candidate |
+| `onboarding-wizard` | application | Pending review |
+| `extension-support` | application | Pending review |
+| `tabs` | application, documentation, browser-extension | Evidence candidate |
+| `regex-search` | application, documentation, browser-extension, repository | Evidence candidate |
+| `command-palette` | application, documentation, browser-extension | Evidence candidate |
+| `context-menus` | application, documentation, browser-extension | Pending review |
+| `menu-shortcuts` | application, documentation, browser-extension | Pending review |
+| `rich-controls` | application, documentation, browser-extension | Pending review |
+| `guided-forms` | application, documentation, browser-extension | Evidence candidate |
+| `info-icon-guidance` | application, documentation, browser-extension | Pending review |
+| `settings-explanations` | application, documentation, browser-extension | Evidence candidate |
+| `settings-quick-add` | application, documentation, browser-extension | Pending review |
+| `data-folder-choice` | application | Pending review |
+| `blank-editors` | application, documentation | Pending review |
+| `super-confirmation` | application, documentation, browser-extension | Evidence candidate |
+| `element-locks` | application, documentation, browser-extension | Evidence candidate |
+| `support-tickets` | application, documentation | Evidence candidate |
+| `unlock-ladder` | application, documentation | Evidence candidate |
+| `authenticator` | application, documentation | Evidence candidate |
+| `qr-pairing` | application, documentation | Evidence candidate |
+| `honest-monetization` | application, documentation, browser-extension | Pending review |
+| `first-account-owner` | application, repository | Pending review |
+| `local-history` | application, documentation | Evidence candidate |
+| `exports` | application, documentation, browser-extension | Evidence candidate |
+| `bulk-actions` | application, documentation, browser-extension | Evidence candidate |
+| `changelog` | application, documentation | Evidence candidate |
+| `offline-docs` | application | Evidence candidate |
+| `rendered-provider-text` | application, documentation, browser-extension | Evidence candidate |
+| `notifications` | application, documentation, browser-extension | Evidence candidate |
+| `dockview-workspace` | application, documentation | Pending review |
+| `rich-text-editor` | application, documentation, browser-extension | Pending review |
+| `file-converter` | application, documentation | Evidence candidate |
+| `base64-tools` | application, documentation | Evidence candidate |
+| `quicktype-studio` | application, documentation | Pending review |
+| `virtual-disk-manager` | application, documentation | Evidence candidate |
+| `minecraft-server-manager` | application | Pending review |
+| `minecraft-world-generator` | application | Pending review |
+| `ollama-suite` | application, documentation | Evidence candidate |
+| `external-editor` | application | Evidence candidate |
+| `download-handoff` | browser-extension, application | Evidence candidate |
+| `forge-publishing` | application | Evidence candidate |
+| `progress-recovery` | application, documentation, browser-extension | Evidence candidate |
+| `drawesome-drawing` | application | Pending review |
+| `completeness-parity` | application, documentation, browser-extension, repository | Evidence candidate |
+| `front-provenance` | application, documentation, browser-extension | Pending review |
+| `product-evidence` | repository, documentation, application | Pending review |
+| `screen-recording` | application, repository | Pending review |
+| `design-reference-parity` | application, documentation | Pending review |
+| `design-folder` | repository | Evidence candidate |
+| `layout-verification-matrix` | application, documentation | Pending review |
+| `public-screenshot-gallery` | repository, documentation | Pending review |
+| `landing-site` | documentation | Evidence candidate |
+| `mobile-documentation` | documentation | Pending review |
+| `installer-download-button` | documentation | Evidence candidate |
+| `feature-articles` | documentation | Pending review |
+| `vendored-fonts` | documentation, application, repository | Evidence candidate |
+| `shared-link-embed` | repository, documentation | Evidence candidate |
+| `homepage-link` | repository, documentation | Pending review |
+| `vocabulary-unlock-boundary` | documentation, application | Outside product scope. The public documentation remains anonymous and carries no private mapping. |
+| `portable-documentation-companion` | documentation, repository | Pending review |
+| `documentation-pdf-edition` | documentation, repository | Pending review |
+| `status-hub` | application, documentation, repository | Evidence candidate |
+| `discord-status-bridge` | application | Outside product scope. Applies to the separate Status Hub service. |
+| `panic-webhooks` | application | Outside product scope. Applies to the separate Status Hub service. |
+| `tidbyt-displays` | application | Outside product scope. Applies to the separate Status Hub service. |
+| `build-entrypoints` | repository | Evidence candidate |
+| `fresh-build-run-command` | repository | Pending review |
+| `interactive-setup` | application, repository, documentation | Pending review |
+| `dependency-fetcher` | repository | Evidence candidate |
+| `bundled-dependencies` | application | Pending review |
+| `squirrel-installer` | application, repository | Evidence candidate |
+| `self-signing` | repository, browser-extension | Pending review |
+| `auto-updates` | application | Evidence candidate |
+| `app-icon` | application, repository | Pending review |
+| `release-workflow` | repository | Pending review |
+| `release-timing` | repository | Pending review |
+| `release-line-counts` | repository | Pending review |
+| `release-dim-sum-photo` | repository | Pending review |
+| `dim-sum-code-names` | application, documentation, repository | Pending review |
+| `ci-bootstrap` | repository | Pending review |
+| `runner-selection` | repository | Pending review |
+| `encrypted-public-builder` | repository | Outside product scope. Applies to private repositories. |
+| `tabbed-readme` | repository | Evidence candidate |
+| `human-time-estimate` | repository | Pending review |
+| `sanitized-instruction-copy` | repository | Pending review |
+| `agents-md-vocabulary-block` | repository | Evidence candidate |
+| `vocabulary-hash-lock` | repository | Pending review |
+| `roadmap-checklist` | repository | Evidence candidate |
+| `feature-docs` | repository | Pending review |
+| `postman-collections` | repository | Pending review |
+| `wiki-documentation-sync` | repository, documentation | Evidence candidate |
+| `handoff-record` | repository | Evidence candidate |
+| `closeout-prompt` | repository | Pending review |
+| `discussion-records` | repository | Pending review |
+| `project-board` | repository | Pending review |
+| `operational-skill` | repository | Pending review |
+| `readme-prompt-banner` | Separate product | Outside product scope. Applies to the separate shared instructions repository. |
+| `shared-instruction-editions` | Separate product | Outside product scope. Applies to the separate shared instructions repository. |
+| `project-profile` | Separate product | Outside product scope. Maintained in the separate shared instructions repository. |
+| `roblox-model-catalogue` | Separate product | Outside product scope. Desktop Material is not a Roblox game. |
+| `roblox-visual-realism` | Separate product | Outside product scope. Desktop Material is not a Roblox game. |
+
+
 ## Security and privacy
 
 Inventory entries contain stable identifiers and repository-relative evidence
