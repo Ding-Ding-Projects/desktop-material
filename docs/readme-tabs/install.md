@@ -51,6 +51,19 @@ is equivalent:
 curl --proto '=https' --proto-redir '=https' --tlsv1.2 -fsSL https://github.com/Ding-Ding-Projects/desktop-material/releases/latest/download/bootstrap-linux-tui.sh | sh
 ```
 
+For an installation review and the option to open the TUI when it is ready,
+use this command once the release includes the interactive installer:
+
+```shell
+curl --proto '=https' --proto-redir '=https' --tlsv1.2 -fsSL https://github.com/Ding-Ding-Projects/desktop-material/releases/latest/download/bootstrap-linux-tui.sh | sh -s -- --interactive
+```
+
+The setup uses `whiptail` when available and a numbered prompt
+otherwise. It uses the controlling terminal even when the script arrives over
+a pipe. The existing command without arguments remains unattended.
+
+支援互動安裝嘅版本發佈之後，可以喺 `sh` 後面加 `-s -- --interactive`，先覆核安裝，再選擇完成後開唔開終端機版本。有 `whiptail` 就用方向鍵選單，否則用數字選單。原本冇參數嘅指令照樣可以無人值守咁行。
+
 <!-- markdownlint-enable MD013 MD046 -->
 
 Close and reopen the terminal afterward, then run `github` from inside a
@@ -123,6 +136,20 @@ Desktop Material 嘅自動發佈提供每用戶嘅 x64 Windows 安裝程式。Wi
 ```powershell
 Microsoft.PowerShell.Utility\Invoke-RestMethod 'https://raw.githubusercontent.com/Ding-Ding-Projects/desktop-material/main/script/install-windows.ps1' | Microsoft.PowerShell.Utility\Invoke-Expression
 ```
+
+For an interactive current-user setup, use the reviewed script with
+`-Interactive`:
+
+```powershell
+& ([scriptblock]::Create((Microsoft.PowerShell.Utility\Invoke-RestMethod 'https://raw.githubusercontent.com/Ding-Ding-Projects/desktop-material/main/script/install-windows.ps1'))) -Interactive
+```
+
+In a checkout, use `.\script\install-windows.ps1 -Interactive`. The review screen offers Back
+and Cancel before the installer runs. After installation is verified, setup
+opens Desktop Material if selected. The unattended command above stays
+available for automation.
+
+想喺目前用戶用互動安裝，可以覆核本機嘅 script 之後行 `.\script\install-windows.ps1 -Interactive`。安裝前嘅覆核畫面可以返回或者取消。驗證安裝完成之後，會按你嘅選擇開啟 Desktop Material。上面嘅無人值守指令照樣可以用嚟自動安裝。
 
 The [tracked installer script](../../script/install-windows.ps1) asks GitHub for this
 exact repository's latest stable installer release, accepts only the installer

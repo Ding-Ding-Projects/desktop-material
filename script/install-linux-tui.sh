@@ -696,9 +696,47 @@ if match is None or match.group("dish") != "har":
 PY
 }
 
+review_setup() {
+  [ -t 3 ] || die 'Interactive setup requires a terminal. Omit --interactive for unattended setup.'
+  summary="Install or refresh Desktop Material TUI for the current user in $HOME/.local/bin. Install required system packages and update shell PATH entries. Existing application settings are preserved."
+  while :; do
+    if command -v whiptail >/dev/null 2>&1 && [ "${TERM:-dumb}" != dumb ]; then
+      selection=$(whiptail --title 'Desktop Material TUI setup' --default-item launch \
+        --menu 'Choose what to do after installation.' 13 70 2 \
+        launch 'Open the terminal app' install 'Leave the terminal app closed' \
+        3>&1 1>&4 2>&3 <&5) || exit 130
+      if whiptail --title 'Review setup' --yes-button 'Install' --no-button 'Back' \
+        --defaultno --yesno "$summary" 12 70 <&5 >&4 2>&4; then
+        break
+      fi
+    else
+      printf '\n1) Install and open (default)\n2) Install only\nq) Cancel\nChoice: ' >&3
+      IFS= read -r selection <&3 || exit 130
+      case "$selection" in
+        '' | 1) selection=launch ;;
+        2) selection=install ;;
+        q | Q) exit 130 ;;
+        *) printf '%s\n' 'Choose 1, 2, or q.' >&3; continue ;;
+      esac
+      printf '\n%s\nConfirm installation [y/N], b to go back: ' "$summary" >&3
+      IFS= read -r confirmation <&3 || exit 130
+      case "$confirmation" in
+        y | Y) break ;;
+        b | B) continue ;;
+        *) exit 130 ;;
+      esac
+    fi
+  done
+  LAUNCH_AFTER_INSTALL=$selection
+}
+
 parse_arguments() {
+  INTERACTIVE_SETUP=0
+  LAUNCH_AFTER_INSTALL=install
   while [ "$#" -gt 0 ]; do
     case "$1" in
+      --interactive) INTERACTIVE_SETUP=1; shift ;;
+      --launch) LAUNCH_AFTER_INSTALL=launch; shift ;;
       --local-wheel)
         require_test_mode '--local-wheel'
         [ "$#" -ge 2 ] || die '--local-wheel requires a path.'
@@ -714,7 +752,7 @@ parse_arguments() {
         shift 2
         ;;
       --help)
-        printf '%s\n' 'Usage: install-linux-tui.sh'
+        printf '%s\n' 'Usage: install-linux-tui.sh [--interactive | --launch]'
         printf '%s\n' 'Installs native dependencies, uv, Python 3.12, gh, and Desktop Material TUI.'
         exit 0
         ;;
@@ -747,6 +785,17 @@ main() {
   PRIVILEGE_COMMAND=$(resolve_privilege) || \
     die 'Native packages require root, sudo, or doas. Run as a normal sudo/doas-enabled user or as root.'
   export PRIVILEGE_COMMAND
+
+  if [ "$INTERACTIVE_SETUP" = 1 ]; then
+    if ! ( : </dev/tty ) 2>/dev/null; then
+      die 'Interactive setup requires a terminal. Omit --interactive for unattended setup.'
+    fi
+    review_setup 3<>/dev/tty 4>&3 5<&3
+  elif [ "$LAUNCH_AFTER_INSTALL" = launch ]; then
+    if ! ( : </dev/tty ) 2>/dev/null; then
+      die 'Opening the terminal app requires a terminal. Omit --launch for unattended installation.'
+    fi
+  fi
 
   install_native_dependencies "$manager"
   command -v curl >/dev/null 2>&1 || die 'curl remained unavailable after native installation.'
@@ -803,6 +852,9 @@ main() {
   log "installed Desktop Material TUI $expected_version"
   log "commands: $BIN_DIRECTORY/github, $BIN_DIRECTORY/dmt, $BIN_DIRECTORY/desktop-material-tui, $BIN_DIRECTORY/gh"
   log 'open a new shell (or source ~/.profile), then authenticate only when wanted with: gh auth login'
+  if [ "$LAUNCH_AFTER_INSTALL" = launch ]; then
+    "$BIN_DIRECTORY/desktop-material-tui" </dev/tty >/dev/tty 2>&1
+  fi
 }
 
 if [ "${DMT_INSTALLER_LIBRARY_ONLY:-0}" != '1' ]; then

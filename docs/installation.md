@@ -10,6 +10,11 @@ Desktop Material 有兩個唔同嘅執行介面。圖形 Electron 版本淨係�
 
 ## Linux terminal edition / Linux 終端機版本
 
+For a verified release installation, see the [one-command Linux install
+guide](readme-tabs/install.md). Releases that include
+the interactive installer offer an optional review and launch choice. The
+checkout commands below remain available for contributors.
+
 Install Python 3.10–3.13, Git, and [uv](https://docs.astral.sh/uv/), then run
 the following from the trusted parent directory where the checkout should be
 created:
@@ -116,6 +121,11 @@ mount, and persistent XDG config/data/state/cache volumes.
 完整嘅 [容器指南](features/linux-tui/container.md) 提供可以直接複製貼上嘅互動式 `docker run --rm -it` 命令、目前儲存庫嘅 bind mount，同持久嘅 XDG config／data／state／cache volume。
 
 ## Windows / Windows
+
+To review a current-user installation and choose whether to open it after
+verification, open PowerShell in the checkout and run
+`.\script\install-windows.ps1 -Interactive`. The unattended release command
+below remains available.
 
 From Windows PowerShell 5.1 or PowerShell 7, the verified current-user install
 is:

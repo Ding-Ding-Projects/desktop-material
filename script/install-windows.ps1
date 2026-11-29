@@ -14,6 +14,10 @@ runs the installer silently, and removes the temporary download.
 Resolves and validates the unattended operation without downloading, installing,
 updating, or uninstalling anything.
 
+.PARAMETER Interactive
+Reviews the current-user release installation before making changes and offers
+to open Desktop Material once the verified installer finishes.
+
 .PARAMETER Operation
 Chooses the unattended current-user operation. Install is the default and also
 refreshes an existing installation. Update requires an existing complete
@@ -46,6 +50,7 @@ script/install-windows-test.ps1.
 #>
 [CmdletBinding()]
 param(
+  [switch]$Interactive,
   [switch]$ResolveOnly,
   [ValidateSet('Install', 'Update', 'Uninstall')]
   [string]$Operation = 'Install',
@@ -62,6 +67,7 @@ param(
 & {
   [CmdletBinding()]
   param(
+    [bool]$Interactive,
     [bool]$ResolveOnly,
     [string]$Operation,
     [string]$InstallScope,
@@ -73,6 +79,40 @@ param(
 
   Set-StrictMode -Version 3.0
   $ErrorActionPreference = 'Stop'
+
+  function Read-SetupChoice {
+    param([string]$Title, [string[]]$Options)
+
+    if ($Host.Name -eq 'ConsoleHost' -and -not [Console]::IsInputRedirected -and -not [Console]::IsOutputRedirected) {
+      $selected = 0
+      Write-Host "`n$Title (Up, Down, Enter, Esc)"
+      Write-Host "Selected: $($Options[$selected])"
+      while ($true) {
+        switch ([Console]::ReadKey($true).Key) {
+          Enter { return $selected }
+          Escape { throw 'Setup canceled.' }
+          UpArrow { $selected = ($selected + $Options.Count - 1) % $Options.Count }
+          DownArrow { $selected = ($selected + 1) % $Options.Count }
+          default { continue }
+        }
+        Write-Host "Selected: $($Options[$selected])"
+      }
+    }
+
+    while ($true) {
+      Write-Host "`n$Title"
+      for ($index = 0; $index -lt $Options.Count; $index++) {
+        Write-Host "$($index + 1)) $($Options[$index])"
+      }
+      $answer = Read-Host 'Choose a number (default 1), or q to cancel'
+      if ($null -eq $answer -or $answer -eq 'q') { throw 'Setup canceled.' }
+      if ($answer -eq '') { return 0 }
+      $number = 0
+      if ([int]::TryParse($answer, [ref]$number) -and $number -ge 1 -and $number -le $Options.Count) {
+        return ($number - 1)
+      }
+    }
+  }
 
   $repository = 'Ding-Ding-Projects/desktop-material'
   $apiUrl = "https://api.github.com/repos/$repository/releases/latest"
@@ -1329,6 +1369,18 @@ param(
     }
   }
 
+  $openAfterInstall = $false
+  if ($Interactive) {
+    if ($FromSource -or $DryRun -or $ResolveOnly -or $Operation -eq 'Uninstall') {
+      throw '-Interactive supports current-user release installation and update only.'
+    }
+    do {
+      $openAfterInstall = (Read-SetupChoice 'After setup finishes' @('Open Desktop Material', 'Keep Desktop Material closed')) -eq 0
+      $review = Read-SetupChoice "Review: $Operation the latest supported release for the current user. Existing application settings are preserved." @('Back', 'Continue', 'Cancel')
+    } while ($review -eq 0)
+    if ($review -eq 2) { throw 'Setup canceled.' }
+  }
+
   $originalSecurityProtocol = [System.Net.ServicePointManager]::SecurityProtocol
   try {
     [System.Net.ServicePointManager]::SecurityProtocol =
@@ -1339,15 +1391,20 @@ param(
         -SourceRef $SourceRef `
         -DryRun $DryRun
     } else {
-      Invoke-DesktopMaterialInstall `
+      $result = Invoke-DesktopMaterialInstall `
         -ResolveOnly $ResolveOnly `
         -Operation $Operation `
         -InstallScope $InstallScope
+      if ($openAfterInstall) {
+        Start-Process -FilePath $result.ExecutablePath -WorkingDirectory (Split-Path -Parent $result.ExecutablePath) -ErrorAction Stop
+      }
+      $result
     }
   } finally {
     [System.Net.ServicePointManager]::SecurityProtocol = $originalSecurityProtocol
   }
-} -ResolveOnly:$ResolveOnly.IsPresent `
+} -Interactive:$Interactive.IsPresent `
+  -ResolveOnly:$ResolveOnly.IsPresent `
   -Operation $Operation `
   -InstallScope $InstallScope `
   -FromSource:$FromSource.IsPresent `
