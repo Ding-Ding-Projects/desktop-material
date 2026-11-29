@@ -7,20 +7,33 @@
   <body>
     <main>
       <h1>Desktop Material download handoff</h1>
-      <p>
+      <p data-copy="intro">
         Choose the local Windows folder where confirmed downloads will be
         written.
       </p>
-      <label for="destination">Destination folder</label>
+      <label for="destination" data-copy="destination">Destination folder</label>
       <input
         id="destination"
         type="text"
         autocomplete="off"
         spellcheck="false"
       />
-      <button id="save" type="button">Save</button>
+      <button data-copy="save" id="save" type="button">Save</button>
+      <fieldset>
+        <legend data-copy="wording">Personal wording</legend>
+        <label for="language" data-copy="language">Language</label>
+        <select id="language">
+          <option value="en">English</option>
+          <option value="yue">廣東話</option>
+          <option value="bi">English / 廣東話</option>
+        </select>
+        <p data-copy="help">Choose a JSON file or drop it anywhere in these options. Wording stays on this device.</p>
+        <label for="word-file" data-copy="file">Personal vocabulary file</label>
+        <input id="word-file" type="file" accept=".json,application/json">
+        <button id="restore" type="button" data-copy="restore">Restore original wording</button>
+      </fieldset>
       <p id="status" role="status"></p>
     </main>
-    <script src="options.js"></script>
+    <script type="module" src="options.js"></script>
   </body>
 </html>
