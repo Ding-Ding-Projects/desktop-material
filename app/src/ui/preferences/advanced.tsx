@@ -22,6 +22,7 @@ import {
   setLargeRepositorySettings,
 } from '../../lib/large-repository/large-repository-settings'
 import { clearLargeRepositoryEvaluations } from '../../lib/large-repository/large-repository-controller'
+import { SaveFolderPreferences } from './save-folder'
 import { AuthenticatorPreferences } from './authenticator-settings'
 import {
   BrowserPreferencesChangedEvent,
@@ -299,6 +300,7 @@ export class Advanced extends React.Component<
   public render() {
     return (
       <DialogContent>
+        <SaveFolderPreferences localize={(en, zh) => this.localize(en, zh)} />
         <AuthenticatorPreferences languageMode={this.state.languageMode} />
         <div
           className="advanced-section"

@@ -1,3 +1,5 @@
+import * as Path from 'path'
+import { saveFolderKey } from '../lib/save-folder'
 import { ExecutableMenuItem } from '../models/app-menu'
 import { RequestResponseChannels, RequestChannels } from '../lib/ipc-shared'
 import * as ipcRenderer from '../lib/ipc-renderer'
@@ -442,7 +444,16 @@ export const isInApplicationFolder = invokeProxy('is-in-application-folder', 0)
 /**
  * Tell the main process to show save dialog
  */
-export const showSaveDialog = invokeProxy('show-save-dialog', 1)
+const nativeSaveDialog = invokeProxy('show-save-dialog', 1)
+
+export function showSaveDialog(options: Electron.SaveDialogOptions) {
+  const folder = localStorage.getItem(saveFolderKey)
+  const name = options.defaultPath
+  if (folder && Path.isAbsolute(folder) && (!name || Path.basename(name) === name)) {
+    return nativeSaveDialog({ ...options, defaultPath: Path.join(folder, name || '') })
+  }
+  return nativeSaveDialog(options)
+}
 
 /**
  * Tell the main process to show open dialog
