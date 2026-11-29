@@ -2164,6 +2164,16 @@ export class RepositoryTools extends React.Component<
             </Button>
           </div>
         </article>
+        <article className="repository-tool-card">
+          <h3>Export an annotated drawing</h3>
+          <p>
+            Open a saved board or image annotation to choose SVG or PNG at 1×,
+            2× or 3×.
+          </p>
+          <Button onClick={() => this.selectTool('sketch-pad')}>
+            Choose drawing to export
+          </Button>
+        </article>
       </section>
     )
   }

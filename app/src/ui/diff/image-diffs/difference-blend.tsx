@@ -1,4 +1,8 @@
 import * as React from 'react'
+import {
+  AnnotationAction,
+  comparisonFrame,
+} from '../../repository-tools/annotation-action'
 import { ImageContainer } from './image-container'
 import { ICommonImageDiffProperties } from './modified-image-diff'
 
@@ -6,6 +10,8 @@ export class DifferenceBlend extends React.Component<
   ICommonImageDiffProperties,
   {}
 > {
+  private readonly frame = React.createRef<HTMLDivElement>()
+
   public render() {
     const style: React.CSSProperties = {
       height: this.props.maxSize.height,
@@ -19,8 +25,17 @@ export class DifferenceBlend extends React.Component<
 
     return (
       <div className="image-diff-difference" ref={this.props.onContainerRef}>
+        <AnnotationAction
+          label="Annotate comparison"
+          snapshot={() => {
+            if (!this.frame.current) {
+              throw new Error('Comparison unavailable')
+            }
+            return comparisonFrame(this.frame.current, 'difference', 1)
+          }}
+        />
         <div className="sizing-container">
-          <div className="image-container" style={style}>
+          <div className="image-container" style={style} ref={this.frame}>
             <div className="image-diff-previous">
               <ImageContainer
                 image={this.props.previous}

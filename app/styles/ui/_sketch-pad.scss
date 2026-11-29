@@ -80,7 +80,7 @@
   box-sizing: border-box;
 }
 .sketch-pad-dock-bottom {
-  .sketch-pad-surface {
+  .drawing-paper {
     order: -2;
   }
   [aria-label='Drawing tools'] {
@@ -113,4 +113,24 @@
   to {
     opacity: 1;
   }
+}
+
+.sketch-pad-theme-dark [aria-label='Drawing tools'] {
+  background: #29323a;
+  color: #f0f3f5;
+  color-scheme: dark;
+}
+.sketch-pad-theme-light [aria-label='Drawing tools'] {
+  background: #eff3f6;
+  color: #172027;
+  color-scheme: light;
+}
+.sketch-pad-no-motion [aria-label='Drawing tools'] > label {
+  animation: none;
+}
+.drawing-settings {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
 }
