@@ -236,7 +236,7 @@ import {
 import { isWithinQuietHours } from '../lib/audio/audio-throttle'
 import { readFunnyLevels } from '../lib/funny-level-text'
 import { isSchoolModeEnabled, SchoolModeChangedEvent } from '../lib/school-mode'
-import { PersonalVocabularyChangedEvent } from '../lib/personal-vocabulary'
+import { importPersonalVocabulary, PersonalVocabularyChangedEvent } from '../lib/personal-vocabulary'
 import { CrashProofBoundary } from './crash-proof-boundary'
 import { Button } from './lib/button'
 import { Loading } from './lib/loading'
@@ -1030,6 +1030,7 @@ export class App extends React.Component<IAppProps, IAppState> {
     document.ondragover = null
     document.ondrop = null
     document.body.ondrop = null
+    window.clearTimeout(this.wordingDropTimeout)
     window.removeEventListener(SchoolModeChangedEvent, this.onSchoolModeChanged)
     window.removeEventListener(
       PersonalVocabularyChangedEvent,
@@ -3645,7 +3646,7 @@ export class App extends React.Component<IAppProps, IAppState> {
 
     document.ondragover = e => {
       if (e.dataTransfer != null) {
-        if (this.isShowingModal) {
+        if (this.isShowingModal && (isSchoolModeEnabled() || !isRepositoryFileDrag(e.dataTransfer.types))) {
           e.dataTransfer.dropEffect = 'none'
         } else if (isRepositoryFileDrag(e.dataTransfer.types)) {
           e.dataTransfer.dropEffect = 'copy'
@@ -3661,6 +3662,19 @@ export class App extends React.Component<IAppProps, IAppState> {
     }
 
     document.body.ondrop = e => {
+      const transfer = e.dataTransfer
+      if (e.defaultPrevented) {
+        return
+      }
+      if (transfer?.files.length === 1 &&
+          transfer.items[0]?.webkitGetAsEntry()?.isFile) {
+        e.preventDefault()
+        this.clearRepositoryFileDrag()
+        if (!isSchoolModeEnabled()) {
+          void this.importDroppedWording(transfer.files[0])
+        }
+        return
+      }
       if (this.isShowingModal) {
         return
       }
@@ -3693,7 +3707,35 @@ export class App extends React.Component<IAppProps, IAppState> {
     })
   }
 
+  private wordingDropMessage = ''
+  private wordingDropTimeout = 0
+  private wordingDropSequence = 0
+  private wordingDropSucceeded = false
+
+  private async importDroppedWording(file: File) {
+    const result = await importPersonalVocabulary(file)
+    if (result.kind === 'superseded' || !this.mounted || isSchoolModeEnabled()) {
+      return
+    }
+    this.wordingDropSucceeded = result.kind === 'loaded'
+    this.wordingDropMessage = result.kind === 'loaded'
+      ? t(result.vocabulary.terms.size === 1 ? 'settings.personalVocabularyLoadedOne' : 'settings.personalVocabularyLoadedMany',
+        { count: String(result.vocabulary.terms.size) })
+      : t(result.kind === 'rejected' ? 'settings.personalVocabularyRejected' : 'settings.personalVocabularyUnreadable')
+    this.wordingDropSequence++
+    this.forceUpdate()
+    this.audioCueStore.playVocabularyOutcome(this.wordingDropSucceeded)
+    window.clearTimeout(this.wordingDropTimeout)
+    this.wordingDropTimeout = window.setTimeout(() => {
+      this.wordingDropMessage = ''
+      if (this.mounted) {
+        this.forceUpdate()
+      }
+    }, 5500)
+  }
+
   private onSchoolModeChanged = () => {
+    this.wordingDropMessage = ''
     if (this.mounted) {
       this.forceUpdate()
     }
@@ -9999,6 +10041,13 @@ export class App extends React.Component<IAppProps, IAppState> {
         className={className}
         style={{ tabSize: currentTabSize }}
       >
+        {this.wordingDropMessage && !isSchoolModeEnabled() && (
+          <div role="status" key={this.wordingDropSequence}
+            className={this.wordingDropSucceeded ? 'wording-drop-notice is-loaded' : 'wording-drop-notice'}>
+            {this.wordingDropSucceeded && <span aria-hidden="true">✓ </span>}
+            {this.wordingDropMessage}
+          </div>
+        )}
         <AppTheme theme={currentTheme} appearance={appearance} />
         {this.loading ? (
           this.renderStartupShell()

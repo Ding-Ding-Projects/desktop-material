@@ -38,6 +38,7 @@ import {
 } from './audio-settings'
 import {
   decideAudioActions,
+  isWithinQuietHours,
   IAudioEnvironment,
   IAudioThrottleState,
   InitialThrottleState,
@@ -303,6 +304,30 @@ export class AudioCueStore {
       reducedMotion,
       screenReaderActive: false,
       localHour: new Date().getHours(),
+    }
+  }
+
+  /** A local import has one outcome. Use the host cue at the user's selected volume. */
+  public playVocabularyOutcome(loaded: boolean): void {
+    const settings = this.settings
+    const env = this.environment()
+    if (!settings.masterEnabled || !settings.sfxEnabled || settings.sfxVolume <= 0 ||
+        isWithinQuietHours(settings.quietHours, env.localHour) ||
+        (settings.respectReducedMotion && env.reducedMotion)) {
+      return
+    }
+    try {
+      const directory = process.env.SystemRoot
+      if (!directory) {
+        return
+      }
+      const audio = this.melodyAudio ?? (this.melodyAudio = new Audio())
+      audio.onerror = null
+      audio.src = encodePathAsUrl(directory, 'Media', loaded ? 'tada.wav' : 'Windows Ding.wav')
+      audio.volume = clamp01(settings.sfxVolume)
+      void audio.play().catch(() => undefined)
+    } catch {
+      // Audio is optional; the visual result is independent of device availability.
     }
   }
 
