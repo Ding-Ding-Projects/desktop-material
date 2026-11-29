@@ -117,3 +117,17 @@ active, unrelated and uncertain work remains retained.
 關閉，設定檔亦已完整備份及核對。安裝同實際設定檔驗收未開始，唔會將套件成功
 當成安裝成功；之後要用已驗證嘅 Squirrel 套件，再經原有新增或開啟流程處理現有
 資料夾，唔可以複製覆蓋佢。
+
+
+## Linux terminal client
+
+The Clone dialog also accepts an existing working checkout when its parent is
+usable and its stored origin exactly matches the entered URL. It opens the
+checkout in the workspace without changing the files, local edits, or Git
+configuration. A linked destination or a path that cannot be verified is
+rejected. Choose another path if the existing folder is unrelated.
+
+**Initialize submodules in a new clone** is off by default. Enabling it runs
+submodule initialization separately, with a two-minute limit after cloning.
+The workspace checkout remains available if initialization fails. Retry from
+the repository tools. Opening an existing clone leaves its submodules alone.

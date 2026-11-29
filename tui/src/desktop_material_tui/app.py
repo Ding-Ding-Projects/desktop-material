@@ -47,6 +47,7 @@ from .application.path_input import (
     inspect_clone_destination,
     path_from_user_input,
 )
+from .infrastructure.git_cloning import checkout_matches_origin, update_clone_submodules
 from .ui.action_flight import single_flight_actions
 from .ui.screens.advanced import AdvancedPane
 from .ui.screens.cheap_lfs import CheapLfsPane
@@ -103,7 +104,7 @@ _CLONE_DESTINATION_ERRORS: dict[str, str] = {
 }
 
 
-def _validated_clone_request(request: CloneRequest) -> tuple[str, Path]:
+def _validated_clone_request(request: CloneRequest) -> tuple[str, Path, bool]:
     """Return a safe source and target from a current filesystem inspection."""
 
     url = request.url.strip()
@@ -114,23 +115,27 @@ def _validated_clone_request(request: CloneRequest) -> tuple[str, Path]:
             "HTTP clone URLs with embedded credentials are not allowed. "
             "Use a credential helper or an SSH URL."
         )
-    destination, problem = inspect_clone_destination(request.destination)
-    if problem is not None:
+    destination, problem = inspect_clone_destination(request.destination, allow_reuse=True)
+    if problem is not None and (problem != "occupied" or destination is None):
         raise _ClonePreflightError(_CLONE_DESTINATION_ERRORS[problem])
     if destination is None:  # Defensive: the inspector always pairs this with a problem.
         raise _ClonePreflightError("The clone destination is not a valid filesystem path.")
-    return url, destination
+    return url, destination, problem == "occupied"
 
 
 def _execute_clone_request(
     request: CloneRequest,
-) -> tuple[Path, subprocess.CompletedProcess[str]]:
+) -> tuple[Path, subprocess.CompletedProcess[str] | None]:
     """Recheck the request immediately before invoking Git without a shell."""
 
-    url, destination = _validated_clone_request(request)
+    url, destination, occupied = _validated_clone_request(request)
     git_executable = shutil.which("git")
     if git_executable is None:
         raise OSError("Git executable was not found on PATH.")
+    if occupied:
+        if checkout_matches_origin(git_executable, destination, url):
+            return destination, None
+        raise _ClonePreflightError(_CLONE_DESTINATION_ERRORS["occupied"])
     result = subprocess.run(  # noqa: S603 - resolved executable, argv only, no shell
         [git_executable, "clone", "--", url, str(destination)],
         capture_output=True,
@@ -1562,7 +1567,7 @@ class DesktopMaterialTUI(App[None]):
         except _ClonePreflightError as error:
             self.notify(str(error), title="Clone failed", severity="error", timeout=15)
             return
-        self.notify("Cloning in the background…", title="Clone")
+        self.notify("Preparing checkout in the background…", title="Clone")
         try:
             destination, result = await asyncio.to_thread(_execute_clone_request, request)
         except _ClonePreflightError as error:
@@ -1579,7 +1584,7 @@ class DesktopMaterialTUI(App[None]):
         except OSError as error:
             self.notify(str(error), title="Clone failed", severity="error", timeout=15)
             return
-        if result.returncode:
+        if result is not None and result.returncode:
             self.notify(
                 result.stderr.strip() or "git clone failed",
                 title="Clone failed",
@@ -1588,9 +1593,24 @@ class DesktopMaterialTUI(App[None]):
             )
             return
         if self.open_repository_path(destination):
-            self.notify(str(destination), title="Clone saved to workspace")
+            title = "Existing checkout opened" if result is None else "Clone saved to workspace"
+            self.notify(str(destination), title=title)
         else:
-            self.notify(str(destination), title="Clone on disk; workspace registration incomplete", severity="warning")
+            self.notify(
+                str(destination),
+                title="Checkout on disk. Workspace registration incomplete.",
+                severity="warning",
+            )
+        if result is not None and request.initialize_submodules:
+            try:
+                await asyncio.to_thread(update_clone_submodules, destination, request.url.strip())
+            except (OSError, subprocess.TimeoutExpired):
+                self.notify(
+                    "Submodule setup did not finish. Retry from the repository tools.",
+                    title="Checkout saved",
+                    severity="warning",
+                    timeout=15,
+                )
 
     @work(exclusive=True, group="create-repository")
     async def _create_repository(self, value: str | None) -> None:

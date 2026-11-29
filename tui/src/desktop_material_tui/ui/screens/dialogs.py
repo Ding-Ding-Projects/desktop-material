@@ -14,6 +14,7 @@ from textual.containers import Horizontal, Vertical, VerticalScroll
 from textual.screen import ModalScreen
 from textual.widgets import (
     Button,
+    Checkbox,
     DirectoryTree,
     Input,
     Label,
@@ -313,6 +314,7 @@ class PathDialog(ModalScreen[str | None]):
 class CloneRequest:
     url: str
     destination: str
+    initialize_submodules: bool = False
 
 
 class CloneDialog(ModalScreen[CloneRequest | None]):
@@ -449,6 +451,10 @@ class CloneDialog(ModalScreen[CloneRequest | None]):
                         id="clone-browser",
                         name=self._translator.t("path.browser.name"),
                     )
+                yield Checkbox(
+                    self._translator.t("clone.initialize_submodules"),
+                    id="clone-submodules",
+                )
                 yield Static("", id="clone-error")
             with ScrollableToolbar(classes="modal-actions"):
                 yield Button(self._translator.t("common.cancel"), id="clone-cancel")
@@ -584,8 +590,8 @@ class CloneDialog(ModalScreen[CloneRequest | None]):
                 focus=destination_input,
             )
             return
-        _destination_path, problem = inspect_clone_destination(destination)
-        if problem is not None:
+        destination_path, problem = inspect_clone_destination(destination, allow_reuse=True)
+        if problem is not None and (problem != "occupied" or destination_path is None):
             problem_key = {
                 "invalid": "clone.error.destination",
                 "occupied": "clone.error.occupied",
@@ -598,7 +604,13 @@ class CloneDialog(ModalScreen[CloneRequest | None]):
             )
             return
         self._clear_error()
-        self.dismiss(CloneRequest(url=url, destination=destination))
+        self.dismiss(
+            CloneRequest(
+                url=url,
+                destination=destination,
+                initialize_submodules=self.query_one("#clone-submodules", Checkbox).value,
+            )
+        )
 
     def action_cancel(self) -> None:
         self.dismiss(None)

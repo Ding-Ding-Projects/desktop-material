@@ -36,7 +36,9 @@ async def test_clone_worker_rechecks_destination_before_git(
     inspections = 0
     git_calls: list[tuple[tuple[Any, ...], dict[str, Any]]] = []
 
-    def inspect_destination(_value: str) -> tuple[Path | None, str | None]:
+    def inspect_destination(
+        _value: str, *, allow_reuse: bool = False
+    ) -> tuple[Path | None, str | None]:
         nonlocal inspections
         inspections += 1
         if inspections == 1:
@@ -81,7 +83,9 @@ async def test_clone_worker_rejects_embedded_http_credentials(
     inspected: list[str] = []
     git_calls: list[tuple[tuple[Any, ...], dict[str, Any]]] = []
 
-    def inspect_destination(value: str) -> tuple[Path | None, str | None]:
+    def inspect_destination(
+        value: str, *, allow_reuse: bool = False
+    ) -> tuple[Path | None, str | None]:
         inspected.append(value)
         return Path(value).resolve(), None
 
@@ -123,7 +127,9 @@ async def test_clone_worker_uses_argv_without_a_shell_after_both_checks(
     inspections: list[str] = []
     git_calls: list[tuple[tuple[Any, ...], dict[str, Any]]] = []
 
-    def inspect_destination(value: str) -> tuple[Path | None, str | None]:
+    def inspect_destination(
+        value: str, *, allow_reuse: bool = False
+    ) -> tuple[Path | None, str | None]:
         inspections.append(value)
         return destination.resolve(), None
 

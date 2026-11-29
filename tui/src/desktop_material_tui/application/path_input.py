@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import re
 from pathlib import Path
 from typing import Literal
@@ -93,23 +94,33 @@ def clone_url_embeds_http_credentials(value: str) -> bool:
 
 def inspect_clone_destination(
     value: str | Path,
+    *,
+    allow_reuse: bool = False,
 ) -> tuple[Path | None, CloneDestinationProblem | None]:
     """Resolve a clone target and explain why Git must not write there.
 
-    The destination may be absent or an existing empty directory. A symlink is
-    rejected explicitly so a path cannot be swapped into an unrelated location
-    between the dialog preflight and the background worker's matching recheck.
+    With reuse enabled, a populated directory is returned with the occupied
+    verdict so the worker can verify its identity before opening it. Symbolic
+    links in the destination or its ancestry are rejected in either mode.
     """
 
     try:
         candidate = path_from_user_input(value)
-        if candidate.is_symlink():
+        parent = candidate.parent
+        resolved_parent = parent.resolve()
+        if candidate.is_symlink() or resolved_parent != Path(os.path.abspath(parent)):
             return None, "symlink"
-        if candidate.exists():
-            if not candidate.is_dir() or any(candidate.iterdir()):
-                return None, "occupied"
-        elif not candidate.parent.is_dir():
+        if not resolved_parent.is_dir() or not os.access(resolved_parent, os.X_OK):
             return None, "parent"
-        return candidate.resolve(), None
+        destination = resolved_parent / candidate.name
+        if destination.exists():
+            if not destination.is_dir():
+                return None, "occupied"
+            if any(destination.iterdir()):
+                metadata = destination / ".git"
+                if allow_reuse and metadata.is_dir() and not metadata.is_symlink():
+                    return destination, "occupied"
+                return None, "occupied"
+        return destination, None
     except (OSError, RuntimeError, ValueError):
         return None, "invalid"
