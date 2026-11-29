@@ -58,15 +58,41 @@ Chrome/Edge registry location; callers must execute that argv without a shell.
 Host-manifest generation refuses wildcard origins and requires both an exact
 32-character Chrome extension ID and an absolute Windows executable path.
 
-The remaining packaging blocker is concrete: Chrome's native-messaging host
-manifest must name a real executable and an exact extension ID. This unsigned
-project does not generate or store a browser-extension signing key, and its
-Windows package currently has no standalone native host executable. Therefore
-the host manifest is intentionally a pure builder used by a future packaging
-lane, not a checked-in manifest containing a guessed path or wildcard origin.
-The extension source can be loaded unpacked for contract review, but it cannot
-claim end-to-end delivery until a supported host executable and an owner-
-approved stable extension ID exist.
+The checked-in source can be loaded unpacked for contract review. Packaged
+Chrome and Edge distribution requires a genuine CRX3 and a stable,
+owner-approved extension ID. The native-messaging host must use that exact ID
+and a real executable path. Desktop Material's Squirrel installer remains
+unsigned, and this browser extension uses a separate signing path.
+
+### Package and verify a CRX3
+
+Run the Node command from the repository root. The release operator supplies
+the existing project-owned RSA private key from approved protected storage on
+standard input, as PEM. The public extension ID must come from the approved
+identity record. Keep the key out of arguments, environment variables, files
+in the checkout, and logs. If the approved identity or key is unavailable,
+the packed release stays pending.
+
+```text
+node script/package-browser-extension.mjs pack <extension-id> <output.crx> <commit-sha>
+node script/package-browser-extension.mjs verify <extension-id> <output.crx>
+```
+
+The pack command reads the tracked extension source from the specified commit
+and refuses a mismatched identity or existing output file. The verify command
+reads the emitted CRX3, derives the public extension ID, and verifies the
+signature over the signed header and ZIP payload. Keep the reported source
+commit, public extension ID, and package SHA-256 with the release record. The
+signature proves possession of the corresponding project key. Browser
+installation eligibility, store approval, and native-messaging functionality
+require separate verification. See Chromium's
+[CRX3 format](https://chromium.googlesource.com/chromium/src/+/main/components/crx_file/crx3.proto)
+and
+[package creator](https://chromium.googlesource.com/chromium/src/+/main/components/crx_file/crx_creator.cc).
+
+The host-manifest builder remains available for an installed host to use.
+Signed-package release, native-host installation, and end-to-end browser
+handoff remain pending.
 
 ## Verification
 
