@@ -214,6 +214,14 @@ export const DocsBrowserArticleSummaries: ReadonlyArray<IDocsBrowserArticleSumma
       sourcePath: 'docs/features/design-system/documentation-reading-paths.md',
     },
     {
+      id: 'design-system/editor-starting-points',
+      category: 'design-system',
+      title: 'Starting an editable draft',
+      description:
+        'Merge-conflict and interactive-rebase editors open with the actual conflict or commit list. Appearance and motion controls open with active values. These are existing-record…',
+      sourcePath: 'docs/features/design-system/editor-starting-points.md',
+    },
+    {
       id: 'design-system/live-charts',
       category: 'design-system',
       title: 'Live charts / 即時圖表',
@@ -1759,7 +1767,7 @@ export const DocsBrowserCategories: ReadonlyArray<IDocsBrowserCategory> = [
   {
     name: 'design-system',
     label: 'Design System',
-    count: 36,
+    count: 37,
   },
   {
     name: 'identity-and-workspace',
@@ -1799,4 +1807,4 @@ export const DocsBrowserCategories: ReadonlyArray<IDocsBrowserCategory> = [
 ]
 
 /** How many articles the bundle carries. Asserted against the tree in CI. */
-export const DocsBrowserArticleCount = 204
+export const DocsBrowserArticleCount = 205

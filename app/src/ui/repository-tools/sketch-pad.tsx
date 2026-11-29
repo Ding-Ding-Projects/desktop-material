@@ -1,4 +1,5 @@
 import * as React from 'react'
+import { DrawingStarters, defaultDrawingBrush } from './drawing-starters'
 import { createHash } from 'crypto'
 import { DrawingChange, DrawingHistory } from '../../lib/drawing-history'
 import {
@@ -160,9 +161,9 @@ function DrawingBoard({
   const [record, setRecord] = React.useState(initial.record)
   const [pending, setPending] = React.useState<Mark | null>(null)
   const active = React.useRef<{ id: number; mark: Mark } | null>(null)
-  const [tool, setTool] = React.useState<DrawingTool>('Pen')
-  const [color, setColor] = React.useState<string>(SketchInks[0])
-  const [size, setSize] = React.useState(4)
+  const [tool, setTool] = React.useState<DrawingTool>(defaultDrawingBrush.tool)
+  const [color, setColor] = React.useState<string>(defaultDrawingBrush.color)
+  const [size, setSize] = React.useState<number>(defaultDrawingBrush.size)
   const [panel, setPanel] = React.useState(() =>
     preference('minimized', 'false') === 'true' ? 'Minimized' : 'Tools'
   )
@@ -186,6 +187,7 @@ function DrawingBoard({
     setDock(position)
     storePreference('dock', position)
   }
+  const [emptyChosen, chooseEmpty] = React.useState(false)
   const [confirm, setConfirm] = React.useState(false)
   const [message, setMessage] = React.useState(
     initial.locked
@@ -404,6 +406,9 @@ function DrawingBoard({
         }
       }}
     >
+      {!background && !initial.locked && marks.length === 0 && !emptyChosen && <DrawingStarters add={append} empty={() => {
+        setTool(defaultDrawingBrush.tool); setColor(defaultDrawingBrush.color); setSize(defaultDrawingBrush.size); chooseEmpty(true); surface.current?.focus()
+      }} />}
       <div
         className="sketch-pad-toolbar"
         role="group"

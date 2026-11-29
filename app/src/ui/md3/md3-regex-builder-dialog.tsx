@@ -1,4 +1,5 @@
 import * as React from 'react'
+import { PatternStarters } from '../lib/regex-builder/pattern-starters'
 import * as ReactDOM from 'react-dom'
 import classNames from 'classnames'
 
@@ -708,7 +709,7 @@ export function Md3RegexBuilderDialog(props: IMd3RegexBuilderDialogProps) {
           />
         </div>
 
-        <div className="md3-regex-builder__pattern">
+        <PatternStarters pattern={pattern} openingPattern={initialPattern} change={setPattern} /><div className="md3-regex-builder__pattern">
           <span className="md3-regex-builder__delimiter" aria-hidden={true}>
             /
           </span>

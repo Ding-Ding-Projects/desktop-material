@@ -31,6 +31,7 @@ interface IEditableAgentSetupCommand extends IAgentSetupCommand {
 interface IAgentSetupCommandsEditorState {
   readonly commands: ReadonlyArray<IEditableAgentSetupCommand>
   readonly saveFailed: boolean
+  readonly starter: string
 }
 
 function cloneEditableCommand(
@@ -50,18 +51,40 @@ export class AgentSetupCommandsEditor extends React.Component<
   IAgentSetupCommandsEditorState
 > {
   private readonly dialogRef = React.createRef<HTMLDivElement>()
+  private revisions: Array<ReadonlyArray<IEditableAgentSetupCommand>> = []
+  private revision = 0
   private nextKey: number
 
   public constructor(props: IAgentSetupCommandsEditorProps) {
     super(props)
     this.nextKey = props.commands.length
     this.state = {
+      starter: 'standard',
       commands: props.commands.map(cloneEditableCommand),
       saveFailed: false,
     }
   }
 
+  public componentDidUpdate(
+    _previous: IAgentSetupCommandsEditorProps,
+    previous: IAgentSetupCommandsEditorState
+  ) {
+    const current = this.state.commands
+    if (
+      previous.commands === current ||
+      this.revisions[this.revision] === current
+    )
+      return
+    this.revisions = [
+      ...this.revisions.slice(0, this.revision + 1),
+      current,
+    ].slice(-32)
+    this.revision = this.revisions.length - 1
+    this.forceUpdate()
+  }
+
   public componentDidMount() {
+    this.revisions = [this.state.commands]
     document.addEventListener(
       LanguageModeChangedEvent,
       this.onLanguageModeChanged
@@ -145,16 +168,41 @@ export class AgentSetupCommandsEditor extends React.Component<
     target?.focus()
   }
 
+  private defaultRow(
+    executable: AgentSetupExecutableId = 'node'
+  ): IEditableAgentSetupCommand {
+    return { key: this.nextKey++, enabled: true, executable, args: [''] }
+  }
+
+  private useStarter = () => {
+    const choice = this.state.starter
+    let commands: ReadonlyArray<IEditableAgentSetupCommand>
+    if (choice === 'saved')
+      commands = this.props.commands.map(command =>
+        cloneEditableCommand(command, this.nextKey++)
+      )
+    else if (choice === 'empty') commands = []
+    else
+      commands = [
+        this.defaultRow(AgentSetupExecutableIds.find(id => id === choice)),
+      ]
+    this.setState({ commands, saveFailed: false })
+  }
+
+  private moveRevision = (delta: number) => {
+    const revision = this.revision + delta
+    if (revision < 0 || revision >= this.revisions.length) return
+    this.revision = revision
+    this.setState({ commands: this.revisions[revision], saveFailed: false })
+  }
+
   private onAddCommand = () => {
     if (this.state.commands.length >= MaximumAgentSetupCommands) {
       return
     }
-    const key = this.nextKey++
+    const row = this.defaultRow()
     this.setState(previous => ({
-      commands: [
-        ...previous.commands,
-        { key, enabled: true, executable: 'node', args: [''] },
-      ],
+      commands: [...previous.commands, row],
       saveFailed: false,
     }))
   }
@@ -425,14 +473,60 @@ export class AgentSetupCommandsEditor extends React.Component<
           </h3>
           <p>{t('agentSessions.setup.description')}</p>
         </div>
+        <details>
+          <summary>Command list starting points</summary>
+          <label>
+            Start with{' '}
+            <select
+              value={this.state.starter}
+              onChange={e => this.setState({ starter: e.currentTarget.value })}
+            >
+              <option value="standard">Default command row</option>
+              <option value="saved">Saved repository setup</option>
+              <option value="empty">Empty list</option>
+              {AgentSetupExecutableIds.map(id => (
+                <option key={id} value={id}>
+                  {id}
+                </option>
+              ))}
+            </select>
+          </label>
+          <p>
+            {this.state.starter === 'saved'
+              ? 'Restore ' +
+                this.props.commands.length +
+                ' saved command rows with their arguments and enabled states.'
+              : this.state.starter === 'empty'
+                ? 'Remove all rows from this draft.'
+                : 'Create one enabled ' +
+                  (this.state.starter === 'standard'
+                    ? 'node'
+                    : this.state.starter) +
+                  ' row with one empty argument to edit.'}{' '}
+            Applying changes the draft only. Save separately.
+          </p>
+          <Button onClick={this.useStarter}>Apply starting point</Button>
+          <Button
+            disabled={this.revision <= 0}
+            onClick={() => this.moveRevision(-1)}
+          >
+            Undo draft edit
+          </Button>
+          <Button
+            disabled={this.revision >= this.revisions.length - 1}
+            onClick={() => this.moveRevision(1)}
+          >
+            Redo draft edit
+          </Button>
+        </details>
         <p className="agent-setup-commands-count" aria-live="polite">
           {this.state.commands.length === 0
             ? t('agentSessions.setup.count.none')
             : this.state.commands.length === 1
-            ? t('agentSessions.setup.count.one')
-            : t('agentSessions.setup.count.some', {
-                count: String(this.state.commands.length),
-              })}
+              ? t('agentSessions.setup.count.one')
+              : t('agentSessions.setup.count.some', {
+                  count: String(this.state.commands.length),
+                })}
         </p>
         {this.state.commands.map((command, index) =>
           this.renderCommand(command, index)

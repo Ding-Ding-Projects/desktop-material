@@ -287,6 +287,13 @@
       d: 'Start with the task you need to finish. The public documentation groups feature guides by workflow and links to the complete wiki alongside them.',
     },
     {
+      t: 'Starting an editable draft',
+      h: 'features/design-system/editor-starting-points.html',
+      s: 'features/design-system/editor-starting-points.md',
+      c: 'features',
+      d: 'Merge-conflict and interactive-rebase editors open with the actual conflict or commit list. Appearance and motion controls open with active values. These are existing-record…',
+    },
+    {
       t: 'Live charts / 即時圖表',
       h: 'features/design-system/live-charts.html',
       s: 'features/design-system/live-charts.md',
