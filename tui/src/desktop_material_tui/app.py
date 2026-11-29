@@ -288,7 +288,9 @@ class DesktopMaterialTUI(App[None]):
         self._settings_undo_stack: list[Any] = []
         self._settings_redo_stack: list[Any] = []
         self._preferred_repository_rail_width = RepositoryRailSplitter.DEFAULT_WIDTH
-        self._setup_marker: Path | None = None
+        self._setup_draft: Path | None = None
+        self._setup_step: int | None = None
+        self._setup_finished = False
         try:
             stamp = Path(__file__).with_name("source-updated.txt").read_text(encoding="utf-8").strip()
             self._source_updated = datetime.fromisoformat(stamp).astimezone(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
@@ -404,8 +406,9 @@ class DesktopMaterialTUI(App[None]):
             )
         self._refresh_repository_tab_safety()
         if (
-            self.initial_repository is None and not restored and self._setup_marker
-            and not self._setup_marker.exists()
+            self.initial_repository is None
+            and not self._setup_finished
+            and (self._setup_step is not None or not restored)
         ):
             self.call_after_refresh(self._show_workspace_setup)
         self.call_after_refresh(self._start_dim_sum_surprise)
@@ -482,7 +485,19 @@ class DesktopMaterialTUI(App[None]):
                 startup_marker.write_text("completed\n", encoding="utf-8")
                 with suppress(OSError):
                     startup_marker.chmod(0o600)
-            self._setup_marker = paths.state_dir / "workspace-setup-complete"
+            legacy_setup_marker = paths.state_dir / "workspace-setup-complete"
+            self._setup_draft = paths.state_dir / "workspace-setup-v1"
+            self._setup_finished = legacy_setup_marker.is_file()
+            try:
+                with self._setup_draft.open(encoding="utf-8") as draft:
+                    saved = draft.read(16)
+            except (OSError, UnicodeError):
+                saved = ""
+            if saved == "complete\n":
+                self._setup_finished = True
+            elif saved in {"0\n", "1\n", "2\n"}:
+                self._setup_step = int(saved)
+                self._setup_finished = False
             self._config_store = ConfigStore(paths)
             try:
                 self._config = self._config_store.load()
@@ -959,7 +974,7 @@ class DesktopMaterialTUI(App[None]):
             return False
         self.active_repository = repository_path
         retained = self._remember_repository(repository_path)
-        if retained:
+        if retained and self._setup_step is None and not self._setup_finished:
             self._finish_setup()
         self._refresh_repository_navigation()
         self._bind_repository(service)
@@ -1437,25 +1452,67 @@ class DesktopMaterialTUI(App[None]):
     def _show_workspace_setup(self) -> None:
         from .ui.screens.workspace_setup import WorkspaceSetup
 
-        self.push_screen(WorkspaceSetup(), self._handle_setup_choice)
+        if isinstance(self.screen, WorkspaceSetup):
+            return
+        if self._setup_step is None:
+            self._save_setup_step(0)
+        step = self._setup_step or 0
+        self.push_screen(
+            WorkspaceSetup(step, self.active_repository is not None, self._save_setup_step),
+            self._handle_setup_choice,
+        )
 
     def _handle_setup_choice(self, choice: str | None) -> None:
         if choice == "settings":
             self.query_one("#main-tabs", TabbedContent).active = "settings-tab"
             self.query_one("#settings-search", SearchBar).query_one(Input).focus()
         elif choice == "open":
-            self.action_open_repository()
+            self._show_open_repository_dialog(self._resume_setup_after_open)
         elif choice == "clone":
-            self._show_clone_dialog()
-        elif choice == "skip":
+            self.push_screen(
+                CloneDialog(),
+                lambda request: self._clone_request(request, resume_setup=True),
+            )
+        elif choice == "finish":
             self._finish_setup()
+            self.query_one("#main-tabs", TabbedContent).active = "changes-tab"
+
+    def _resume_setup_after_open(self, value: str | None) -> None:
+        if value:
+            self.open_repository_path(value)
+        self._show_workspace_setup()
+
+    def _write_setup_draft(self, value: str) -> bool:
+        from .infrastructure.persistence.atomic import atomic_write_text
+        from .ui.i18n import t
+
+        if self._setup_draft is not None:
+            try:
+                atomic_write_text(self._setup_draft, value)
+                return True
+            except OSError:
+                pass
+        self.notify(t("setup.save-failed"), severity="warning")
+        return False
+
+    def _save_setup_step(self, step: int) -> None:
+        self._setup_step = step
+        self._setup_finished = False
+        self._write_setup_draft(f"{step}\n")
 
     def _finish_setup(self) -> None:
-        if self._setup_marker is not None:
-            with suppress(OSError):
-                self._setup_marker.touch(mode=0o600, exist_ok=True)
+        if self._write_setup_draft("complete\n"):
+            self._setup_step = None
+            self._setup_finished = True
 
     def action_open_repository(self) -> None:
+        self._show_open_repository_dialog(
+            lambda value: self.open_repository_path(value) if value else None
+        )
+
+    def _show_open_repository_dialog(
+        self, callback: Callable[[str | None], object]
+    ) -> None:
         initial = str(self.active_repository.parent) if self.active_repository else ""
         translator = self._translator
         self.push_screen(
@@ -1464,7 +1521,7 @@ class DesktopMaterialTUI(App[None]):
                 initial=initial,
                 submit_label=translator.t("common.open") if translator else "Open",
             ),
-            lambda value: self.open_repository_path(value) if value else None,
+            callback,
         )
 
     def _show_clone_dialog(self) -> None:
@@ -1488,7 +1545,16 @@ class DesktopMaterialTUI(App[None]):
         self._create_repository(value)
 
     @work(group="clone")
-    async def _clone_request(self, request: CloneRequest | None) -> None:
+    async def _clone_request(
+        self, request: CloneRequest | None, *, resume_setup: bool = False
+    ) -> None:
+        try:
+            await self._clone_repository(request)
+        finally:
+            if resume_setup and not self._setup_finished:
+                self._show_workspace_setup()
+
+    async def _clone_repository(self, request: CloneRequest | None) -> None:
         if request is None:
             return
         try:

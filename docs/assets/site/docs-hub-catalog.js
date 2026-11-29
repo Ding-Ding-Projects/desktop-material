@@ -539,6 +539,13 @@
       d: "The repository tab strip's trailing cluster carries the signature per-account settings-repo feedback from the v2 design: a persistent commit chip, a Settings-history entry…",
     },
     {
+      t: 'Set up your workspace',
+      h: 'features/identity-and-workspace/workspace-setup.html',
+      s: 'features/identity-and-workspace/workspace-setup.md',
+      c: 'features',
+      d: 'After completing the welcome flow, use Workspace setup to configure your workspace. Open Workspace setup from the command palette at any time to resume or revisit it.',
+    },
+    {
       t: 'Actions workflow manager',
       h: 'features/integrations/actions-workflow-manager.html',
       s: 'features/integrations/actions-workflow-manager.md',
