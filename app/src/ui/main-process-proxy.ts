@@ -248,6 +248,8 @@ export const quitAndInstallUpdate = sendProxy('quit-and-install-updates', 0)
 /** Tell the main process to quit the app */
 export const quitApp = sendProxy('quit-app', 1)
 
+export const openQuicktypeStudio = sendProxy('open-quicktype-studio', 0)
+
 /** Open a repository in a separate Desktop Material window. */
 export const openRepositoryInNewWindow = sendProxy(
   'open-repository-in-new-window',

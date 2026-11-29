@@ -1,0 +1,10 @@
+@font-face {
+  font-family: Geist;
+  src: url("../../docs/assets/quicktype-studio/assets/geist-latin-wght-normal-BgDaEnEv.woff2") format("woff2");
+  font-weight: 100 900;
+}
+@font-face {
+  font-family: "Geist Mono";
+  src: url("../../docs/assets/quicktype-studio/assets/geist-mono-latin-wght-normal-XN7g48iV.woff2") format("woff2");
+  font-weight: 100 900;
+}

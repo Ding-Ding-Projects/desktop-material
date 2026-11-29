@@ -1,0 +1,8 @@
+{
+  "name": "desktop-material-studio-build",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@cfworker/json-schema": "4.1.7"
+  }
+}
