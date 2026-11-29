@@ -45,6 +45,18 @@ def _inspection_environment() -> dict[str, str]:
     }
 
 
+def _expected_origin_urls(source_url: str) -> tuple[bytes, ...]:
+    original = os.fsencode(source_url) + b"\0"
+    local = Path(source_url)
+    if local.is_absolute() or (":" in source_url and not source_url.startswith(("./", "../"))):
+        return (original,)
+
+    # Git anchors relative local sources to its starting directory and keeps
+    # the exact path spelling, including any explicit dot segments.
+    absolute = f"{Path.cwd().as_posix().rstrip('/')}/{source_url}"
+    return original, os.fsencode(absolute) + b"\0"
+
+
 def checkout_matches_origin(git: str, destination: Path, expected_url: str) -> bool:
     """Check the exact stored origin of a real, non-linked working checkout."""
 
@@ -66,7 +78,7 @@ def checkout_matches_origin(git: str, destination: Path, expected_url: str) -> b
         origin = run(
             [*prefix, "config", "--local", "--no-includes", "--null", "--get-all", "remote.origin.url"]
         ).stdout
-        if origin != os.fsencode(expected_url) + b"\0":
+        if origin not in _expected_origin_urls(expected_url):
             return False
         run([*prefix, "rev-parse", "--verify", "HEAD^{commit}"])
         return _checkout_identity(destination) == identity
@@ -78,10 +90,6 @@ def update_clone_submodules(destination: Path, source_url: str) -> None:
     """Attempt optional submodule setup separately from cloning and registration."""
 
     git = shutil.which("git")
-    # Git records local path sources as absolute paths when cloning.
-    local_source = Path(source_url)
-    if local_source.is_dir():
-        source_url = str(local_source.absolute())
     if git is None or not checkout_matches_origin(git, destination, source_url):
         raise OSError("The checkout could not be verified before submodule setup.")
     result = subprocess.run(  # noqa: S603 - resolved executable and fixed argv
