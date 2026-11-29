@@ -19,6 +19,7 @@ export function studioEdition(studio) {
     name: 'desktop-material-offline-edition',
     enforce: 'pre',
     resolveId(id) {
+      if (id === 'studio:source-starters') return path.join(adapters, 'source-starters.js')
       if (id === 'studio:validation')
         return path.join(adapters, 'schema-validation.js')
       if (id === 'studio:typescript-client')
@@ -71,6 +72,14 @@ export function studioEdition(studio) {
           'import { host, serverGenerate, edition } from "./platform";',
           'import { typescriptRequest } from "studio:typescript-client";'
         )
+      }
+      if (file.endsWith('/src/pages/generate.ts')) {
+        const graphqlExample = fs.readFileSync(path.join(studio, '../test/inputs/graphql/github1.graphql'), 'utf8')
+        const shapes = 'const grid = h(\n        "div",\n        { class: "code-grid" },\n        gutter,\n        h("div", { class: "code-edit-wrap" }, pre, ta),\n    );'
+        const result = replaceRange(code, '    return h(\n        "div",\n        { class: "code-grid" },',
+          '        h("div", { class: "code-edit-wrap" }, pre, ta),\n    );',
+          shapes + '\n    return h("div", {}, sourceStarters(s, ta, gen.kind, [...SAMPLES, {kind:"graphql", title:"GitHub fixture query", text:' + JSON.stringify(graphqlExample) + '}]), grid);')
+        return 'import { sourceStarters } from "studio:source-starters";\n' + result
       }
       if (file.endsWith('/src/pages/jsonEditor.ts')) {
         let result = code.replace(

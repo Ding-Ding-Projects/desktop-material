@@ -18,6 +18,7 @@ from ...application.search import (
     RegexFlags,
     SafeRegex,
 )
+from ..widgets.text_draft_starters import TextDraftStarters
 from ..widgets.responsive_layout import ResponsiveFormRow, ScrollableToolbar
 from ..widgets.search_bar import SearchState
 
@@ -49,6 +50,9 @@ class RegexBuilderPane(Vertical):
     }
 
     def compose(self) -> ComposeResult:
+        self._opening_pattern = ""
+        self._drafts: list[str] = [""]
+        self._draft_index = 0
         yield Label("RE2 regex builder", classes="modal-title")
         yield Static(
             "Safe linear-time RE2 dialect · no look-around or backreferences · "
@@ -69,6 +73,14 @@ class RegexBuilderPane(Vertical):
             yield Button("*", id="regex-star")
             yield Button("+", id="regex-plus")
             yield Button("{1,3}", id="regex-range")
+        with ScrollableToolbar(id="regex-starters"):
+            yield Button("Opening pattern", id="regex-starter-opening")
+            yield Button("Start empty", id="regex-starter-empty")
+            yield Button("Lowercase word", id="regex-starter-word")
+            yield Button("Whole line", id="regex-starter-line")
+            yield Button("Undo pattern", id="regex-starter-undo", disabled=True)
+            yield Button("Redo pattern", id="regex-starter-redo", disabled=True)
+        yield Static("Choose a starting point to edit its pattern.", id="regex-starter-description", markup=False)
         with ResponsiveFormRow():
             yield Input(
                 placeholder="Pattern",
@@ -87,6 +99,7 @@ class RegexBuilderPane(Vertical):
         )
         yield Static("Valid RE2 pattern.", id="regex-feedback")
         with Horizontal(classes="screen-split"):
+            yield TextDraftStarters("regex-sample")
             yield TextArea(
                 "",
                 placeholder="Paste sample text here. It stays local.",
@@ -114,6 +127,9 @@ class RegexBuilderPane(Vertical):
     def load_state(self, state: SearchState, surface_id: str) -> None:
         """Load compact-search state into the full builder."""
 
+        self._opening_pattern = state.query
+        self._drafts = [state.query]
+        self._draft_index = 0
         self.current_surface_id = surface_id
         self.query_one("#regex-pattern", Input).value = state.query
         flags = set(state.flags)
@@ -124,6 +140,7 @@ class RegexBuilderPane(Vertical):
         for flag in flags:
             if flag in {"i", "m", "s"}:
                 selection.select(flag)
+        self._record_draft(self.query_one("#regex-pattern", Input).value)
         self._evaluate()
 
     def state(self) -> SearchState:
@@ -139,7 +156,9 @@ class RegexBuilderPane(Vertical):
 
     def on_button_pressed(self, event: Button.Pressed) -> None:
         button_id = event.button.id or ""
-        if button_id in self.TOKEN_BUTTONS:
+        if button_id.startswith("regex-starter-"):
+            self._use_starter(button_id.removeprefix("regex-starter-"))
+        elif button_id in self.TOKEN_BUTTONS:
             fragment, description = self.TOKEN_BUTTONS[button_id]
             if fragment == "literal":
                 fragment = re2.escape("text")
@@ -152,6 +171,40 @@ class RegexBuilderPane(Vertical):
             apply_callback = getattr(self.app, "apply_regex_builder", None)
             if callable(apply_callback):
                 apply_callback(self.current_surface_id, self.state())
+
+    def _use_starter(self, choice: str) -> None:
+        field = self.query_one("#regex-pattern", Input)
+        fragments = self.TOKEN_BUTTONS
+        if choice in {"undo", "redo"}:
+            index = self._draft_index + (-1 if choice == "undo" else 1)
+            if not 0 <= index < len(self._drafts):
+                return
+            self._draft_index = index
+            value = self._drafts[index]
+        else:
+            presets = {
+                "opening": self._opening_pattern,
+                "empty": "",
+                "word": fragments["regex-class"][0] + fragments["regex-plus"][0],
+                "line": "".join(fragments[key][0] for key in (
+                    "regex-start", "regex-any", "regex-star", "regex-end"
+                )),
+            }
+            value = presets[choice]
+        field.value = value
+        field.cursor_position = len(value)
+        self.query_one("#regex-starter-description", Static).update(
+            f"Pattern: {value or '(empty)'}. Flags and sample text are unchanged."
+        )
+        self._record_draft(value)
+        field.focus()
+
+    def _record_draft(self, value: str) -> None:
+        if self._drafts[self._draft_index] != value:
+            self._drafts = (self._drafts[: self._draft_index + 1] + [value])[-64:]
+            self._draft_index = len(self._drafts) - 1
+        self.query_one("#regex-starter-undo", Button).disabled = self._draft_index == 0
+        self.query_one("#regex-starter-redo", Button).disabled = self._draft_index + 1 >= len(self._drafts)
 
     def _insert(self, token: str) -> None:
         pattern = self.query_one("#regex-pattern", Input)
@@ -166,6 +219,8 @@ class RegexBuilderPane(Vertical):
 
     @on(Input.Changed, "#regex-pattern")
     def _pattern_changed(self) -> None:
+        if self.is_mounted:
+            self._record_draft(self.query_one("#regex-pattern", Input).value)
         self._evaluate()
 
     @on(TextArea.Changed, "#regex-sample")

@@ -50,6 +50,7 @@ from ...infrastructure.git.advanced import (
     RebasePreview,
 )
 from ..action_flight import single_flight_actions
+from ..widgets.text_draft_starters import TextDraftStarters
 from ..widgets.png_picture import (
     MAX_PNG_BYTES,
     decode_png_bytes,
@@ -332,6 +333,7 @@ class ChangesPane(RepositoryPane):
                 max_length=200,
                 select_on_focus=False,
             )
+            yield TextDraftStarters("commit-body")
             yield TextArea(
                 "",
                 placeholder="Description (optional)",
@@ -2186,6 +2188,7 @@ class StashesPane(RepositoryPane):
                     id="stash-branch-name",
                     select_on_focus=False,
                 )
+                yield TextDraftStarters("stash-paths")
                 yield TextArea(
                     "",
                     placeholder="Selective stash paths, one repository path per line",

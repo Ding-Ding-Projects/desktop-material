@@ -43,6 +43,7 @@ from ...infrastructure.git.advanced import (
     WorktreeRecord,
 )
 from ..action_flight import single_flight_actions
+from ..widgets.text_draft_starters import TextDraftStarters
 from ..widgets.responsive_layout import ScrollableToolbar
 from .dialogs import DecisionDialog
 from .repository_panes import RepositoryPane
@@ -196,6 +197,7 @@ class AdvancedPane(RepositoryPane):
                 )
                 yield Checkbox("Cone mode (directory paths)", value=True, id="sparse-cone")
                 yield Label("One directory or pattern per line", classes="field-label")
+                yield TextDraftStarters("sparse-patterns")
                 yield TextArea(
                     "",
                     placeholder="src\nREADME.md",
@@ -235,6 +237,7 @@ class AdvancedPane(RepositoryPane):
                     "Exact repository roots, one per line",
                     classes="field-label",
                 )
+                yield TextDraftStarters("batch-repositories")
                 yield TextArea(
                     "",
                     placeholder="/home/you/src/repository-one\n/home/you/src/repository-two",
@@ -271,6 +274,7 @@ class AdvancedPane(RepositoryPane):
                     id="failure-operation",
                     select_on_focus=False,
                 )
+                yield TextDraftStarters("failure-text")
                 yield TextArea(
                     "",
                     placeholder="Paste the reported Git error (bounded to 16 KiB)",

@@ -26,6 +26,7 @@ from textual.widgets import (
 
 from ...application.search import RegexFlags, SearchMode, SearchService
 from ..action_flight import single_flight_actions
+from ..widgets.text_draft_starters import TextDraftStarters
 from ..widgets.responsive_layout import ResponsiveFormRow, ScrollableToolbar
 from ..widgets.search_bar import SearchBar, SearchState
 from .dialogs import DecisionDialog
@@ -165,6 +166,7 @@ class GitHubPane(Vertical):
                         id="issue-title",
                         select_on_focus=False,
                     )
+                    yield TextDraftStarters("issue-body")
                     yield TextArea(
                         "",
                         placeholder="Issue body",
@@ -238,6 +240,7 @@ class GitHubPane(Vertical):
                                 classes="screen-detail",
                             )
                         with Vertical(classes="form-panel"):
+                            yield TextDraftStarters("pr-review-body")
                             yield TextArea(
                                 "",
                                 placeholder="Review body (required for comment/request changes)",
@@ -296,6 +299,7 @@ class GitHubPane(Vertical):
                                     id="pr-base",
                                     select_on_focus=False,
                                 )
+                            yield TextDraftStarters("pr-body")
                             yield TextArea(
                                 "",
                                 placeholder="Pull request body",
@@ -563,6 +567,7 @@ class GitHubPane(Vertical):
                         id="release-detail",
                         classes="screen-detail",
                     )
+                yield TextDraftStarters("release-body")
                 yield TextArea(
                     "",
                     placeholder="Release notes",
@@ -626,6 +631,7 @@ class GitHubPane(Vertical):
                         select_on_focus=False,
                     )
                     yield Button("Execute", id="api-execute", variant="primary")
+                yield TextDraftStarters("api-body")
                 yield TextArea(
                     "",
                     placeholder='JSON body, e.g. {"title":"Example"}',
