@@ -6,6 +6,8 @@ Desktop Material 係 Windows 上嘅 Git 同 GitHub 桌面用戶端，以 Materia
 
 [**Download v4.0.133501**](https://github.com/Ding-Ding-Projects/desktop-material/releases/tag/v4.0.133501) · [**Documentation**](https://ding-ding-projects.github.io/desktop-material/) · [**Feature guide**](docs/features/README.md)
 
+For offline reading on a phone, look for `Desktop-Material-Documentation.pdf` in the [release assets](https://github.com/Ding-Ding-Projects/desktop-material/releases). The PDF includes the documentation, the published wiki snapshot, and a linked table of contents.
+
 Latest maintenance source record: [October 15 bug audit](docs/features/quality-and-reliability/bug-audit-2026-10-15.md), with fifteen fixes, focused test results, and separate release-verification limits.
 
 ## Get Desktop Material / 安裝

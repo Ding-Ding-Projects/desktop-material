@@ -1,0 +1,10 @@
+{
+  "name": "desktop-material-documentation-pdf-tooling",
+  "private": true,
+  "dependencies": {
+    "github-slugger": "2.0.0",
+    "jsdom": "26.1.0",
+    "marked": "4.0.10",
+    "playwright": "1.62.1"
+  }
+}

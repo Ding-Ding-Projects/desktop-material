@@ -612,6 +612,8 @@ jobs:
               ;;
           esac
 
+      - uses: ./.github/actions/build-documentation-pdf
+
       - name: Publish GitHub release
         shell: bash
         # RELEASE_TOKEN (a fine-grained PAT with Contents write on this repo)
@@ -625,7 +627,7 @@ jobs:
         run: |
           set +e
           shopt -s nullglob
-          assets=(release-payload/installers/*)
+          assets=(release-payload/installers/* release-payload/docs/Desktop-Material-Documentation.pdf)
           shopt -u nullglob
           gh release create "$RELEASE_TAG" \
             "${assets[@]}" \
@@ -653,7 +655,7 @@ jobs:
               -f make_latest=false \
               -F body=@release-payload/release-notes.md >/dev/null
             gh release upload "$RELEASE_TAG" \
-              release-payload/installers/* \
+              "${assets[@]}" \
               --repo "$GITHUB_REPOSITORY"
             gh release edit "$RELEASE_TAG" \
               --repo "$GITHUB_REPOSITORY" \
@@ -680,7 +682,7 @@ jobs:
           fi
           published_assets=$(cat release-payload/published-assets.txt)
           # GitHub's release asset API normalizes spaces in this filename.
-          for expected in RELEASES \
+          for expected in Desktop-Material-Documentation.pdf RELEASES \
             "GitHub.Desktop-x64.zip" \
             GitHubDesktopSetup-x64.exe \
             GitHubDesktopSetup-x64.msi \

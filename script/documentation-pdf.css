@@ -1,0 +1,29 @@
+@page {
+  size: 108mm 192mm;
+  margin: 9mm;
+}
+
+:root {
+  color: #1c2734;
+  font: 11pt/1.45 "Segoe UI", "Noto Sans CJK TC", "Microsoft JhengHei", sans-serif;
+}
+
+body { margin: 0; overflow-wrap: anywhere; }
+header { border-bottom: 2pt solid #294f82; padding-bottom: 5mm; }
+h1, h2, h3, h4, h5, h6 { color: #173b66; break-after: avoid; }
+h1 { font-size: 20pt; line-height: 1.15; }
+h2 { font-size: 15pt; }
+h3 { font-size: 12pt; }
+p, li { orphans: 2; widows: 2; }
+a { color: #15487e; text-decoration: underline; }
+nav ul { padding-inline-start: 5mm; }
+nav a { display: inline-block; padding-block: 1.5mm; }
+article { break-before: page; }
+.back, .revision { font-size: 9pt; }
+pre { white-space: pre-wrap; padding: 2mm; background: #edf2f8; }
+code { font-family: Consolas, "Noto Sans Mono", monospace; }
+blockquote { margin-inline: 0; padding-inline-start: 3mm; border-inline-start: 1pt solid #7693af; }
+table { width: 100%; border-collapse: collapse; font-size: 9pt; table-layout: fixed; }
+th, td { border: .5pt solid #9bafc0; padding: 1mm; text-align: start; vertical-align: top; }
+thead { display: table-header-group; }
+img, svg { max-width: 100%; max-height: 145mm; width: auto; height: auto; object-fit: contain; }
