@@ -5,6 +5,17 @@ that owns them. The Preferences surface keeps account identity, model choices,
 and usage data together so switching accounts cannot reuse another account's
 selection or quota.
 
+## Cost and availability
+
+Desktop Material is free. Local Git workflows, accessibility, language controls,
+School mode, and export and import of your own data are available without a
+Copilot subscription. GitHub sets Copilot access, request limits, and any
+charges for each plan or organization. **View Copilot plans** opens the
+provider’s plan information. Desktop Material does not sell or activate a plan.
+Custom hosted model providers may bill your account when you send requests.
+Review the endpoint provider’s current prices and limits before use. A local
+Ollama installation can run models without using a hosted model endpoint.
+
 ## Behavior
 
 Each account is identified by its numeric account id and API endpoint. Model

@@ -1915,6 +1915,8 @@ export type TranslationKey =
   | 'ollama.setup.guidanceDefault'
   | 'ollama.setup.guidanceLocal'
   | 'ollama.setup.providerLabel'
+  | 'copilot.providerCosts'
+  | 'copilot.planAccess'
   | 'ollama.providerType'
   | 'ollama.authenticationHeading'
   | 'ollama.authenticationDescription'
@@ -8238,6 +8240,10 @@ export const englishTranslations: Readonly<Record<TranslationKey, string>> = {
   'ollama.setup.guidanceLocal':
     'Models, prompts, and chats stay on this machine.',
   'ollama.setup.providerLabel': 'Ollama provider',
+  'copilot.providerCosts':
+    'Requests to hosted endpoints may incur charges on your provider account. Check the provider’s prices, usage limits, and billing settings before sending requests.',
+  'copilot.planAccess':
+    'GitHub Copilot access, request limits, and any charges depend on your GitHub account and plan. Local Git workflows are free and work without Copilot.',
   'ollama.providerType': 'Ollama (local)',
   'ollama.authenticationHeading': 'Authentication',
   'ollama.authenticationDescription':
@@ -15360,6 +15366,10 @@ export const cantoneseTranslations: Readonly<
   'ollama.setup.guidanceDefault': '原裝安裝預設監聽 http://127.0.0.1:11434。',
   'ollama.setup.guidanceLocal': '模型、提示同對話全部留喺呢部機。',
   'ollama.setup.providerLabel': 'Ollama 供應商',
+  'copilot.providerCosts':
+    '向託管端點傳送請求，可能會令你嘅供應商帳戶產生費用。傳送之前，請先睇清楚供應商嘅收費、用量限制同帳單設定。',
+  'copilot.planAccess':
+    'GitHub Copilot 嘅使用權限、請求限額同任何費用，都視乎你嘅 GitHub 帳戶同計劃。本機 Git 工作流程免費，唔需要 Copilot。',
   'ollama.providerType': 'Ollama（本機）',
   'ollama.authenticationHeading': '驗證',
   'ollama.authenticationDescription':

@@ -175,6 +175,7 @@ export class EditCopilotBYOKProviderDialog extends React.Component<
           <DialogError>{this.state.errorMessage}</DialogError>
         )}
         <DialogContent>
+          <p>{t('copilot.providerCosts')}</p>
           {this.renderProviderSection()}
           {this.renderAuthenticationSection(isEditing)}
           {this.renderModelsSection()}
