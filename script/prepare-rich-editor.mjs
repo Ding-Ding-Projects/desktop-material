@@ -49,20 +49,33 @@ const sources = [
     'https://codeload.github.com/cure53/DOMPurify/tar.gz/refs/tags/3.4.17',
     '627162706444c5640bc016d18f4913cef809c6883b4cec7413e1a3bb55388eac',
   ],
-  [
-    'GPL-2.0.txt',
-    'https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt',
-    'edaef632cbb643e4e7a221717a6c441a4c1a7c918e6e4d56debc3d8739b233f6',
-  ],
-  [
-    'GPL-3.0.txt',
-    'https://www.gnu.org/licenses/gpl-3.0.txt',
-    '3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986',
-  ],
 ]
 for (const [name, url, hash] of sources) {
   await copyFile(await obtain(name, url, hash), join(output, name))
 }
+
+// Canonical GNU license bytes are vendored so packaging does not depend on
+// the license site being reachable from a build runner.
+const licenses = [
+  [
+    'GPL-2.0.txt',
+    'edaef632cbb643e4e7a221717a6c441a4c1a7c918e6e4d56debc3d8739b233f6',
+  ],
+  [
+    'GPL-3.0.txt',
+    '3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986',
+  ],
+]
+for (const [name, hash] of licenses) {
+  const license = await readFile(
+    join(project, 'app/static/common/rich-editor/licenses', name)
+  )
+  if (createHash('sha256').update(license).digest('hex') !== hash) {
+    throw new Error('Checksum mismatch for ' + name)
+  }
+  await writeFile(join(output, name), license)
+}
+
 function member(name) {
   return execFileSync('tar', ['-xOf', runtime, 'package/' + name], {
     maxBuffer: 10 * 1024 * 1024,
@@ -135,6 +148,7 @@ if (process.argv[3]) {
     'notices.txt',
     'Desktop-Material-LICENSE.txt',
     ...sources.map(([name]) => name),
+    ...licenses.map(([name]) => name),
   ]
   execFileSync('tar', [
     '-czf',
