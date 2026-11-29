@@ -1,7 +1,9 @@
 import * as React from 'react'
+import { IGenerationCatalog } from '../../lib/minecraft/world-generation'
 import { ChunkAreaEditor, boundArea } from './minecraft-chunk-area'
 import { Button } from '../lib/button'
 import {
+  readGenerationCatalog,
   cancelWorldGeneration,
   generateMinecraftWorld,
   readWorldGeneration,
@@ -15,6 +17,31 @@ export function WorldGeneration({ serverId }: { readonly serverId: string }) {
     depth: 100,
   })
   const { width, depth } = area
+  const [catalog, setCatalog] = React.useState<IGenerationCatalog | null>(null)
+  const [loading, setLoading] = React.useState(false)
+  const [preset, setPreset] = React.useState('')
+  const [flatPreset, setFlatPreset] = React.useState('')
+  const [biome, setBiome] = React.useState('')
+  const [difficulty, setDifficulty] = React.useState('normal')
+  const [mode, setMode] = React.useState('survival')
+  const [hardcore, setHardcore] = React.useState(false)
+  const [structures, setStructures] = React.useState(true)
+  const inspect = async () => {
+    setLoading(true)
+    try {
+      const found = await readGenerationCatalog(serverId)
+      setCatalog(found)
+      setPreset(found.presets.includes('normal') ? 'normal' : found.presets[0])
+      setFlatPreset('')
+      setBiome('')
+      setStatus('Read generation settings from the verified local server.')
+    } catch (error) {
+      setCatalog(null)
+      setStatus((error as Error).message)
+    } finally {
+      setLoading(false)
+    }
+  }
   const [seed, setSeed] = React.useState('')
   const [format, setFormat] = React.useState<'folder' | 'zip'>('folder')
   const [running, setRunning] = React.useState(false)
@@ -44,12 +71,23 @@ export function WorldGeneration({ serverId }: { readonly serverId: string }) {
     }
   }, [serverId])
   const start = async () => {
+    if (!catalog) {
+      return
+    }
     submitting.current = true
     setRunning(true)
     setStatus('Choose an output folder.')
     try {
       const destination = await generateMinecraftWorld(serverId, {
         ...area,
+        version: catalog.version,
+        preset,
+        flatPreset,
+        biome,
+        difficulty,
+        mode,
+        structures,
+        hardcore,
         seed,
         format,
       })
@@ -69,10 +107,19 @@ export function WorldGeneration({ serverId }: { readonly serverId: string }) {
     <details>
       <summary>Generate and export world</summary>
       <p>
-        Official Java 1.21.4, with Java 21 and an accepted EULA. Generates the
-        selected terrain in a separate local server.
+        Read the registered server jar to load its world presets. Official Java
+        Edition releases from 1.19.4 through 1.21.8 are supported. Generation
+        requires the server EULA.
       </p>
-      <fieldset disabled={running}>
+      <Button disabled={running || loading} onClick={inspect}>
+        {loading ? 'Reading server…' : 'Read server presets'}
+      </Button>
+      {catalog && (
+        <p>
+          Java Edition {catalog.version} · Java {catalog.java}
+        </p>
+      )}
+      <fieldset disabled={running || !catalog}>
         <legend>Generation area</legend>
         <ChunkAreaEditor area={area} change={setArea} disabled={running} />
         <label>
@@ -110,6 +157,85 @@ export function WorldGeneration({ serverId }: { readonly serverId: string }) {
             onChange={e => setSeed(e.target.value)}
           />
         </label>
+        {catalog && (
+          <>
+            <label>
+              World preset{' '}
+              <select
+                value={preset}
+                onChange={e => {
+                  setPreset(e.target.value)
+                  setFlatPreset('')
+                  setBiome('')
+                }}
+              >
+                {catalog.presets.map(id => (
+                  <option key={id}>{id}</option>
+                ))}
+              </select>
+            </label>
+            {preset === 'flat' && (
+              <label>
+                Flat layers{' '}
+                <select
+                  value={flatPreset}
+                  onChange={e => setFlatPreset(e.target.value)}
+                >
+                  <option value="">Preset default</option>
+                  {catalog.flatPresets.map(id => (
+                    <option key={id}>{id}</option>
+                  ))}
+                </select>
+              </label>
+            )}
+            {preset !== 'debug_all_block_states' && (
+              <label>
+                Biome{' '}
+                <select value={biome} onChange={e => setBiome(e.target.value)}>
+                  <option value="">Use preset biome source</option>
+                  {catalog.biomes.map(id => (
+                    <option key={id}>{id}</option>
+                  ))}
+                </select>
+              </label>
+            )}
+            <label>
+              Difficulty{' '}
+              <select
+                value={difficulty}
+                onChange={e => setDifficulty(e.target.value)}
+              >
+                {['peaceful', 'easy', 'normal', 'hard'].map(id => (
+                  <option key={id}>{id}</option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Game mode{' '}
+              <select value={mode} onChange={e => setMode(e.target.value)}>
+                {['survival', 'creative', 'adventure', 'spectator'].map(id => (
+                  <option key={id}>{id}</option>
+                ))}
+              </select>
+            </label>
+            <label>
+              <input
+                type="checkbox"
+                checked={hardcore}
+                onChange={e => setHardcore(e.target.checked)}
+              />{' '}
+              Hardcore
+            </label>
+            <label>
+              <input
+                type="checkbox"
+                checked={structures}
+                onChange={e => setStructures(e.target.checked)}
+              />{' '}
+              Generate structures
+            </label>
+          </>
+        )}
         <label>
           Output{' '}
           <select
@@ -126,6 +252,8 @@ export function WorldGeneration({ serverId }: { readonly serverId: string }) {
       <Button
         disabled={
           running ||
+          loading ||
+          !catalog ||
           ![width, depth].every(n => Number.isInteger(n) && n >= 1 && n <= 100)
         }
         onClick={start}

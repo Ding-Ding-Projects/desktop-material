@@ -56,6 +56,7 @@ import {
   validateMinecraftSchedule,
 } from '../lib/minecraft/schedules'
 
+import { readGenerationRegistry } from './minecraft-world-registry'
 import { exportGeneratedWorld } from './minecraft-world-generation'
 import { IWorldGeneration } from '../lib/minecraft/world-generation'
 
@@ -133,6 +134,11 @@ export interface IMinecraftConsolePage {
 export class MinecraftServerHost {
   private servers: ReadonlyArray<IMinecraftServer> | null = null
   private generation: { id: string; abort: AbortController; status: string } | null = null
+
+  public async generationCatalog(id: string) {
+    const server = await this.find(id)
+    return (await readGenerationRegistry(Path.join(server.directory,server.jar))).catalog
+  }
 
   public generationStatus(id: string) {
     return this.generation?.id === id ? this.generation.status : null
