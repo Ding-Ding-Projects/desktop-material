@@ -2221,6 +2221,17 @@ app.on('ready', () => {
     minecraftHost.addOns(String(id))
   )
 
+  app.on('before-quit', () => minecraftHost.cancelGeneration())
+  ipcMain.handle('minecraft-generation-status', (_event, id: string) => minecraftHost.generationStatus(id))
+  ipcMain.handle('minecraft-generation-cancel', (_event, id: string) => minecraftHost.cancelGeneration(String(id)))
+  ipcMain.handle('minecraft-generate-world', async (event, id: string, options) => {
+    const parent = await getAppWindowFromWebContents(event.sender)?.showOpenDialog({
+      title: 'Select the parent folder for the new world',
+      properties: ['openDirectory'],
+    })
+    return parent ? minecraftHost.generateWorld(String(id), options, parent) : null
+  })
+
   ipcMain.handle('minecraft-schedules', async (_event, id: string) =>
     minecraftHost.schedules(String(id))
   )

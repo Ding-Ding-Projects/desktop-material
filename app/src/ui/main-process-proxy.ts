@@ -502,6 +502,9 @@ export const readMinecraftCurrentWorld = invokeProxy(
   'minecraft-current-world',
   1
 )
+export const generateMinecraftWorld = invokeProxy('minecraft-generate-world', 2)
+export const readWorldGeneration = invokeProxy('minecraft-generation-status', 1)
+export const cancelWorldGeneration = invokeProxy('minecraft-generation-cancel', 1)
 export const createMinecraftWorld = invokeProxy('minecraft-new-world', 2)
 
 export const getWebPanelStatus = invokeProxy('web-panel-status', 0)
