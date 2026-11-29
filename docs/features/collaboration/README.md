@@ -48,3 +48,4 @@ are documented with the feature instead.
 
 
 呢個工作區經現有嘅綁帳戶客戶端使用已驗證嘅 GitHub REST 端點。佢唔會開放應用程式 HTTP 端點，所以唔適用 Postman 集合。供應方路由同負載上限改為喺功能文件入面記錄。
+- [Compose formatted Markdown passages](formatted-markdown-passages.md) in descriptions, reviews, comments and release notes.
