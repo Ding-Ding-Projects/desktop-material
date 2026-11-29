@@ -6,7 +6,7 @@ import {
   randomUUID,
   timingSafeEqual,
 } from 'node:crypto'
-import { mkdir, readFile, rename, writeFile } from 'node:fs/promises'
+import { link, mkdir, readFile, rename, unlink, writeFile } from 'node:fs/promises'
 import { createServer as createHttpServer } from 'node:http'
 import { createServer as createHttpsServer } from 'node:https'
 import { dirname, join } from 'node:path'
@@ -24,6 +24,13 @@ import {
   CloudPatchStoreError,
   createCloudPatchStore,
 } from './cloud-patch-store.mjs'
+
+import {
+  createOwnerRecord,
+  matchesOwner,
+  ownerForm,
+  validOwnerRecord,
+} from './owner-account.mjs'
 
 const ApiVersion = 1
 const MaximumBodyBytes = 16 * 1024
@@ -158,6 +165,7 @@ function hasValidConfigurationKeys(value) {
     ...OptionalOAuthConfigurationKeys,
     ...OptionalSamlConfigurationKeys,
     ...OptionalCloudPatchConfigurationKeys,
+    'ownerRegistration',
   ]
   return keys.every(key => allowedKeys.includes(key))
 }
@@ -303,6 +311,13 @@ async function loadConfiguration(path) {
     throw new Error('Invalid self-hosted server transport')
   }
 
+  if (
+    parsed.ownerRegistration !== undefined &&
+    typeof parsed.ownerRegistration !== 'boolean'
+  ) {
+    throw new Error('Invalid owner registration configuration')
+  }
+
   const initialJoinExpiresAt = Date.parse(
     requiredString(parsed.initialJoinExpiresAt, 'initialJoinExpiresAt', 64)
   )
@@ -327,6 +342,7 @@ async function loadConfiguration(path) {
     initialJoinExpiresAt: new Date(initialJoinExpiresAt).toISOString(),
     allowInsecureHttp: parsed.allowInsecureHttp === true,
     transport: parsed.transport,
+    ownerRegistration: parsed.ownerRegistration === true,
     oauth: parseOAuthConfiguration(parsed),
     cloudPatchEncryptionKey: parseCloudPatchEncryptionKey(parsed),
   }
@@ -341,6 +357,7 @@ function initialState(configuration) {
     devices: [],
     presence: [],
     workspaces: [],
+    ...(configuration.ownerRegistration ? { owner: null } : {}),
   }
 }
 
@@ -354,8 +371,12 @@ function validateState(value) {
       'devices',
       'presence',
       'workspaces',
+      'owner',
     ]) ||
     value.version !== ApiVersion ||
+    (Object.hasOwn(value, 'owner') &&
+      value.owner !== null &&
+      !validOwnerRecord(value.owner)) ||
     typeof value.joinTokenHash !== 'string' ||
     typeof value.joinExpiresAt !== 'string' ||
     (value.joinConsumedAt !== null &&
@@ -430,12 +451,12 @@ class AtomicStateStore {
         throw error
       }
       const state = initialState(this.configuration)
-      await this.write(state)
-      return state
+      await this.write(state, this.configuration.ownerRegistration)
+      return validateState(JSON.parse(await readFile(this.path, 'utf8')))
     }
   }
 
-  async write(state) {
+  async write(state, initialize = false) {
     validateState(state)
     await mkdir(dirname(this.path), { recursive: true })
     const temporaryPath = `${this.path}.${process.pid}.${randomUUID()}.tmp`
@@ -444,7 +465,19 @@ class AtomicStateStore {
       mode: 0o600,
       flag: 'wx',
     })
-    await rename(temporaryPath, this.path)
+    if (!initialize) {
+      await rename(temporaryPath, this.path)
+      return
+    }
+    try {
+      await link(temporaryPath, this.path)
+    } catch (error) {
+      if (error?.code !== 'EEXIST') {
+        throw error
+      }
+    } finally {
+      await unlink(temporaryPath)
+    }
   }
 
   mutate(mutator) {
@@ -671,8 +704,25 @@ export async function createDesktopMaterialServer(options) {
       'A non-loopback server requires TLS or a declared reverse proxy'
     )
   }
+  const ownerOrigin = new URL(configuration.publicOrigin)
+  const ownerCanUseDirectListener =
+    configuration.transport === 'direct' &&
+    (host === '127.0.0.1' || host === '::1') &&
+    (ownerOrigin.hostname === '127.0.0.1' || ownerOrigin.hostname === '[::1]') &&
+    ownerOrigin.protocol === (options.tls === undefined ? 'http:' : 'https:') &&
+    port === Number(ownerOrigin.port || (options.tls === undefined ? '80' : '443'))
+  if (
+    configuration.ownerRegistration &&
+    (!ownerCanUseDirectListener || configuration.oauth === null)
+  ) {
+    throw new Error('Owner registration requires a direct loopback OAuth listener')
+  }
   const store = new AtomicStateStore(options.statePath, configuration)
-  await store.read()
+  const startingState = await store.read()
+  if (startingState.owner === null && !ownerCanUseDirectListener) {
+    throw new Error('Complete owner registration on the direct loopback listener before enabling network access')
+  }
+  const ownerLimiter = new FailedJoinLimiter(clock)
   const limiter = new FailedJoinLimiter(clock)
   const oauthAuthority =
     configuration.oauth === null
@@ -767,6 +817,93 @@ export async function createDesktopMaterialServer(options) {
     return attributes.join('; ')
   }
 
+  function sendOwnerForm(response, status, allowRegistration, message) {
+    securityHeaders(response)
+    response.setHeader('Content-Security-Policy', "default-src 'none'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'")
+    response.setHeader('Content-Type', 'text/html; charset=utf-8')
+    response.statusCode = status
+    response.end(ownerForm(allowRegistration, message))
+  }
+
+  async function handleOwnerRequest(request, response, pathname) {
+    const state = await store.read()
+    if (state.owner === undefined || ssoSessions === null) {
+      sendJson(response, 404, { error: 'not-found' })
+      return 404
+    }
+    const isRegistering = pathname === '/owner/register'
+    const directOwnerRequest = ownerCanUseDirectListener &&
+      isLoopbackHost(requestAddress(request)) &&
+      request.headers.host === ownerOrigin.host &&
+      request.headers.forwarded === undefined &&
+      request.headers['x-forwarded-for'] === undefined
+    if (state.owner === null && !directOwnerRequest) {
+      sendJson(response, 404, { error: 'not-found' })
+      return 404
+    }
+    if (request.method === 'GET' && pathname === '/owner') {
+      sendOwnerForm(response, 200, state.owner === null)
+      return 200
+    }
+    if (request.method !== 'POST' || pathname === '/owner') {
+      sendJson(response, 405, { error: 'method-not-allowed' })
+      return 405
+    }
+    if (
+      request.headers.origin !== ownerOrigin.origin ||
+      request.headers['content-type']?.split(';')[0] !==
+        'application/x-www-form-urlencoded'
+    ) {
+      sendJson(response, 403, { error: 'invalid-owner-form-origin' })
+      return 403
+    }
+    if (isRegistering && state.owner !== null) {
+      response.setHeader('Link', '</owner>; rel="sign-in"')
+      sendOwnerForm(response, 409, false, 'An owner already exists. Sign in to continue.')
+      return 409
+    }
+    const address = requestAddress(request)
+    if (ownerLimiter.blocked(address)) {
+      sendJson(response, 429, { error: 'too-many-owner-attempts' })
+      return 429
+    }
+    // Count in-flight attempts before deriving password hashes.
+    ownerLimiter.record(address)
+    const fields = new URLSearchParams(await readBody(request, 4096))
+    const username = fields.get('username')
+    const password = fields.get('password')
+    if (fields.size !== 2 || username === null || password === null) {
+      sendOwnerForm(response, 400, state.owner === null, 'Enter a username and password.')
+      return 400
+    }
+    if (isRegistering) {
+      const owner = await createOwnerRecord(username, password)
+      if (owner === null) {
+        sendOwnerForm(response, 400, true, 'Use 3–64 letters, digits, dots, underscores or hyphens for the username, and a password of at least 12 characters and at most 256 bytes.')
+        return 400
+      }
+      const claimed = await store.mutate(current => {
+        if (current.owner !== null) {
+          return false
+        }
+        current.owner = owner
+        return true
+      })
+      if (!claimed) {
+        response.setHeader('Link', '</owner>; rel="sign-in"')
+        sendOwnerForm(response, 409, false, 'An owner already exists. Sign in to continue.')
+        return 409
+      }
+    } else if (!(await matchesOwner(state.owner, username, password))) {
+      sendOwnerForm(response, 401, state.owner === null, 'The owner sign-in was unsuccessful.')
+      return 401
+    }
+    ownerLimiter.clear(address)
+    response.setHeader('Set-Cookie', ssoCookieHeader(ssoSessions.create(OAuthAdminSubject)))
+    sendOwnerForm(response, isRegistering ? 201 : 200, false, 'Signed in. You can return to the connected client.')
+    return isRegistering ? 201 : 200
+  }
+
   async function authenticatedDevice(request) {
     const token = bearerToken(request)
     if (token === null) {
@@ -787,6 +924,15 @@ export async function createDesktopMaterialServer(options) {
     try {
       const requestUrl = new URL(request.url ?? '/', 'http://localhost')
       pathname = requestUrl.pathname
+
+      if (
+        pathname === '/owner' ||
+        pathname === '/owner/register' ||
+        pathname === '/owner/sign-in'
+      ) {
+        status = await handleOwnerRequest(request, response, pathname)
+        return
+      }
 
       if (request.method === 'GET' && pathname === '/healthz') {
         const state = await store.read()
