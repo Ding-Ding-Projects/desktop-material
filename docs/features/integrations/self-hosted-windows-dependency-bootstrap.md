@@ -24,9 +24,21 @@ its dependency inventory, bootstrap path, or cold-bootstrap test.
 | `super-express-release-windows.yml` | `build`, `publish` | Hosted `windows-2022`. Shared build setup for packaging. Git Bash, GitHub CLI, jq, and pinned Node for publication. |
 | `super-express-release-linux-tui.yml` | `build` | Hosted Ubuntu. Git and Bash, pinned uv, managed Python 3.12, and isolated Python build requirements. |
 
-Only the ordinary CI Windows build job offers a Windows self-hosted route.
-Automatic and untrusted triggers use hosted runners. The direct Windows
-release workflow also uses hosted runners.
+The official repository offers self-hosted selection only on manual
+`main` dispatches for Windows x64. A short hosted job asks GitHub for the
+repository runner inventory. It selects the local pool only if the inventory
+shows exactly one runner with the Windows, x64, and project labels. Its
+registration ID must match the repository variable `DESKTOP_MATERIAL_WINDOWS_RUNNER_ID`,
+and its status must be online and idle. Only a maintainer should configure that
+variable after verifying the machine belongs to the approved pool. An absent
+identity or an inaccessible, ambiguous, empty, or busy inventory uses the pinned `windows-2022`
+image. The arm64 matrix entry, automatic events, fork dispatches, pull
+requests, and the direct release workflow use hosted runners.
+
+The inventory query uses the workflow credential without new permissions.
+If the repository does not expose runner inventory to that credential, the
+workflow uses the hosted image. A positive match is point-in-time evidence;
+GitHub assigns the job and a runner can become occupied after the check.
 
 When a CI Windows build stops, its diagnostic upload records the exact
 checked-out commit if available, the trigger commit, and the bootstrap,
