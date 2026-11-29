@@ -6,9 +6,10 @@ import {
   MaxVocabularyEntries,
   PersonalVocabularySchemaVersion,
   PersonalVocabularyStorageKey,
-  cachePersonalVocabulary,
+  importPersonalVocabulary,
+  PersonalVocabularyChangedEvent,
+  getActivePersonalVocabulary,
   clearPersonalVocabulary,
-  parsePersonalVocabulary,
   readCachedPersonalVocabulary,
   setActivePersonalVocabulary,
 } from '../../lib/personal-vocabulary'
@@ -97,51 +98,35 @@ export class PersonalVocabularyControl extends React.Component<
       return
     }
 
-    // The size is checked here as well as inside the validator, so a file far
-    // over the limit is never read into memory in the first place.
-    if (file.size > MaxVocabularyBytes) {
-      this.setState({
-        status: {
-          kind: 'rejected',
-        },
-      })
+    const result = await importPersonalVocabulary(file)
+    if (result.kind === 'superseded') {
       return
     }
-
-    let bytes: Uint8Array
-    try {
-      bytes = new Uint8Array(await file.arrayBuffer())
-    } catch {
-      this.setState({
-        status: {
-          kind: 'unreadable',
-        },
-      })
-      return
+    this.setState({ status: result })
+    if (result.kind === 'loaded') {
+      this.props.onChanged?.(result.vocabulary)
     }
+  }
 
-    const result = parsePersonalVocabulary(bytes)
-    if (!result.ok) {
-      // Note what is *not* happening here: the previously loaded vocabulary,
-      // if any, stays exactly as it was. A refused file never displaces a good
-      // one.
-      this.setState({
-        status: {
-          kind: 'rejected',
-        },
-      })
-      return
-    }
+  public componentDidMount() {
+    window.addEventListener(PersonalVocabularyChangedEvent, this.syncVocabulary)
+  }
 
-    cachePersonalVocabulary(result.vocabulary)
-    this.activeVocabulary = result.vocabulary
-    setActivePersonalVocabulary(result.vocabulary)
-    this.setState({ status: { kind: 'loaded', vocabulary: result.vocabulary } })
-    this.props.onChanged?.(result.vocabulary)
+  public componentWillUnmount() {
+    window.removeEventListener(PersonalVocabularyChangedEvent, this.syncVocabulary)
+  }
+
+  private syncVocabulary = () => {
+    const vocabulary = getActivePersonalVocabulary()
+    this.activeVocabulary = vocabulary
+    this.setState({ status: vocabulary ? { kind: 'loaded', vocabulary } : { kind: 'none' } })
   }
 
   private onClear = () => {
-    clearPersonalVocabulary()
+    if (!clearPersonalVocabulary()) {
+      this.setState({ status: { kind: 'unreadable' } })
+      return
+    }
     this.activeVocabulary = null
     setActivePersonalVocabulary(null)
     this.setState({ status: { kind: 'none' } })

@@ -2931,3 +2931,28 @@
     font-size: var(--font-size-sm, 12px);
   }
 }
+
+.wording-drop-notice {
+  position: fixed;
+  z-index: 10000;
+  inset: auto 1rem 1rem;
+  width: fit-content;
+  max-width: calc(100% - 2rem);
+  margin-inline: auto;
+  padding: 0.75rem 1rem;
+  background: var(--background-color);
+  color: var(--text-color);
+  border: 1px solid currentColor;
+  border-radius: 0.5rem;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .wording-drop-notice.is-loaded {
+    animation: wording-drop-arrive 240ms ease-out;
+  }
+  @keyframes wording-drop-arrive {
+    from { opacity: 0; transform: translateY(0.5rem); }
+    to { opacity: 1; transform: none; }
+  }
+}

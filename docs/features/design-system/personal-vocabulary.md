@@ -239,3 +239,18 @@ rather than as proof of a reset that was never needed.
 - [School mode](school-mode.md) — which suppresses this feature entirely.
 - [Tone: per-language funny-level sliders](tone-funny-level.md) — what may and
   may not be styled in user-facing copy.
+
+### Importing by dropping a file
+
+Drop one local JSON file on the desktop window or choose the file in Appearance
+settings using the keyboard. Folder drops continue to open repositories, and
+tools with their own file drop zones handle their own inputs. The application
+validates the entire file before replacing the saved vocabulary. A rejected file
+leaves the earlier wording in place. Clear the vocabulary in Appearance to
+restore the shipped wording. School mode suppresses the import surface.
+
+The drop result appears briefly and is announced to assistive technology. On
+Windows, successful drops play the system Tada cue and invalid drops play the
+system Ding cue when sound effects are enabled. Both use the configured effect
+volume and respect quiet hours and reduced-sound preferences. The visible
+result remains available when the sound files or audio device are unavailable.

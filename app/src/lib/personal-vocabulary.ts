@@ -1,3 +1,5 @@
+import { isSchoolModeEnabled } from './school-mode'
+
 /**
  * The user's own private vocabulary file, and the bounded contract it must
  * satisfy before a single word of it reaches the interface.
@@ -217,7 +219,7 @@ export const PersonalVocabularyChangedEvent =
   'desktop-material-personal-vocabulary-changed'
 
 /** Persist a validated vocabulary. Never called with an unvalidated payload. */
-export function cachePersonalVocabulary(vocabulary: IPersonalVocabulary): void {
+export function cachePersonalVocabulary(vocabulary: IPersonalVocabulary): boolean {
   try {
     localStorage.setItem(
       PersonalVocabularyStorageKey,
@@ -226,8 +228,9 @@ export function cachePersonalVocabulary(vocabulary: IPersonalVocabulary): void {
         terms: Object.fromEntries(vocabulary.terms),
       })
     )
+    return true
   } catch {
-    // A vocabulary that cannot be cached still applies for this session.
+    return false
   }
 }
 
@@ -292,11 +295,13 @@ function parseLegacyCachedPersonalVocabulary(
     : parseVocabularyRecord(raw, legacyAllowedFields, 'version', 'terms')
 }
 
-export function clearPersonalVocabulary(): void {
+export function clearPersonalVocabulary(): boolean {
+  ++importGeneration
   try {
     localStorage.removeItem(PersonalVocabularyStorageKey)
+    return true
   } catch {
-    // Nothing useful to do; the caller reports the cleared state either way.
+    return false
   }
 }
 
@@ -384,4 +389,32 @@ export function getActivePersonalVocabulary(): IPersonalVocabulary | null {
 /** Load whatever was cached. Called once, at renderer start-up. */
 export function restorePersonalVocabulary(): void {
   active = readCachedPersonalVocabulary()
+}
+
+let importGeneration = 0
+
+export async function importPersonalVocabulary(file: File) {
+  const generation = ++importGeneration
+  if (!file.name.toLowerCase().endsWith('.json') || file.size > MaxVocabularyBytes) {
+    return { kind: 'rejected' } as const
+  }
+  try {
+    const bytes = new Uint8Array(await file.arrayBuffer())
+    if (generation !== importGeneration || isSchoolModeEnabled()) {
+      return { kind: 'superseded' } as const
+    }
+    const result = parsePersonalVocabulary(bytes)
+    if (!result.ok) {
+      return { kind: 'rejected' } as const
+    }
+    if (!cachePersonalVocabulary(result.vocabulary)) {
+      return { kind: 'unreadable' } as const
+    }
+    setActivePersonalVocabulary(result.vocabulary)
+    return { kind: 'loaded', vocabulary: result.vocabulary } as const
+  } catch {
+    return generation === importGeneration
+      ? { kind: 'unreadable' } as const
+      : { kind: 'superseded' } as const
+  }
 }
