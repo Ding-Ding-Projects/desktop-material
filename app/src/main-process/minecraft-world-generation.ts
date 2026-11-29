@@ -22,8 +22,11 @@ import { promisify } from 'util'
 import { IMinecraftServer, isMinecraftReadyLine } from '../lib/minecraft/server'
 import { IWorldGeneration } from '../lib/minecraft/world-generation'
 
-const verifiedJar =
-  '1066970b09e9c671844572291c4a871cc1ac2b85838bf7004fa0e778e10f1358'
+import {
+  readGenerationRegistry,
+  writeGenerationPreset,
+} from './minecraft-world-registry'
+
 const run = promisify(execFile)
 
 async function digest(file: string) {
@@ -247,6 +250,12 @@ export async function exportGeneratedWorld(
     ![options.x, options.z].every(n => Number.isInteger(n) && n >= -128) ||
     options.x + options.width > 128 ||
     options.z + options.depth > 128 ||
+    !['peaceful', 'easy', 'normal', 'hard'].includes(options.difficulty) ||
+    !['survival', 'creative', 'adventure', 'spectator'].includes(
+      options.mode
+    ) ||
+    typeof options.hardcore !== 'boolean' ||
+    typeof options.structures !== 'boolean' ||
     !['folder', 'zip'].includes(options.format) ||
     !/^[a-zA-Z0-9 -]{0,64}$/.test(options.seed)
   ) {
@@ -256,7 +265,7 @@ export async function exportGeneratedWorld(
   }
   const source = Path.join(server.directory, server.jar)
   if ((await stat(source)).size > 100 * 1024 * 1024) {
-    throw new Error('Select the official Java 1.21.4 server jar.')
+    throw new Error('Select an official supported Java server jar.')
   }
   for (const directory of [tmpdir(), parent]) {
     const space = await statfs(directory)
@@ -273,11 +282,8 @@ export async function exportGeneratedWorld(
   try {
     const jar = Path.join(stage, 'server.jar')
     await copyFile(source, jar)
-    if ((await digest(jar)) !== verifiedJar) {
-      throw new Error(
-        'This generator supports the official unmodified Java 1.21.4 server jar.'
-      )
-    }
+    const registry = await readGenerationRegistry(jar)
+    await writeGenerationPreset(stage, registry, options)
     await copyFile(
       Path.join(server.directory, 'eula.txt'),
       Path.join(stage, 'eula.txt')
@@ -295,6 +301,12 @@ export async function exportGeneratedWorld(
         'view-distance=2',
         'simulation-distance=2',
         'level-name=world',
+        'level-type=desktopmaterial:generated',
+        'initial-enabled-packs=vanilla,file/desktop-material',
+        'difficulty=' + options.difficulty,
+        'gamemode=' + options.mode,
+        'hardcore=' + options.hardcore,
+        'generate-structures=' + options.structures,
         'level-seed=' + options.seed,
       ].join('\n')
     )

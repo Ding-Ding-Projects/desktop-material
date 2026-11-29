@@ -2236,6 +2236,7 @@ app.on('ready', () => {
   )
 
   app.on('before-quit', () => minecraftHost.cancelGeneration())
+  ipcMain.handle('minecraft-generation-catalog', (_event, id: string) => minecraftHost.generationCatalog(id))
   ipcMain.handle('minecraft-generation-status', (_event, id: string) => minecraftHost.generationStatus(id))
   ipcMain.handle('minecraft-generation-cancel', (_event, id: string) => minecraftHost.cancelGeneration(String(id)))
   ipcMain.handle('minecraft-generate-world', async (event, id: string, options) => {

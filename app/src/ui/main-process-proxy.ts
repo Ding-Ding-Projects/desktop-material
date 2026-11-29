@@ -517,6 +517,7 @@ export const readMinecraftCurrentWorld = invokeProxy(
   'minecraft-current-world',
   1
 )
+export const readGenerationCatalog = invokeProxy('minecraft-generation-catalog', 1)
 export const generateMinecraftWorld = invokeProxy('minecraft-generate-world', 2)
 export const readWorldGeneration = invokeProxy('minecraft-generation-status', 1)
 export const cancelWorldGeneration = invokeProxy('minecraft-generation-cancel', 1)
