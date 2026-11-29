@@ -3,6 +3,8 @@ export type TranslationKey =
   | 'cloneRecovery.retry'
   | 'cloneRecovery.beforeClone'
   | 'cloneRecovery.startup'
+  | 'cloneRecovery.submodulesIncompleteTitle'
+  | 'cloneRecovery.submodulesIncompleteBody'
   | 'about.supportTickets'
   | 'supportTickets.title'
   | 'supportTickets.subtitle'
@@ -5793,6 +5795,9 @@ export type TranslationKey =
 /** Complete base catalog. Every missing locale entry falls back to this. */
 export const englishTranslations: Readonly<Record<TranslationKey, string>> = {
   'cloneRecovery.title': 'Clone recovery needs review',
+  'cloneRecovery.submodulesIncompleteTitle': 'Submodules could not be completed',
+  'cloneRecovery.submodulesIncompleteBody':
+    'The parent checkout for {path} completed. Some submodules may be missing. You can retry submodule setup after resolving the issue.',
   'cloneRecovery.retry': 'Check recovery and retry',
   'cloneRecovery.beforeClone':
     'The requested clone of {requestedName} was not started. Recovery for {retainedName} at {retainedPath} was retained. Check recovery and retry will inspect it again before starting the requested clone. No retained data will be overwritten.',
@@ -13079,6 +13084,9 @@ export const cantoneseTranslations: Readonly<
   Partial<Record<TranslationKey, string>>
 > = {
   'cloneRecovery.title': '複製復原需要檢查',
+  'cloneRecovery.submodulesIncompleteTitle': '未能完成子模組設定',
+  'cloneRecovery.submodulesIncompleteBody':
+    '{path} 嘅主儲存庫已完成複製，部分子模組可能未下載。處理好問題之後，可以再試設定子模組。',
   'cloneRecovery.retry': '檢查復原並重試',
   'cloneRecovery.beforeClone':
     '未開始你要求嘅 {requestedName} 複製。{retainedName} 喺 {retainedPath} 嘅復原資料已保留。「檢查復原並重試」會先重新檢查，再開始你要求嘅複製，唔會覆寫保留資料。',

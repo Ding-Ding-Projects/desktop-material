@@ -639,7 +639,7 @@ export class BatchCloneStore extends TypedBaseStore<IBatchCloneState | null> {
             })
             return false
           }
-          const prepared = await this.stagingManager.prepare(item)
+          const prepared = await this.stagingManager.prepare(item, true)
           if (
             this.cancelRequested ||
             this.statuses.get(item.path)?.kind === 'skipped'
@@ -663,7 +663,7 @@ export class BatchCloneStore extends TypedBaseStore<IBatchCloneState | null> {
             this.statuses.set(item.path, {
               kind: 'done',
               progress: 1,
-              description: 'Recovered and promoted a verified staged clone.',
+              description: 'Recovered a verified clone at the destination.',
               ...(prepared.accountKey !== null
                 ? { accountKey: prepared.accountKey }
                 : {}),

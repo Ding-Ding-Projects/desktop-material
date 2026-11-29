@@ -1,6 +1,7 @@
 {
   "releases": {
     "4.0.0": [
+      "[Fixed] Keep and register the parent repository when a submodule cannot be downloaded. Direct and batch clone also register an existing matching checkout without overwriting it.",
       "[Fixed] Links to the site now unfurl with the product preview card. The homepage and every rendered documentation page carry the Open Graph and large-image card tags the documentation hub already had, each page names its own URL, and the preview image is finally published at the address every page points to (it returned 404). The screenshot page generator, broken since the Prettier 3 upgrade, runs again, so the 25 gallery pages added since then gain their tags and 15 newer screenshots get pages",
       "[Removed] The issue summarizer workflow, which failed on every new issue after its model route was retired",
       "[Fixed] The command palette card is centred by left rather than by transform, so the dialog drag/resize clamp can no longer replace its centring: at a 1280 by 800 window the palette sat 71px past the right edge with its close button, regex-builder button and appearance toggle unreachable. The results pane is its own size container so the group chip hides when the pane is narrow, a plain command no longer reserves an inline control's 132px, titles, their location and search terms wrap instead of truncating, and the closed select has room for its longest option, so titles such as Show emojis in dialogs and message boxes are no longer cut to an ellipsis at the default size",

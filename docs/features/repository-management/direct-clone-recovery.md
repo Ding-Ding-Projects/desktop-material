@@ -21,7 +21,10 @@ proving all of the following:
 The absence checks are repeated before accepting the proof. An inspection error
 or ambiguous filesystem state retains the journal and recovery data. Clearing
 the stale journal does not remove, modify, or adopt the occupied destination.
-Cloning into an occupied directory still requires choosing an available path.
+A new direct or batch clone reuses an existing checkout at the requested path
+when it can verify the matching origin and a usable parent checkout. It
+registers that checkout in the repository list without cloning over it. A
+different or ambiguous destination still requires choosing an available path.
 
 A new clone may initialize a canonical empty markerless staging container by
 exclusively creating its ownership marker. It checks directory identity,
@@ -39,6 +42,14 @@ inspection before retrying that requested clone. Startup recovery offers the
 same inspection action for its retained item. Ordinary network or authentication
 clone errors keep their existing retry action. Early rejection never discards a
 new staging identity before its own journal has been acquired.
+
+## Submodule downloads
+
+The parent checkout completes before recursive submodule setup starts. If
+submodule setup fails, Desktop Material keeps and registers the parent and
+posts a notification. After resolving the underlying issue, retry from the
+checkout with `git submodule update --init --recursive`. A parent clone that
+fails still follows the existing retry and recovery flow.
 
 ## Verification
 

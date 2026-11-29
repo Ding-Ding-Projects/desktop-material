@@ -1,3 +1,4 @@
+import { resolve } from 'path'
 import { git, IGitStringExecutionOptions } from './core'
 import { ICloneProgress, SubmoduleFetchStage } from '../../models/progress'
 import { CloneOptions, getShallowCloneArgs } from '../../models/clone-options'
@@ -132,7 +133,7 @@ export async function clone(
   progressCallback?: (progress: ICloneProgress) => void,
   credentialAccountKey?: string,
   signal?: AbortSignal
-): Promise<void> {
+): Promise<void | 'submodules-incomplete'> {
   throwIfCloneAborted(signal)
   if (isClonePathSensitive(path)) {
     throw new Error(
@@ -149,80 +150,89 @@ export async function clone(
   const defaultBranch = options.defaultBranch ?? (await getDefaultBranch())
   throwIfCloneAborted(signal)
 
+  const longPathArgs =
+    process.platform === 'win32' ? ['-c', 'core.longpaths=true'] : []
+  const shallowArgs = getShallowCloneArgs(options)
+  const title = `Cloning into ${path}`
   const args = [
     '-c',
     `init.defaultBranch=${defaultBranch}`,
-    // Pass the setting through the invoking Git process so recursive children
-    // receive it during their own checkout.
-    ...(process.platform === 'win32'
-      ? (['-c', 'core.longpaths=true'] as const)
-      : []),
+    ...longPathArgs,
     'clone',
-    '--recursive',
+    '--config',
+    'submodule.active=.',
     // Keep the same setting in the target repository after the clone returns.
     ...(process.platform === 'win32'
-      ? (['--config', 'core.longpaths=true'] as const)
+      ? ['--config', 'core.longpaths=true']
       : []),
+    ...(progressCallback !== undefined ? ['--progress'] : []),
+    ...(options.branch ? ['-b', options.branch] : []),
+    ...shallowArgs.filter(arg => arg !== '--shallow-submodules'),
+    '--',
+    url,
+    path,
   ]
 
-  let opts: IGitStringExecutionOptions = { env, credentialAccountKey }
-
-  if (progressCallback) {
-    args.push('--progress')
-
-    const title = `Cloning into ${path}`
-    const kind = 'clone'
-    const progressContext: ICloneProgressContext = {
-      sawProgress: false,
-      inSubmodulePhase: false,
+  const runClonePhase = async (
+    gitArgs: string[],
+    cwd: string,
+    name: string,
+    inSubmodulePhase: boolean
+  ) => {
+    let opts: IGitStringExecutionOptions = { env, credentialAccountKey }
+    if (progressCallback !== undefined) {
+      const context = { sawProgress: false, inSubmodulePhase }
+      opts = await executionOptionsWithProgress(
+        { ...opts, trackLFSProgress: true },
+        new CloneProgressParser(),
+        progress =>
+          progressCallback(mapCloneProgressEvent(progress, title, context))
+      )
     }
-
-    opts = await executionOptionsWithProgress(
-      { ...opts, trackLFSProgress: true },
-      new CloneProgressParser(),
-      progress => {
-        progressCallback(
-          mapCloneProgressEvent(progress, title, progressContext)
-        )
-      }
-    )
     throwIfCloneAborted(signal)
-
-    // Initial progress
-    progressCallback({ kind, title, value: 0 })
-  }
-
-  if (options.branch) {
-    args.push('-b', options.branch)
-  }
-
-  args.push(...getShallowCloneArgs(options))
-
-  args.push('--', url, path)
-
-  const progressProcessCallback = opts.processCallback
-  const abortHandler =
-    signal !== undefined ? createCloneProcessAbortHandler(signal) : null
-  if (abortHandler !== null) {
-    opts = {
-      ...opts,
-      processCallback: abortHandler.processCallback(progressProcessCallback),
+    const abortHandler =
+      signal === undefined ? null : createCloneProcessAbortHandler(signal)
+    if (abortHandler !== null) {
+      opts = {
+        ...opts,
+        processCallback: abortHandler.processCallback(opts.processCallback),
+      }
     }
-  }
-
-  try {
-    await git(args, __dirname, 'clone', opts)
-  } catch (error) {
+    try {
+      await git(gitArgs, cwd, name, opts)
+    } catch (error) {
+      await abortHandler?.waitForTermination()
+      throwIfCloneAborted(signal)
+      throw error
+    }
     if (signal?.aborted) {
       await abortHandler?.abortAndWait()
       throw cloneAbortError()
     }
-    await abortHandler?.waitForTermination()
-    throw error
   }
 
-  if (signal?.aborted) {
-    await abortHandler?.abortAndWait()
-    throw cloneAbortError()
+  progressCallback?.({ kind: 'clone', title, value: 0 })
+  await runClonePhase(args, __dirname, 'clone', false)
+
+  const submoduleArgs = [
+    ...longPathArgs,
+    'submodule',
+    'update',
+    '--init',
+    '--recursive',
+    ...(progressCallback !== undefined ? ['--progress'] : []),
+    ...(shallowArgs.includes('--shallow-submodules') ? ['--depth=1'] : []),
+  ]
+  try {
+    await runClonePhase(
+      submoduleArgs,
+      resolve(__dirname, path),
+      'cloneSubmodules',
+      true
+    )
+  } catch {
+    throwIfCloneAborted(signal)
+    // The parent checkout completed independently of its submodule update.
+    return 'submodules-incomplete'
   }
 }

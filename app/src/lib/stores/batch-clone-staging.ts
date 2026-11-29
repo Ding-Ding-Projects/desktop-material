@@ -77,7 +77,10 @@ export type BatchCloneStagingCompletion =
   | { readonly kind: 'review'; readonly error: Error }
 
 export interface IBatchCloneStagingManager {
-  prepare(item: IBatchCloneItem): Promise<BatchCloneStagingPreparation>
+  prepare(
+    item: IBatchCloneItem,
+    allowExisting?: boolean
+  ): Promise<BatchCloneStagingPreparation>
   /**
    * Proves that a direct-clone journal was written before any recovery state
    * existed, so clearing only that journal cannot discard clone data.
@@ -144,7 +147,8 @@ export class FileBatchCloneStagingManager implements IBatchCloneStagingManager {
   ) {}
 
   public async prepare(
-    item: IBatchCloneItem
+    item: IBatchCloneItem,
+    allowExisting = false
   ): Promise<BatchCloneStagingPreparation> {
     try {
       const paths = getBatchCloneStagingPaths(item)
@@ -162,11 +166,21 @@ export class FileBatchCloneStagingManager implements IBatchCloneStagingManager {
           )
         }
         const promoted = await this.recoverPromoted(item, paths)
-        return (
-          promoted ??
-          review(
-            'The final clone destination is occupied and is not a verified promotion owned by this queue.'
-          )
+        if (promoted !== null) {
+          return promoted
+        }
+        if (
+          allowExisting &&
+          (await isCanonicalOrdinaryDirectory(item.path)) &&
+          (await inspectCloneDestination(item, { allowLocalChanges: true })) ===
+            'matching-repository' &&
+          (await lstatOrNull(paths.recoveryRootPath)) === null &&
+          (await lstatOrNull(promotionMarkerPath(item.path))) === null
+        ) {
+          return { kind: 'done', accountKey: item.accountKey ?? null }
+        }
+        return review(
+          'The final clone destination is occupied and could not be verified for this clone request.'
         )
       }
 
@@ -1030,7 +1044,12 @@ export async function inspectStagedCloneRepository(
     }
 
     const checkout = await git(
-      ['status', '--porcelain=v1', '--untracked-files=all'],
+      [
+        'status',
+        '--porcelain=v1',
+        '--untracked-files=all',
+        '--ignore-submodules=all',
+      ],
       repositoryPath,
       'batchCloneStagingCheckout',
       { successExitCodes: new Set([0, 128]), isBackgroundTask: true }
@@ -1039,19 +1058,7 @@ export async function inspectStagedCloneRepository(
       return false
     }
 
-    const submodules = await git(
-      ['submodule', 'status', '--recursive'],
-      repositoryPath,
-      'batchCloneStagingSubmodules',
-      { successExitCodes: new Set([0, 128]), isBackgroundTask: true }
-    )
-    if (submodules.exitCode !== 0) {
-      return false
-    }
-    return submodules.stdout
-      .split(/\r?\n/)
-      .filter(line => line.length > 0)
-      .every(line => line.startsWith(' '))
+    return true
   } catch (error) {
     log.error(`Unable to inspect staged clone ${repositoryPath}`, error)
     return false
