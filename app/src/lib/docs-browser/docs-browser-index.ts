@@ -519,6 +519,14 @@ export const DocsBrowserArticleSummaries: ReadonlyArray<IDocsBrowserArticleSumma
         'docs/features/identity-and-workspace/tab-strip-settings-commit-chip.md',
     },
     {
+      id: 'identity-and-workspace/workspace-setup',
+      category: 'identity-and-workspace',
+      title: 'Set up your workspace',
+      description:
+        'After completing the welcome flow, use Workspace setup to configure your workspace. Open Workspace setup from the command palette at any time to resume or revisit it.',
+      sourcePath: 'docs/features/identity-and-workspace/workspace-setup.md',
+    },
+    {
       id: 'integrations/actions-workflow-manager',
       category: 'integrations',
       title: 'Actions workflow manager',
@@ -759,9 +767,9 @@ export const DocsBrowserArticleSummaries: ReadonlyArray<IDocsBrowserArticleSumma
     {
       id: 'integrations/sketch-pad',
       category: 'integrations',
-      title: 'Sketch pad / 畫板',
+      title: 'Drawing and image annotation',
       description:
-        'Repository tools → Sketch pad is a small freehand drawing surface for a quick diagram or annotation.',
+        'Open Repository tools → Sketch pad for the blank board. To mark a local PNG, JPEG or WebP, choose Annotate a local image. In an added, deleted or side-by-side image diff,…',
       sourcePath: 'docs/features/integrations/sketch-pad.md',
     },
     {
@@ -1364,6 +1372,14 @@ export const DocsBrowserArticleSummaries: ReadonlyArray<IDocsBrowserArticleSumma
       sourcePath: 'docs/features/repository-management/pull-previews.md',
     },
     {
+      id: 'repository-management/quicktype-studio',
+      category: 'repository-management',
+      title: 'quicktype Studio',
+      description:
+        'Open Repository tools → File converter → quicktype Studio to work in a separate Desktop Material window. On the documentation hub, open Features → quicktype Studio. Both…',
+      sourcePath: 'docs/features/repository-management/quicktype-studio.md',
+    },
+    {
       id: 'repository-management/README',
       category: 'repository-management',
       title: 'Repository management features / 儲存庫管理功能',
@@ -1625,7 +1641,7 @@ export const DocsBrowserCategories: ReadonlyArray<IDocsBrowserCategory> = [
   {
     name: 'identity-and-workspace',
     label: 'Identity And Workspace',
-    count: 17,
+    count: 18,
   },
   {
     name: 'integrations',
@@ -1645,7 +1661,7 @@ export const DocsBrowserCategories: ReadonlyArray<IDocsBrowserCategory> = [
   {
     name: 'repository-management',
     label: 'Repository Management',
-    count: 47,
+    count: 48,
   },
   {
     name: 'review-and-diff',
@@ -1660,4 +1676,4 @@ export const DocsBrowserCategories: ReadonlyArray<IDocsBrowserCategory> = [
 ]
 
 /** How many articles the bundle carries. Asserted against the tree in CI. */
-export const DocsBrowserArticleCount = 187
+export const DocsBrowserArticleCount = 189

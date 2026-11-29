@@ -111,8 +111,8 @@ families, and multiple requirements can reference the same family.
 
 | Review state | Requirements | Meaning |
 | --- | ---: | --- |
-| Evidence candidate | 61 | An existing evidence family or source reference can be used in the next review. |
-| Pending review | 54 | The requirement still needs source mapping, implementation, or verification. |
+| Evidence candidate | 95 | An existing evidence family or source reference can be used in the next review. |
+| Pending review | 20 | The requirement still needs source mapping, implementation, or verification. |
 | Outside product scope | 11 | The row records the specific product or condition that puts it outside this scope. |
 
 The crosswalk grants no completion credit. Its scope labels identify owning
@@ -125,18 +125,25 @@ Use the evidence-family IDs to match records in the evidence manifest.
 | Requirement | Work needed |
 | --- | --- |
 | `vocabulary-drop-apply` | Verify window-wide drop, persistence, invalid input, sounds, and restoration in the built application. |
-| `motion` | Existing motion preferences need a full animation and transition editor with live application of saved profiles. |
+| `action-sound-effects` | Separate the current sound preference controls from a single non-blocking action playback service. Verify enable, disable, restart persistence and unavailable audio. |
+| `info-icon-guidance` | Inventory the settings and contextual controls with adjacent keyboard-usable explanations. |
+| `settings-quick-add` | Provide contextual setting entrypoints that open the actual related control and return focus to the originating workflow. |
 | `data-folder-choice` | Folder selection, validated migration, rollback, and local profile history need coverage. |
-| `first-account-owner` | Determine which setup routes create accounts and verify ownership selection atomically where offered. |
+| `blank-editors` | Identify applicable empty editors, then add useful presets and preserve the existing manual start path. |
+| `honest-monetization` | Verify application, documentation and extension surfaces for clear no-cost use and truthful handling of external paid integrations. |
+| `first-account-owner` | Desktop provider sign-in is distinct from product registration. Audit private web panel provisioning and any other owner-creating setup before deciding applicability. |
 | `dockview-workspace` | The pinned workspace integration and preservation of tab behavior need proof. |
 | `rich-text-editor` | Inventory the rich text controls and verify the editor in each applicable surface. |
-| `quicktype-studio` | Type generation and the JSON editing workflow need implementation evidence. |
-| `minecraft-server-manager` | Edition discovery, typed configuration, and the four supported execution targets need implementation. |
-| `minecraft-world-generator` | Version-bound world generation and verified output need implementation. |
-| `drawesome-drawing` | Drawing and annotation need a supported runtime integration. |
+| `minecraft-world-generator` | A bounded generator is under separate development. Review its merged source for exact version selection, output handling and supported-platform limits before evaluating runtime evidence. |
+| `screen-recording` | Provide a current genuine recording tied to a built release and link it from the repository. |
+| `mobile-documentation` | Verify documented workflows remain reachable at 360 px, with no wide-only actions or lost navigation. |
 | `portable-documentation-companion` | A source-bound portable documentation build and launch evidence are needed. |
-| `documentation-pdf-edition` | A phone-size PDF with all articles, wiki content, internal links, and a release attachment needs delivery evidence. |
-
+| `interactive-setup` | Provide guided setup for all manually supplied values, validate them before writing, and exercise interactive and unattended paths independently. |
+| `self-signing` | The Squirrel package is unsigned. Determine which associated extension distributions require a project-owned CRX3 signature and verify that format when delivered. |
+| `human-time-estimate` | Add or locate a reasoned estimate for equivalent manual work in the repository documentation. |
+| `vocabulary-hash-lock` | Locate or wire the dictionary-derived local build and publication check without tracking private vocabulary or its digest. |
+| `discussion-records` | Discussions are enabled. Verify the current task and release records and their linked evidence or supported fallback. |
+| `project-board` | Verify the relevant repository-linked Project and task item status where permissions permit. |
 
 ### Requirement index
 
@@ -154,11 +161,11 @@ Use the evidence-family IDs to match records in the evidence manifest.
 | `display-name` | application | Evidence candidate |
 | `adhd-modes` | application, documentation | Evidence candidate |
 | `dim-sum` | application, documentation | Evidence candidate |
-| `dim-sum-photo-source` | application, documentation, repository | Pending review |
+| `dim-sum-photo-source` | application, documentation, repository | Evidence candidate |
 | `material-design` | application, documentation, browser-extension | Evidence candidate |
 | `workflow-navigation` | application, documentation, browser-extension | Evidence candidate |
-| `motion` | application, documentation, browser-extension | Pending review |
-| `live-charts` | application, documentation, browser-extension | Pending review |
+| `motion` | application, documentation, browser-extension | Evidence candidate |
+| `live-charts` | application, documentation, browser-extension | Evidence candidate |
 | `update-coming-soon` | application, documentation, browser-extension | Evidence candidate |
 | `appearance-editor` | application, documentation, browser-extension | Evidence candidate |
 | `color-picker` | application, documentation, browser-extension | Evidence candidate |
@@ -167,14 +174,14 @@ Use the evidence-family IDs to match records in the evidence manifest.
 | `collapse-filters` | application, documentation, browser-extension | Evidence candidate |
 | `accessibility-sizing` | application, documentation, browser-extension | Evidence candidate |
 | `functional-ui` | application, documentation, browser-extension | Evidence candidate |
-| `onboarding-wizard` | application | Pending review |
-| `extension-support` | application | Pending review |
+| `onboarding-wizard` | application | Evidence candidate |
+| `extension-support` | application | Evidence candidate |
 | `tabs` | application, documentation, browser-extension | Evidence candidate |
 | `regex-search` | application, documentation, browser-extension, repository | Evidence candidate |
 | `command-palette` | application, documentation, browser-extension | Evidence candidate |
-| `context-menus` | application, documentation, browser-extension | Pending review |
-| `menu-shortcuts` | application, documentation, browser-extension | Pending review |
-| `rich-controls` | application, documentation, browser-extension | Pending review |
+| `context-menus` | application, documentation, browser-extension | Evidence candidate |
+| `menu-shortcuts` | application, documentation, browser-extension | Evidence candidate |
+| `rich-controls` | application, documentation, browser-extension | Evidence candidate |
 | `guided-forms` | application, documentation, browser-extension | Evidence candidate |
 | `info-icon-guidance` | application, documentation, browser-extension | Pending review |
 | `settings-explanations` | application, documentation, browser-extension | Evidence candidate |
@@ -200,69 +207,69 @@ Use the evidence-family IDs to match records in the evidence manifest.
 | `rich-text-editor` | application, documentation, browser-extension | Pending review |
 | `file-converter` | application, documentation | Evidence candidate |
 | `base64-tools` | application, documentation | Evidence candidate |
-| `quicktype-studio` | application, documentation | Pending review |
+| `quicktype-studio` | application, documentation | Evidence candidate |
 | `virtual-disk-manager` | application, documentation | Evidence candidate |
-| `minecraft-server-manager` | application | Pending review |
+| `minecraft-server-manager` | application | Evidence candidate |
 | `minecraft-world-generator` | application | Pending review |
 | `ollama-suite` | application, documentation | Evidence candidate |
 | `external-editor` | application | Evidence candidate |
 | `download-handoff` | browser-extension, application | Evidence candidate |
 | `forge-publishing` | application | Evidence candidate |
 | `progress-recovery` | application, documentation, browser-extension | Evidence candidate |
-| `drawesome-drawing` | application | Pending review |
+| `drawesome-drawing` | application | Evidence candidate |
 | `completeness-parity` | application, documentation, browser-extension, repository | Evidence candidate |
-| `front-provenance` | application, documentation, browser-extension | Pending review |
-| `product-evidence` | repository, documentation, application | Pending review |
+| `front-provenance` | application, documentation, browser-extension | Evidence candidate |
+| `product-evidence` | repository, documentation, application | Evidence candidate |
 | `screen-recording` | application, repository | Pending review |
-| `design-reference-parity` | application, documentation | Pending review |
+| `design-reference-parity` | application, documentation | Evidence candidate |
 | `design-folder` | repository | Evidence candidate |
-| `layout-verification-matrix` | application, documentation | Pending review |
-| `public-screenshot-gallery` | repository, documentation | Pending review |
+| `layout-verification-matrix` | application, documentation | Evidence candidate |
+| `public-screenshot-gallery` | repository, documentation | Evidence candidate |
 | `landing-site` | documentation | Evidence candidate |
 | `mobile-documentation` | documentation | Pending review |
 | `installer-download-button` | documentation | Evidence candidate |
-| `feature-articles` | documentation | Pending review |
+| `feature-articles` | documentation | Evidence candidate |
 | `vendored-fonts` | documentation, application, repository | Evidence candidate |
 | `shared-link-embed` | repository, documentation | Evidence candidate |
-| `homepage-link` | repository, documentation | Pending review |
+| `homepage-link` | repository, documentation | Evidence candidate |
 | `vocabulary-unlock-boundary` | documentation, application | Outside product scope. The public documentation remains anonymous and carries no private mapping. |
 | `portable-documentation-companion` | documentation, repository | Pending review |
-| `documentation-pdf-edition` | documentation, repository | Pending review |
+| `documentation-pdf-edition` | documentation, repository | Evidence candidate |
 | `status-hub` | application, documentation, repository | Evidence candidate |
 | `discord-status-bridge` | application | Outside product scope. Applies to the separate Status Hub service. |
 | `panic-webhooks` | application | Outside product scope. Applies to the separate Status Hub service. |
 | `tidbyt-displays` | application | Outside product scope. Applies to the separate Status Hub service. |
 | `build-entrypoints` | repository | Evidence candidate |
-| `fresh-build-run-command` | repository | Pending review |
+| `fresh-build-run-command` | repository | Evidence candidate |
 | `interactive-setup` | application, repository, documentation | Pending review |
 | `dependency-fetcher` | repository | Evidence candidate |
-| `bundled-dependencies` | application | Pending review |
+| `bundled-dependencies` | application | Evidence candidate |
 | `squirrel-installer` | application, repository | Evidence candidate |
 | `self-signing` | repository, browser-extension | Pending review |
 | `auto-updates` | application | Evidence candidate |
-| `app-icon` | application, repository | Pending review |
-| `release-workflow` | repository | Pending review |
-| `release-timing` | repository | Pending review |
-| `release-line-counts` | repository | Pending review |
-| `release-dim-sum-photo` | repository | Pending review |
-| `dim-sum-code-names` | application, documentation, repository | Pending review |
-| `ci-bootstrap` | repository | Pending review |
-| `runner-selection` | repository | Pending review |
+| `app-icon` | application, repository | Evidence candidate |
+| `release-workflow` | repository | Evidence candidate |
+| `release-timing` | repository | Evidence candidate |
+| `release-line-counts` | repository | Evidence candidate |
+| `release-dim-sum-photo` | repository | Evidence candidate |
+| `dim-sum-code-names` | application, documentation, repository | Evidence candidate |
+| `ci-bootstrap` | repository | Evidence candidate |
+| `runner-selection` | repository | Evidence candidate |
 | `encrypted-public-builder` | repository | Outside product scope. Applies to private repositories. |
 | `tabbed-readme` | repository | Evidence candidate |
 | `human-time-estimate` | repository | Pending review |
-| `sanitized-instruction-copy` | repository | Pending review |
+| `sanitized-instruction-copy` | repository | Evidence candidate |
 | `agents-md-vocabulary-block` | repository | Evidence candidate |
 | `vocabulary-hash-lock` | repository | Pending review |
 | `roadmap-checklist` | repository | Evidence candidate |
-| `feature-docs` | repository | Pending review |
-| `postman-collections` | repository | Pending review |
+| `feature-docs` | repository | Evidence candidate |
+| `postman-collections` | repository | Evidence candidate |
 | `wiki-documentation-sync` | repository, documentation | Evidence candidate |
 | `handoff-record` | repository | Evidence candidate |
-| `closeout-prompt` | repository | Pending review |
+| `closeout-prompt` | repository | Evidence candidate |
 | `discussion-records` | repository | Pending review |
 | `project-board` | repository | Pending review |
-| `operational-skill` | repository | Pending review |
+| `operational-skill` | repository | Evidence candidate |
 | `readme-prompt-banner` | Separate product | Outside product scope. Applies to the separate shared instructions repository. |
 | `shared-instruction-editions` | Separate product | Outside product scope. Applies to the separate shared instructions repository. |
 | `project-profile` | Separate product | Outside product scope. Maintained in the separate shared instructions repository. |

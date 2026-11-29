@@ -1,5 +1,11 @@
 # Desktop Material roadmap
 
+## November 29, 2026: product requirements and delivery evidence
+
+- [ ] Verify the Windows, Linux terminal, documentation and associated extension requirements independently using the [product requirements crosswalk](docs/features/design-system/universal-feature-completeness-inventory.md#product-requirements-crosswalk).
+- [ ] Close the remaining implementation gaps, including profile and save-folder migration, workspace docking, rich-text editing, actionable contextual settings, one-command setup and the portable documentation companion.
+- [ ] Verify the release-bound PDF, guided setup, motion profiles, drawing, Quicktype Studio and supported Minecraft paths in their owning built or deployed surfaces.
+
 ## November 9, 2026: opening folders and remote pages
 
 - [x] Add and select a Git repository opened from Explorer, the command line, a quick action or another app without the Add local repository dialog, which stays for folders that are not usable repositories; six focused tests against real repositories on disk.

@@ -1,3 +1,9 @@
+## November 29, 2026: product requirements crosswalk
+
+The [requirement review](docs/features/design-system/universal-feature-completeness-inventory.md#product-requirements-crosswalk) maps tracked source and historical evidence to 95 candidates, keeps 20 entries pending review, and gives 11 entries a specific out-of-scope reason. Source references cover motion profiles, guided desktop setup, Quicktype Studio, drawing, the release PDF and other existing project workflows. GitHub reports the expected About homepage URL.
+
+The counts measure review state. Built, installed, deployed and release checks remain open for the new source. The Minecraft server manager still needs target-by-target proof, and world-generation source had yet to be integrated at this review boundary. Use the gap table for remaining delivery and verification work.
+
 ## November 10, 2026: extensions, virtual disks, Minecraft servers and web panel, more upstream ports
 
 All pushed to `main`; the last commit of this entry is the one that contains it.
