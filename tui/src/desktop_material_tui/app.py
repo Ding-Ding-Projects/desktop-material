@@ -35,6 +35,7 @@ from textual.widgets import (
     TextArea,
 )
 
+from . import __version__
 from .application.dim_sum import (
     DimSumLaunchContext,
     DimSumSurpriseController,
@@ -287,6 +288,12 @@ class DesktopMaterialTUI(App[None]):
         self._settings_undo_stack: list[Any] = []
         self._settings_redo_stack: list[Any] = []
         self._preferred_repository_rail_width = RepositoryRailSplitter.DEFAULT_WIDTH
+        self._setup_marker: Path | None = None
+        try:
+            stamp = Path(__file__).with_name("source-updated.txt").read_text(encoding="utf-8").strip()
+            self._source_updated = datetime.fromisoformat(stamp).astimezone(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+        except (OSError, ValueError):
+            self._source_updated = None
         self._first_run = True
         self._startup_had_error = False
         self._dim_sum_started = False
@@ -396,6 +403,11 @@ class DesktopMaterialTUI(App[None]):
                 title="Welcome",
             )
         self._refresh_repository_tab_safety()
+        if (
+            self.initial_repository is None and not restored and self._setup_marker
+            and not self._setup_marker.exists()
+        ):
+            self.call_after_refresh(self._show_workspace_setup)
         self.call_after_refresh(self._start_dim_sum_surprise)
 
     def on_unmount(self) -> None:
@@ -470,6 +482,7 @@ class DesktopMaterialTUI(App[None]):
                 startup_marker.write_text("completed\n", encoding="utf-8")
                 with suppress(OSError):
                     startup_marker.chmod(0o600)
+            self._setup_marker = paths.state_dir / "workspace-setup-complete"
             self._config_store = ConfigStore(paths)
             try:
                 self._config = self._config_store.load()
@@ -641,9 +654,11 @@ class DesktopMaterialTUI(App[None]):
         translator = self._translator
         if translator is None:
             return
+        updated = self._source_updated or translator.t("setup.unknown")
+        version_label = f"v{__version__} · {translator.t('setup.updated')} {updated}"
         if not self.has_class("compact"):
             self.title = translator.t("app.name")
-            self.sub_title = translator.t("app.tagline")
+            self.sub_title = f"{version_label} · {translator.t('app.tagline')}"
             return
         mode = str(getattr(translator.preferences.mode, "value", "english"))
         if mode == "bilingual":
@@ -652,7 +667,7 @@ class DesktopMaterialTUI(App[None]):
             self.title = "Desktop Material 終端版"
         else:
             self.title = "Desktop Material"
-        self.sub_title = "Git TUI"
+        self.sub_title = version_label
 
     def _index_search_bars(self) -> None:
         self.search_bars = {bar.surface_id: bar for bar in self.query(SearchBar)}
@@ -901,10 +916,10 @@ class DesktopMaterialTUI(App[None]):
             self.active_repository = Path(latest.path).resolve()
         return True
 
-    def _remember_repository(self, path: Path) -> None:
+    def _remember_repository(self, path: Path) -> bool:
         database = self._persistence_database
         if database is None:
-            return
+            return False
         try:
             from .infrastructure.persistence import RepositoryRecord
 
@@ -921,9 +936,11 @@ class DesktopMaterialTUI(App[None]):
             if self._repository_workspace is not None:
                 self._repository_workspace.open_repository(path)
         except (OSError, RuntimeError, ValueError):
-            return
+            return False
 
-    def open_repository_path(self, path: str | Path) -> None:
+        return True
+
+    def open_repository_path(self, path: str | Path) -> bool:
         requested_path = path_from_user_input(path).resolve()
         try:
             service = self.repository_services.get(requested_path)
@@ -939,13 +956,19 @@ class DesktopMaterialTUI(App[None]):
                 self.repository_services.pop(requested_path, None)
         except Exception as error:
             self.notify(str(error), title="Could not open repository", severity="error")
-            return
+            return False
         self.active_repository = repository_path
-        self._remember_repository(repository_path)
+        retained = self._remember_repository(repository_path)
+        if retained:
+            self._finish_setup()
         self._refresh_repository_navigation()
         self._bind_repository(service)
         self._refresh_repository_tab_safety()
-        self.notify(str(repository_path), title="Repository opened")
+        if retained:
+            self.notify(str(repository_path), title="Repository opened")
+        else:
+            self.notify(str(repository_path), title="Session only; saving unavailable", severity="warning")
+        return retained
 
     def _refresh_repository_navigation(self) -> None:
         self._refresh_repository_list()
@@ -1411,6 +1434,27 @@ class DesktopMaterialTUI(App[None]):
         if button_id is not None and (action := actions.get(button_id)) is not None:
             single_flight_actions.start(self, event.button, f"app:{button_id}", action)
 
+    def _show_workspace_setup(self) -> None:
+        from .ui.screens.workspace_setup import WorkspaceSetup
+
+        self.push_screen(WorkspaceSetup(), self._handle_setup_choice)
+
+    def _handle_setup_choice(self, choice: str | None) -> None:
+        if choice == "settings":
+            self.query_one("#main-tabs", TabbedContent).active = "settings-tab"
+            self.query_one("#settings-search", SearchBar).query_one(Input).focus()
+        elif choice == "open":
+            self.action_open_repository()
+        elif choice == "clone":
+            self._show_clone_dialog()
+        elif choice == "skip":
+            self._finish_setup()
+
+    def _finish_setup(self) -> None:
+        if self._setup_marker is not None:
+            with suppress(OSError):
+                self._setup_marker.touch(mode=0o600, exist_ok=True)
+
     def action_open_repository(self) -> None:
         initial = str(self.active_repository.parent) if self.active_repository else ""
         translator = self._translator
@@ -1443,7 +1487,7 @@ class DesktopMaterialTUI(App[None]):
     def _handle_create_repository(self, value: str | None) -> None:
         self._create_repository(value)
 
-    @work(exclusive=True, group="clone")
+    @work(group="clone")
     async def _clone_request(self, request: CloneRequest | None) -> None:
         if request is None:
             return
@@ -1477,8 +1521,10 @@ class DesktopMaterialTUI(App[None]):
                 timeout=15,
             )
             return
-        self.open_repository_path(destination)
-        self.notify("Clone complete.", title="Done")
+        if self.open_repository_path(destination):
+            self.notify(str(destination), title="Clone saved to workspace")
+        else:
+            self.notify(str(destination), title="Clone on disk; workspace registration incomplete", severity="warning")
 
     @work(exclusive=True, group="create-repository")
     async def _create_repository(self, value: str | None) -> None:
@@ -1561,6 +1607,7 @@ class DesktopMaterialTUI(App[None]):
                 "Ctrl+O",
                 "Repository",
             ),
+            PaletteCommand("workspace-setup", "Workspace setup", "Open, clone, or configure preferences", group="Navigate"),
             PaletteCommand("clone", "Clone repository", "Clone a Git URL", group="Repository"),
             PaletteCommand(
                 "new",
@@ -1731,6 +1778,7 @@ class DesktopMaterialTUI(App[None]):
             self.call_later(self.action_quit)
             return
         actions: dict[str, Callable[[], object]] = {
+            "workspace-setup": self._show_workspace_setup,
             "open": self.action_open_repository,
             "clone": self._show_clone_dialog,
             "new": self._show_create_repository_dialog,
