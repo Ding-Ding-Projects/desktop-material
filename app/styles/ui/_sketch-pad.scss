@@ -65,3 +65,52 @@
   color: var(--md-sys-color-on-surface-variant);
   margin: 0;
 }
+
+.sketch-pad-dialog {
+  width: min(90vw, 1080px);
+  max-height: 90vh;
+  overflow: auto;
+  .sketch-pad {
+    padding: 1rem;
+  }
+}
+.sketch-pad .sketch-pad-surface {
+  height: auto;
+  aspect-ratio: 1000 / 560;
+  box-sizing: border-box;
+}
+.sketch-pad-dock-bottom {
+  .sketch-pad-surface {
+    order: -2;
+  }
+  [aria-label='Drawing tools'] {
+    order: -1;
+  }
+}
+
+.sketch-pad [aria-label='Drawing tools'] {
+  padding: 8px;
+  background: var(--md-sys-color-surface-container);
+  border-radius: var(--md-sys-shape-corner-medium, 12px);
+  color: var(--md-sys-color-on-surface);
+}
+
+.sketch-pad [aria-label='Drawing tools'] > :only-child {
+  border-radius: 50%;
+  min-height: 48px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sketch-pad [aria-label='Drawing tools'] > label {
+    animation: sketch-panel-appear 140ms ease-out;
+  }
+}
+
+@keyframes sketch-panel-appear {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}

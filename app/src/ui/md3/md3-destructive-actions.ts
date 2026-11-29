@@ -19,6 +19,7 @@
 export type Md3DestructiveActionId =
   | 'discard-changes'
   | 'discard-selection'
+  | 'clear-drawing'
   | 'delete-branch'
   | 'delete-remote-branch'
   | 'delete-tag'
@@ -78,6 +79,13 @@ export const Md3DestructiveActions: ReadonlyArray<IMd3DestructiveAction> = [
     destroys: 'Uncommitted working-directory changes in the selected files.',
     module: 'app/src/ui/discard-changes/discard-changes-dialog.tsx',
     host: 'dialog',
+  },
+  {
+    id: 'clear-drawing',
+    label: 'Clear drawing',
+    destroys: 'Visible marks on this drawing board.',
+    module: 'app/src/ui/repository-tools/sketch-pad.tsx',
+    host: 'overlay',
   },
   {
     id: 'discard-selection',

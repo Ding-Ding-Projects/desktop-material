@@ -58,7 +58,7 @@ export class DeletedImageDiff extends React.Component<
         {this.renderTabs(1)}
         <div className="image-diff-previous">
           <div className="image-diff-header">Deleted</div>
-          <ImageContainer image={this.props.previous} />
+          <ImageContainer allowAnnotation image={this.props.previous} />
         </div>
       </div>
     )
@@ -69,7 +69,7 @@ export class DeletedImageDiff extends React.Component<
       <div className="panel image" id="diff">
         <div className="image-diff-previous">
           <div className="image-diff-header">Deleted</div>
-          <ImageContainer image={this.props.previous} />
+          <ImageContainer allowAnnotation image={this.props.previous} />
         </div>
       </div>
     )
