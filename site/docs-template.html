@@ -215,6 +215,11 @@ $endif$
           padding-inline: 0.9rem;
         }
       }
+      .reader-dock { height: 72vh; min-height: 320px; }
+      .reader-pane { height: 100%; overflow: auto; }
+      .reader-outline { display: grid; padding: 1rem; gap: .5rem; }
+      .reader-layout-controls { display: flex; flex-wrap: wrap; padding: .5rem; gap: .5rem; }
+      .reader-layout-controls button, [data-reader-workspace] { min-height: 48px; }
     </style>
   </head>
   <body>
@@ -248,7 +253,10 @@ $endif$
         <button type="submit">Search</button>
       </form>
     </header>
+    <button type="button" data-reader-workspace aria-pressed="false" hidden>Arrange article and outline</button>
+    <span data-reader-status role="status"></span>
     <main>$body$</main>
+    <script defer src="$docsroot$assets/site/docs-reader-workspace.js"></script>
 
     <!--
       Every rendered Markdown documentation page comes through this template, so
