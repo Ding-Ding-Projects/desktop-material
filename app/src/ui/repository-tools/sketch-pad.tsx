@@ -21,6 +21,16 @@ import {
   SketchWidth,
 } from '../../lib/sketch-pad'
 import { Md3DestructiveGate } from '../md3/md3-destructive-gate'
+import {
+  DrawingAppearanceSettings,
+  drawingSurfaceId,
+  drawingToolbarId,
+  useDrawingAppearance,
+} from './drawing-appearance'
+import {
+  appearanceLockTargetProps,
+  isAppearanceTargetBlocked,
+} from '../appearance/appearance-lock-gate'
 import { Button } from '../lib/button'
 
 let nextSurface = 0
@@ -137,6 +147,8 @@ function DrawingBoard({
   storageKey = 'drawing-studio:blank:v1',
   background,
 }: Props) {
+  const { value: appearance, paperColor } = useDrawingAppearance()
+  const [editAppearance, setEditAppearance] = React.useState(false)
   const initial = React.useMemo(() => {
     try {
       return { record: loadDrawing(storageKey), locked: false }
@@ -188,6 +200,10 @@ function DrawingBoard({
       ? 'Empty sketch. Drag to draw.'
       : `Sketch with ${marks.length} ${marks.length === 1 ? 'stroke' : 'strokes'}.`
   function save(next: DrawingRecord) {
+    if (isAppearanceTargetBlocked(drawingSurfaceId)) {
+      setMessage('Unlock the drawing surface before editing.')
+      return
+    }
     if (initial.locked) {
       return
     }
@@ -325,8 +341,20 @@ function DrawingBoard({
   }
   return (
     <section
-      className={'sketch-pad sketch-pad-dock-' + dock}
+      className={[
+        'sketch-pad',
+        'sketch-pad-dock-' + dock,
+        'sketch-pad-theme-' + appearance.theme.toLowerCase(),
+        appearance.animate ? '' : 'sketch-pad-no-motion',
+      ].join(' ')}
       aria-label="Sketch pad"
+      onContextMenu={e => {
+        if (e.defaultPrevented) {
+          return
+        }
+        e.preventDefault()
+        setEditAppearance(true)
+      }}
       onDragOver={e => {
         if (e.dataTransfer.types.includes('application/x-drawing-toolbar')) {
           e.preventDefault()
@@ -342,6 +370,12 @@ function DrawingBoard({
       }}
       onKeyDown={e => {
         if (e.target instanceof HTMLInputElement || e.altKey || e.repeat) {
+          return
+        }
+        if (
+          isAppearanceTargetBlocked(drawingToolbarId) ||
+          isAppearanceTargetBlocked(drawingSurfaceId)
+        ) {
           return
         }
         const key = e.key.toLowerCase()
@@ -364,6 +398,7 @@ function DrawingBoard({
         className="sketch-pad-toolbar"
         role="group"
         aria-label="Drawing tools"
+        {...appearanceLockTargetProps(drawingToolbarId)}
       >
         <Button
           onClick={() => {
@@ -449,57 +484,66 @@ function DrawingBoard({
           </>
         )}
       </div>
-      <svg
-        ref={surface}
-        className="sketch-pad-surface"
-        viewBox={`0 0 ${SketchWidth} ${SketchHeight}`}
-        preserveAspectRatio="none"
-        role="img"
-        tabIndex={0}
-        aria-label={description}
-        onPointerDown={e => {
-          if (
-            active.current ||
-            initial.locked ||
-            (e.button !== undefined && e.button !== 0)
-          ) {
-            return
-          }
-          if (record.cursor >= maxMarks) {
-            setMessage('Drawing history is full. Undo before drawing again.')
-            return
-          }
-          e.currentTarget.setPointerCapture?.(e.pointerId)
-          const mark = { tool, color, size, points: [sample(e)] }
-          active.current = { id: e.pointerId, mark }
-          setPending(mark)
-        }}
-        onPointerMove={extend}
-        onPointerUp={e => {
-          if (!active.current || active.current.id !== e.pointerId) {
-            return
-          }
-          extend(e)
-          append(active.current.mark)
-          active.current = null
-          setPending(null)
-        }}
-        onPointerCancel={() => {
-          active.current = null
-          setPending(null)
-        }}
+      <div
+        {...appearanceLockTargetProps(drawingSurfaceId)}
+        className="drawing-paper"
       >
-        <rect width="100%" height="100%" fill="white" />
-        {background && (
-          <image
-            href={background}
-            width={SketchWidth}
-            height={SketchHeight}
-            preserveAspectRatio="xMidYMid meet"
-          />
-        )}
-        <g dangerouslySetInnerHTML={{ __html: displayed }} />
-      </svg>
+        <svg
+          ref={surface}
+          className="sketch-pad-surface"
+          viewBox={`0 0 ${SketchWidth} ${SketchHeight}`}
+          preserveAspectRatio="none"
+          role="img"
+          tabIndex={0}
+          aria-label={description}
+          onPointerDown={e => {
+            if (
+              active.current ||
+              initial.locked ||
+              (e.button !== undefined && e.button !== 0)
+            ) {
+              return
+            }
+            if (record.cursor >= maxMarks) {
+              setMessage('Drawing history is full. Undo before drawing again.')
+              return
+            }
+            e.currentTarget.setPointerCapture?.(e.pointerId)
+            const mark = { tool, color, size, points: [sample(e)] }
+            active.current = { id: e.pointerId, mark }
+            setPending(mark)
+          }}
+          onPointerMove={extend}
+          onPointerUp={e => {
+            if (!active.current || active.current.id !== e.pointerId) {
+              return
+            }
+            extend(e)
+            append(active.current.mark)
+            active.current = null
+            setPending(null)
+          }}
+          onPointerCancel={() => {
+            active.current = null
+            setPending(null)
+          }}
+        >
+          <rect width="100%" height="100%" fill={paperColor} />
+          {background && (
+            <image
+              href={background}
+              width={SketchWidth}
+              height={SketchHeight}
+              preserveAspectRatio="xMidYMid meet"
+            />
+          )}
+          <g dangerouslySetInnerHTML={{ __html: displayed }} />
+        </svg>
+      </div>
+      <Button onClick={() => setEditAppearance(!editAppearance)}>
+        Edit drawing appearance
+      </Button>
+      {editAppearance && <DrawingAppearanceSettings />}
       <div className="sketch-pad-toolbar">
         <Button disabled={record.cursor === 0} onClick={undo}>
           Undo

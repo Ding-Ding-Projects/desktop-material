@@ -1,4 +1,8 @@
 import * as React from 'react'
+import {
+  AnnotationAction,
+  comparisonFrame,
+} from '../../repository-tools/annotation-action'
 import { ICommonImageDiffProperties } from './modified-image-diff'
 import { ImageContainer } from './image-container'
 
@@ -15,6 +19,8 @@ export class OnionSkin extends React.Component<
 
     this.state = { crossfade: 1 }
   }
+
+  private readonly frame = React.createRef<HTMLDivElement>()
 
   public render() {
     const style: React.CSSProperties = {
@@ -41,8 +47,21 @@ export class OnionSkin extends React.Component<
           step={0.1}
           onChange={this.onValueChange}
         />
+        <AnnotationAction
+          label="Annotate comparison"
+          snapshot={() => {
+            if (!this.frame.current) {
+              throw new Error('Comparison unavailable')
+            }
+            return comparisonFrame(
+              this.frame.current,
+              'opacity',
+              this.state.crossfade / 100
+            )
+          }}
+        />
         <div className="sizing-container" ref={this.props.onContainerRef}>
-          <div className="image-container" style={style}>
+          <div className="image-container" style={style} ref={this.frame}>
             <div className="image-diff-previous" style={style}>
               <ImageContainer
                 image={this.props.previous}

@@ -1,4 +1,5 @@
 import * as React from 'react'
+import { DocumentAnnotation } from '../repository-tools/annotation-action'
 import * as Path from 'path'
 import {
   buildCustomMarkDownNodeFilterPipe,
@@ -523,28 +524,34 @@ export class SandboxedMarkdown extends React.PureComponent<
     const { tooltipElements, tooltipOffset } = this.state
 
     return (
-      <div
-        className="sandboxed-markdown-iframe-container"
-        ref={this.frameContainingDivRef}
-      >
-        <iframe
-          title="sandboxed-markdown-component"
-          className="sandboxed-markdown-component"
-          sandbox="allow-same-origin"
-          ref={this.onFrameRef}
-          onLoad={this.refreshHeight}
-          aria-label={this.props.ariaLabel}
+      <>
+        <DocumentAnnotation
+          key={this.props.markdown}
+          getDocument={() => this.currentDocument}
         />
-        {tooltipElements.map(e => (
-          <Tooltip
-            target={createObservableRef(e)}
-            key={getObjectId(e)}
-            tooltipOffset={tooltipOffset}
-          >
-            {e.ariaLabel}
-          </Tooltip>
-        ))}
-      </div>
+        <div
+          className="sandboxed-markdown-iframe-container"
+          ref={this.frameContainingDivRef}
+        >
+          <iframe
+            title="sandboxed-markdown-component"
+            className="sandboxed-markdown-component"
+            sandbox="allow-same-origin"
+            ref={this.onFrameRef}
+            onLoad={this.refreshHeight}
+            aria-label={this.props.ariaLabel}
+          />
+          {tooltipElements.map(e => (
+            <Tooltip
+              target={createObservableRef(e)}
+              key={getObjectId(e)}
+              tooltipOffset={tooltipOffset}
+            >
+              {e.ariaLabel}
+            </Tooltip>
+          ))}
+        </div>
+      </>
     )
   }
 }

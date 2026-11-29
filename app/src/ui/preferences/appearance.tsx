@@ -1,4 +1,5 @@
 import * as React from 'react'
+import { DrawingAppearanceSettings } from '../repository-tools/drawing-appearance'
 import {
   BooleanSettingExplanation,
   SelectionSettingExplanation,
@@ -1186,6 +1187,7 @@ export class Appearance extends React.Component<
         <SchoolModePreferences
           languageMode={this.props.appearanceCustomization.languageMode}
         />
+        <DrawingAppearanceSettings />
         <SurfaceLocksPreferences
           languageMode={this.props.appearanceCustomization.languageMode}
         />
