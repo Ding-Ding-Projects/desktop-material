@@ -27,6 +27,33 @@ if (language !== 'en') {
     )
   )
 }
+const starter = document.getElementById('starter')
+const useStarter = document.getElementById('apply-starter')
+const preview = document.getElementById('starter-preview')
+// The specimens use the two controls and inline formats enabled in this editor.
+const formats = {
+  bold: { tag: 'strong', text: label('Bold', '粗體') },
+  italic: { tag: 'em', text: label('Italic', '斜體') },
+}
+document.getElementById('starter-title').textContent = label('Passage starting points', '段落起點')
+document.getElementById('starter-label').textContent = label('Starting point', '起點')
+starter.options[0].textContent = label('Empty passage', '空白段落')
+starter.options[1].textContent = label('Bold example', '粗體範例')
+starter.options[2].textContent = label('Italic example', '斜體範例')
+useStarter.textContent = label('Replace passage', '取代段落')
+function previewStarter() {
+  const format = formats[starter.value]
+  preview.replaceChildren()
+  if (format) {
+    const sample = document.createElement(format.tag)
+    sample.textContent = format.text
+    preview.append(label('Replace the passage with ', '用以下內容取代段落：'), sample)
+  } else {
+    preview.textContent = label('Clear this passage and start with the default paragraph.', '清空呢段文字，由預設段落開始。')
+  }
+}
+starter.addEventListener('change', previewStarter)
+previewStarter()
 const send = (action, text) =>
   parent.postMessage({ channel: 'markdown-passage', action, text }, '*')
 document.getElementById('cancel').onclick = () => send('cancel')
@@ -70,6 +97,22 @@ tinymce
     link_default_target: '_blank',
     setup(editor) {
       editor.on('init', () => {
+        useStarter.disabled = false
+        useStarter.onclick = () => {
+          const format = formats[starter.value]
+          const paragraph = document.createElement('p')
+          if (format) {
+            const sample = document.createElement(format.tag)
+            sample.textContent = format.text
+            paragraph.append(sample)
+          }
+          editor.undoManager.transact(() => {
+            editor.setContent(format ? paragraph.outerHTML : '')
+            editor.selection.select(editor.getBody(), true)
+            editor.selection.collapse(false)
+          })
+          editor.focus()
+        }
         document.getElementById('apply').disabled = false
         document.getElementById('apply').onclick = () => {
           const text = Array.from(editor.getBody().childNodes, markdown)

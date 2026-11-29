@@ -11,6 +11,17 @@ button { font: inherit; margin: .5em .5em 0 0; }
 </style>
 </head>
 <body>
+<details>
+  <summary id="starter-title">Passage starting points</summary>
+  <label id="starter-label" for="starter">Starting point</label>
+  <select id="starter">
+    <option value="empty">Empty passage</option>
+    <option value="bold">Bold example</option>
+    <option value="italic">Italic example</option>
+  </select>
+  <p id="starter-preview" aria-live="polite"></p>
+  <button id="apply-starter" type="button" disabled>Use starting point</button>
+</details>
 <div id="toolbar"></div>
 <div id="content" aria-label="Formatted passage"></div>
 <button id="apply" disabled>Insert into Markdown</button>
