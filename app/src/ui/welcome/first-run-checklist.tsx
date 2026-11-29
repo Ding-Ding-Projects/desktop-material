@@ -1,270 +1,227 @@
 import * as React from 'react'
-import classNames from 'classnames'
-
-import { Dispatcher } from '../dispatcher'
+import {
+  getBoolean,
+  getNumber,
+  setBoolean,
+  setNumber,
+} from '../../lib/local-storage'
+import { localizedBilingualVariable, translate } from '../../lib/i18n'
+import { LanguageMode } from '../../models/language-mode'
 import { PopupType } from '../../models/popup'
 import { PreferencesTab } from '../../models/preferences'
+import { Dispatcher } from '../dispatcher'
 import { ApplicationTheme } from '../lib/application-theme'
-import { getBoolean, setBoolean } from '../../lib/local-storage'
 import { Button } from '../lib/button'
-import { MaterialSymbol, MaterialSymbolName } from '../lib/material-symbol'
+import { MaterialSymbol } from '../lib/material-symbol'
 
-/**
- * The localStorage key remembering that the compact first-run checklist has
- * been dismissed. Once set the modal never comes back (bump the suffix to
- * re-introduce it after a major onboarding redesign).
- */
 export const FirstRunChecklistDismissedKey = 'first-run-checklist-dismissed-v1'
+const stepKey = 'first-run-setup-step-v1'
+const reviewStep = 3
+
+export function hasPendingSetup() {
+  return (
+    !getBoolean(FirstRunChecklistDismissedKey, false) &&
+    localStorage.getItem(stepKey) !== null
+  )
+}
 
 interface IFirstRunChecklistProps {
   readonly dispatcher: Dispatcher
-
-  /** The number of accounts the user is currently signed in to. */
   readonly accountsCount: number
-
-  /** The number of repositories currently tracked by the app. */
   readonly repositoryCount: number
-
-  /**
-   * The user's persisted theme preference. `System` is the untouched
-   * default, so any other value means a theme has been picked explicitly.
-   */
   readonly selectedTheme: ApplicationTheme
+  readonly languageMode: LanguageMode
+  readonly onClose: () => void
 }
 
-interface IFirstRunChecklistState {
-  /** Whether the checklist has been dismissed (persisted in localStorage). */
-  readonly dismissed: boolean
-}
-
-interface IChecklistItem {
-  readonly key: string
-  readonly label: string
-  readonly meta: string
-  readonly done: boolean
-  readonly icon: MaterialSymbolName
-  readonly onClick: () => void
-}
-
-/**
- * Desktop Material v2 welcome experience: a compact three-step first-run
- * checklist rendered as a 560px centered card over a 40% scrim. Shown once
- * after onboarding completes and gone for good as soon as it's dismissed.
- */
 export class FirstRunChecklist extends React.Component<
   IFirstRunChecklistProps,
-  IFirstRunChecklistState
+  { readonly step: number }
 > {
-  private dialogElement: HTMLDialogElement | null = null
-  private primaryButton: HTMLButtonElement | null = null
+  public readonly state = {
+    step: Math.max(0, Math.min(reviewStep, getNumber(stepKey, 0))),
+  }
 
-  public constructor(props: IFirstRunChecklistProps) {
-    super(props)
+  private readonly dialog = React.createRef<HTMLDialogElement>()
+  private readonly heading = React.createRef<HTMLHeadingElement>()
 
-    this.state = {
-      dismissed: getBoolean(FirstRunChecklistDismissedKey, false),
+  public componentDidMount() {
+    setNumber(stepKey, this.state.step)
+    setBoolean(FirstRunChecklistDismissedKey, false)
+    const dialog = this.dialog.current
+    if (dialog === null) {
+      return
     }
+    dialog.addEventListener('cancel', this.cancel)
+    if (typeof dialog.showModal === 'function') {
+      dialog.showModal()
+    } else {
+      dialog.setAttribute('open', '')
+    }
+    this.heading.current?.focus()
   }
 
   public componentWillUnmount() {
-    if (this.dialogElement !== null) {
-      this.dialogElement.removeEventListener('cancel', this.onDialogCancel)
-      this.dialogElement.removeEventListener('click', this.onDialogClick)
-    }
+    this.dialog.current?.removeEventListener('cancel', this.cancel)
   }
 
-  /** Persist the dismissal and drop the modal from the tree. */
-  private dismiss() {
-    setBoolean(FirstRunChecklistDismissedKey, true)
-
-    if (this.dialogElement !== null && this.dialogElement.open) {
-      this.dialogElement.close()
-    }
-
-    this.setState({ dismissed: true })
-  }
-
-  private onDialogRef = (element: HTMLDialogElement | null) => {
-    if (element === null) {
-      if (this.dialogElement !== null) {
-        this.dialogElement.removeEventListener('cancel', this.onDialogCancel)
-        this.dialogElement.removeEventListener('click', this.onDialogClick)
-      }
-    } else {
-      // React (16) doesn't know about the cancel event of the native dialog
-      // element so we subscribe manually. Cancel fires when the user presses
-      // Escape which for this surface means "skip for now". Clicks that land
-      // on the dialog element itself hit the ::backdrop scrim and dismiss
-      // too (Escape covers the keyboard equivalent).
-      element.addEventListener('cancel', this.onDialogCancel)
-      element.addEventListener('click', this.onDialogClick)
-
-      // Open as a native modal so the top layer gives us focus containment
-      // and an interactive ::backdrop for free (with a feature-detection
-      // fallback for test environments without the dialog API).
-      if (typeof element.showModal === 'function') {
-        element.showModal()
-      } else {
-        element.setAttribute('open', 'true')
-      }
-
-      this.primaryButton?.focus()
-    }
-
-    this.dialogElement = element
-  }
-
-  private onPrimaryButtonRef = (element: HTMLButtonElement | null) => {
-    this.primaryButton = element
-  }
-
-  private onDialogCancel = (event: Event) => {
+  private cancel = (event: Event) => {
     event.preventDefault()
-    this.dismiss()
+    this.props.onClose()
   }
 
-  /** Clicks that land on the dialog element itself hit the ::backdrop. */
-  private onDialogClick = (event: MouseEvent) => {
-    if (event.target === this.dialogElement) {
-      this.dismiss()
-    }
+  private move(step: number) {
+    setNumber(stepKey, step)
+    this.setState({ step }, () => this.heading.current?.focus())
   }
 
-  private onSkip = () => {
-    this.dismiss()
+  private back = () => this.move(this.state.step - 1)
+  private next = () => this.move(this.state.step + 1)
+
+  private finish = () => {
+    setBoolean(FirstRunChecklistDismissedKey, true)
+    localStorage.removeItem(stepKey)
+    this.props.onClose()
   }
 
-  private onGetStarted = () => {
-    this.dismiss()
-  }
-
-  private onSignIn = () => {
-    this.dismiss()
+  private signIn = () =>
     this.props.dispatcher.showPopup({
       type: PopupType.Preferences,
       initialSelectedTab: PreferencesTab.Accounts,
     })
-  }
 
-  private onClone = () => {
-    this.dismiss()
+  private clone = () =>
     this.props.dispatcher.showPopup({
       type: PopupType.CloneRepository,
       initialURL: null,
     })
-  }
 
-  private onPickTheme = () => {
-    this.dismiss()
+  private appearance = () =>
     this.props.dispatcher.showPopup({
       type: PopupType.Preferences,
       initialSelectedTab: PreferencesTab.Appearance,
     })
-  }
 
-  private getChecklistItems(): ReadonlyArray<IChecklistItem> {
-    return [
-      {
-        key: 'sign-in',
-        label: 'Sign in',
-        meta: 'GitHub · GitLab · Bitbucket',
-        done: this.props.accountsCount > 0,
-        icon: 'login',
-        onClick: this.onSignIn,
-      },
-      {
-        key: 'clone',
-        label: 'Clone your first repository',
-        meta: 'multi-clone · org filters',
-        done: this.props.repositoryCount > 0,
-        icon: 'file_copy',
-        onClick: this.onClone,
-      },
-      {
-        key: 'theme',
-        label: 'Pick a theme',
-        meta: 'light · dark · follow system',
-        done: this.props.selectedTheme !== ApplicationTheme.System,
-        icon: 'brush',
-        onClick: this.onPickTheme,
-      },
-    ]
-  }
-
-  private renderItem(item: IChecklistItem, isNext: boolean) {
-    const className = classNames('first-run-checklist-item', {
-      'first-run-checklist-item--done': item.done,
-      'first-run-checklist-item--next': isNext,
+  private text(english: string, cantonese: string) {
+    return translate('workspaceSetup.copy', this.props.languageMode, {
+      text: localizedBilingualVariable(english, cantonese),
     })
-
-    return (
-      <li key={item.key}>
-        <Button type="button" className={className} onClick={item.onClick}>
-          <span className="first-run-checklist-item-icon" aria-hidden="true">
-            <MaterialSymbol
-              name={item.done ? 'check_circle' : item.icon}
-              size={22}
-            />
-          </span>
-          <span className="first-run-checklist-item-label">{item.label}</span>
-          <span className="first-run-checklist-item-meta">{item.meta}</span>
-          <span className="sr-only">
-            {item.done ? 'Completed' : 'Not completed yet'}
-          </span>
-        </Button>
-      </li>
-    )
   }
 
   public render() {
-    if (this.state.dismissed) {
-      return null
-    }
-
-    const items = this.getChecklistItems()
-    const nextItem = items.find(item => !item.done)
-
+    const { step } = this.state
+    const { accountsCount, repositoryCount, selectedTheme } = this.props
+    const theme =
+      selectedTheme === ApplicationTheme.Light
+        ? this.text('Light', '淺色')
+        : selectedTheme === ApplicationTheme.Dark
+          ? this.text('Dark', '深色')
+          : this.text('Follow system', '跟隨系統')
+    const steps = [
+      {
+        title: this.text('Connect an account', '連接帳戶'),
+        description: this.text(
+          'Sign in to work with your hosted repositories, or continue locally.',
+          '登入即可使用託管的儲存庫，亦可繼續在本機工作。'
+        ),
+        status: this.text(
+          'Signed-in accounts: ' + accountsCount,
+          '已登入帳戶：' + accountsCount
+        ),
+        action: this.text('Open account settings', '開啟帳戶設定'),
+        run: this.signIn,
+        ready: accountsCount > 0,
+      },
+      {
+        title: this.text('Open a repository', '開啟儲存庫'),
+        description: this.text(
+          'Clone a repository to start working with its files and history.',
+          '複製儲存庫即可處理檔案及查看歷史記錄。'
+        ),
+        status: this.text(
+          'Repositories in workspace: ' + repositoryCount,
+          '工作區內的儲存庫：' + repositoryCount
+        ),
+        action: this.text('Clone a repository', '複製儲存庫'),
+        run: this.clone,
+        ready: repositoryCount > 0,
+      },
+      {
+        title: this.text('Choose your appearance', '選擇外觀'),
+        description: this.text(
+          'Keep your current theme or change it in Appearance settings.',
+          '保留目前主題，或在外觀設定中更改。'
+        ),
+        status: theme,
+        action: this.text('Open appearance settings', '開啟外觀設定'),
+        run: this.appearance,
+        ready: true,
+      },
+    ]
+    const item = steps[step]
     return (
       <dialog
         className="first-run-checklist"
-        ref={this.onDialogRef}
+        ref={this.dialog}
         aria-labelledby="first-run-checklist-title"
-        aria-describedby="first-run-checklist-subtitle"
+        aria-describedby="first-run-checklist-progress"
       >
         <header className="first-run-checklist-header">
           <span className="first-run-checklist-lockup" aria-hidden="true">
             <MaterialSymbol name="mood" size={28} />
           </span>
           <div className="first-run-checklist-heading">
-            <h1 id="first-run-checklist-title">Welcome to Desktop Material</h1>
-            <p id="first-run-checklist-subtitle">
-              Three steps and your Git workflow is ready.
+            <p id="first-run-checklist-progress">
+              {this.text(
+                'Workspace setup · Step ' + (step + 1) + ' of 4',
+                '工作區設定 · 第 ' + (step + 1) + ' 步，共 4 步'
+              )}
             </p>
+            <h1 ref={this.heading} tabIndex={-1} id="first-run-checklist-title">
+              {item
+                ? item.title
+                : this.text('Review your workspace', '檢視工作區')}
+            </h1>
           </div>
         </header>
-        <ol className="first-run-checklist-items">
-          {items.map(item => this.renderItem(item, item === nextItem))}
-        </ol>
-        <div className="first-run-checklist-preview" aria-hidden="true">
-          <span className="first-run-checklist-preview-badge">
-            responsive workspace preview
-          </span>
-        </div>
+        {item ? (
+          <section>
+            <p>{item.description}</p>
+            <p role="status">{item.status}</p>
+            <Button type="button" onClick={item.run}>
+              {item.action}
+            </Button>
+          </section>
+        ) : (
+          <ul>
+            {steps.map(s => (
+              <li key={s.title}>
+                {s.title}: {s.status}
+              </li>
+            ))}
+          </ul>
+        )}
         <footer className="first-run-checklist-actions">
           <Button
             type="button"
             className="first-run-checklist-skip"
-            onClick={this.onSkip}
+            onClick={this.props.onClose}
           >
-            Skip for now
+            {this.text('Save and exit', '儲存並離開')}
+          </Button>
+          <Button type="button" disabled={step === 0} onClick={this.back}>
+            {this.text('Back', '上一步')}
           </Button>
           <Button
             type="button"
             className="first-run-checklist-start"
-            onClick={this.onGetStarted}
-            onButtonRef={this.onPrimaryButtonRef}
+            onClick={item ? this.next : this.finish}
           >
-            Get started
+            {!item
+              ? this.text('Open workspace', '開啟工作區')
+              : item.ready
+                ? this.text('Next', '下一步')
+                : this.text('Skip this step', '略過此步驟')}
           </Button>
         </footer>
       </dialog>

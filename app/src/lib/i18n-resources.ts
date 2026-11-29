@@ -2802,6 +2802,8 @@ export type TranslationKey =
   | 'commandPalette.groupRepository'
   | 'palette.selectAll'
   | 'palette.toggleTheme'
+  | 'palette.workspaceSetup'
+  | 'workspaceSetup.copy'
   | 'palette.preferencesAccounts'
   | 'palette.preferencesAppearance'
   | 'palette.preferencesIntegrations'
@@ -9311,6 +9313,8 @@ export const englishTranslations: Readonly<Record<TranslationKey, string>> = {
   'commandPalette.groupRepository': 'Repository',
   'palette.selectAll': 'Select all',
   'palette.toggleTheme': 'Dark theme',
+  'palette.workspaceSetup': 'Workspace setup',
+  'workspaceSetup.copy': '{text}',
   'palette.preferencesAccounts': 'Preferences: Accounts',
   'palette.preferencesAppearance': 'Preferences: Appearance',
   'palette.preferencesIntegrations': 'Preferences: Integrations',
@@ -16355,6 +16359,8 @@ export const cantoneseTranslations: Readonly<
   'commandPalette.groupRepository': '倉庫',
   'palette.selectAll': '全部揀晒',
   'palette.toggleTheme': '深色主題',
+  'palette.workspaceSetup': '工作區設定',
+  'workspaceSetup.copy': '{text}',
   'palette.preferencesAccounts': '設定：帳戶',
   'palette.preferencesAppearance': '設定：外觀',
   'palette.preferencesIntegrations': '設定：整合',

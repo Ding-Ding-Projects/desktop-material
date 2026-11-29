@@ -1244,6 +1244,14 @@ export const CommandPaletteCatalog: ReadonlyArray<IPaletteCommand> = [
     },
   },
 
+  {
+    event: 'palette:workspace-setup',
+    title: 'Workspace setup',
+    titleKey: 'palette.workspaceSetup',
+    group: 'App',
+    keywords: 'onboarding first run resume checklist wizard',
+  },
+
   // Settings panes
   {
     event: 'palette:preferences-accounts',
