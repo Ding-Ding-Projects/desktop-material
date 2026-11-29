@@ -26,9 +26,17 @@ made from, and states that the app is free.
 - Only a photo link on the project's own dim sum photo releases is accepted;
   any other link in the notes is ignored.
 
-## Not built
+## Front-screen version and source update time
 
-The time the build was made is not recorded.
+The Windows desktop startup screen and workspace show the packaged version and
+the update time of the commit embedded in that build. They display the date,
+local time including seconds, and the local UTC offset. When the build cannot
+read the exact commit object, the version remains visible and the source update
+time is reported as unavailable. The timestamp describes the source commit;
+the packaging time is a different value.
+
+The front-screen change is implemented in source. Packaged desktop verification
+and coverage of the terminal and documentation surfaces remain open.
 
 ## Verification
 

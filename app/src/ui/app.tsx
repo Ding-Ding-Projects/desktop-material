@@ -293,6 +293,7 @@ import {
   UpdateProgressAppearanceEditor,
 } from './appearance'
 import { LocalizedText } from './lib/localized-text'
+import { FrontBuildProvenance } from './lib/front-build-provenance'
 import { SubtreeManagerDialog } from './subtrees/subtree-manager-dialog'
 import { AddSubtreeDialog } from './subtrees/add-subtree-dialog'
 import { IGitModulesEntry } from '../lib/git/gitmodules'
@@ -9977,6 +9978,9 @@ export class App extends React.Component<IAppProps, IAppState> {
             windowZoomFactor={this.state.windowZoomFactor}
           />
         )}
+        <FrontBuildProvenance
+          languageMode={this.state.appearanceCustomization.languageMode}
+        />
         <main className="startup-shell" aria-busy={true}>
           <div className="startup-progress" role="status" aria-live="polite">
             <span className="lazy-view-spinner" aria-hidden={true}>
@@ -10055,6 +10059,9 @@ export class App extends React.Component<IAppProps, IAppState> {
           <>
             <ButtonHints />
             {this.renderTitlebar()}
+            <FrontBuildProvenance
+              languageMode={this.state.appearanceCustomization.languageMode}
+            />
             {this.state.showWelcomeFlow
               ? this.renderWelcomeFlow()
               : this.renderApp()}

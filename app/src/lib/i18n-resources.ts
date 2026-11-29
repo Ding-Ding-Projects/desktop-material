@@ -156,6 +156,8 @@ export type TranslationKey =
   | 'ci.skipped'
   | 'ci.stale'
   | 'startup.loading'
+  | 'startup.buildProvenance'
+  | 'startup.buildProvenanceUnavailable'
   | 'repositorySection.actions'
   | 'repositorySection.releases'
   | 'repositorySection.issues'
@@ -6041,6 +6043,9 @@ export const englishTranslations: Readonly<Record<TranslationKey, string>> = {
   'ci.skipped': 'skipped',
   'ci.stale': 'stale',
   'startup.loading': 'Opening your workspace…',
+  'startup.buildProvenance': 'Version {version} · Source updated {updatedAt}',
+  'startup.buildProvenanceUnavailable':
+    'Version {version} · Source update time unavailable',
   'repositorySection.actions': 'Actions',
   'repositorySection.releases': 'Releases',
   'repositorySection.issues': 'Issues',
@@ -13319,6 +13324,8 @@ export const cantoneseTranslations: Readonly<
   'ci.skipped': '已略過',
   'ci.stale': '資料舊咗',
   'startup.loading': '打開緊你嘅工作區…',
+  'startup.buildProvenance': '版本 {version} · 原始碼更新時間 {updatedAt}',
+  'startup.buildProvenanceUnavailable': '版本 {version} · 未能取得原始碼更新時間',
   'repositorySection.actions': '操作',
   'repositorySection.releases': '版本發布',
   'repositorySection.issues': '問題',

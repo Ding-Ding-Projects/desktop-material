@@ -1,5 +1,6 @@
 import * as Fs from 'fs'
 import * as Path from 'path'
+import { execFileSync } from 'child_process'
 
 interface IGitDirectories {
   readonly gitDir: string
@@ -133,6 +134,27 @@ function revParse(gitDir: string, commonGitDir: string, ref: string): string {
   }
 
   return refMatch[1] || revParse(gitDir, commonGitDir, refMatch[2])
+}
+
+/** Committed source timestamp, resolved from the same object as the build SHA. */
+export function getCommitUpdatedAt(sha: string): string | null {
+  if (!/^[0-9a-f]{40}$/.test(sha)) {
+    return null
+  }
+
+  try {
+    const value = execFileSync('git', ['show', '-s', '--format=%cI', sha], {
+      cwd: Path.resolve(__dirname, '..'),
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+      timeout: 5000,
+      maxBuffer: 1024,
+    }).trim()
+    const timestamp = new Date(value)
+    return Number.isFinite(timestamp.getTime()) ? timestamp.toISOString() : null
+  } catch {
+    return null
+  }
 }
 
 export function getSHA(gitPath = Path.resolve(__dirname, '../.git')) {

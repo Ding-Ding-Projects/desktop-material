@@ -39,6 +39,7 @@ declare const __APP_VERSION__: string
  * Represented as a 40 character SHA-1 hexadecimal digest string.
  */
 declare const __SHA__: string
+declare const __SOURCE_UPDATED_AT__: string | null
 
 /** The channel for which the release was created. */
 declare const __RELEASE_CHANNEL__:
