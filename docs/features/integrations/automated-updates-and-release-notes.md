@@ -179,22 +179,22 @@ without terminating an unrelated process that was already running.
 
 ## Workflow concurrency
 
-Automatic Linux/Windows CI uses GitHub-hosted runners. Ordinary Windows CI
-keeps an explicit `cloud` or `self-hosted` choice for a protected-main manual
-dispatch; pushes, pull requests, and reusable calls cannot select the local
-pool. The Windows test/package jobs in `Build Installers / Express Release` use
-the fixed project-labelled self-hosted pool, while the release workflow retains
-its unique run-ID/run-attempt concurrency group with
-`cancel-in-progress: false`. Every eligible completion therefore keeps its own
-publication opportunity. Pages publication retains the same non-cancelling
-run-and-attempt contract.
+Automatic Linux and Windows CI uses GitHub-hosted runners. Only an official
+`main` manual Windows x64 build can select a verified, approved self-hosted runner.
 
-Only the self-hosted Super Express release family uses ref-scoped cancellation,
-so a newer emergency dispatch can release a scarce local runner from an obsolete
-release. Source-contract tests enforce the approved self-hosted job inventory
-and reject an unapproved local-runner declaration.
-Workflows without a concurrency group, including CodeQL, remain independently
-runnable.
+Express checks completion eligibility before release jobs compete for a
+publication slot. Cancelled or unrelated CI completions skip packaging.
+Failed CI may still produce its diagnostic installer in a separate queue;
+those attempts never compete for the publication slot. Eligible candidates
+build independently.
+
+Express and both Super Express publishers share a repository-scoped queue
+at their final publication jobs, after complete package preparation. The
+queue retains up to 100 pending jobs without cancelling active publication.
+Express allocates its unused release code name inside that queue. Every
+publisher retains create-only tags and reconciles Latest using the most
+advanced eligible source on `main`, with the highest Squirrel version breaking
+same-source ties. Queue order does not determine Latest.
 
 ## Super Express release
 
@@ -328,9 +328,7 @@ combined Release.
 Published Super Express Releases use the same current-main and highest-same-SHA
 promotion helper as automatic Releases.
 
-The Super Express workflow family uses ref-scoped concurrency with
-`cancel-in-progress: true`. A newer dispatch on the same ref replaces an older
-self-hosted packaging run, while independent refs retain separate groups. Tags and
+The Super Express publishers share the final-stage publication queue described above. Tags and
 Releases are immutable: a same-tag race has one winner, and later attempts fail
 without replacing it.
 

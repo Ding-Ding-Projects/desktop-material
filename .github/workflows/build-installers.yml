@@ -16,13 +16,6 @@ on:
       - main
   workflow_dispatch:
 
-concurrency:
-  # Release-note code names are selected from the existing published-release
-  # inventory. Serialize the whole publisher so two workflow_run events cannot
-  # choose the same dish before either release becomes visible to the API.
-  group: build-installers-publisher-${{ github.repository }}
-  cancel-in-progress: false
-
 env:
   NODE_VERSION: 24.15.0
 
@@ -249,82 +242,6 @@ jobs:
             printf '\nCounted by CI over \140%s\140 with \140node script/count-lines.mjs\140.\n' \
               "$RELEASE_TARGET_SHA"
           } >> release-payload/release-notes.md
-      - name: Append verified dim-sum release code name
-        shell: bash
-        env:
-          GH_TOKEN:
-            ${{ secrets.RELEASE_TOKEN || secrets.ORG_TOKEN ||
-            secrets.GITHUB_TOKEN }}
-        run: |
-          metadata_ready=true
-          if ! gh api \
-            repos/Ding-Ding-Projects/dim-sum-photos/contents/catalog/index.json \
-            -H 'Accept: application/vnd.github.raw+json' \
-            > release-payload/dim-sum-catalog.json; then
-            metadata_ready=false
-          fi
-          if ! gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" \
-            --paginate --jq '.[].body // ""' \
-            > release-payload/prior-release-bodies.txt; then
-            metadata_ready=false
-          fi
-          if ! gh api \
-            'repos/Ding-Ding-Projects/dim-sum-photos/releases?per_page=100' \
-            --paginate --jq '
-              .[] | select(.tag_name | startswith("catalog-v1")) |
-              [.id, .tag_name] | @tsv
-            ' > release-payload/dim-sum-catalog-releases.tsv; then
-            metadata_ready=false
-          fi
-          : > release-payload/published-dim-sum-assets.tsv
-          if [ ! -s release-payload/dim-sum-catalog-releases.tsv ]; then
-            metadata_ready=false
-          else
-            while IFS=$'\t' read -r catalog_release_id catalog_release_tag; do
-              if ! gh api \
-                "repos/Ding-Ding-Projects/dim-sum-photos/releases/$catalog_release_id/assets?per_page=100" \
-                --paginate --jq '.[].name' \
-                > release-payload/dim-sum-release-assets.txt; then
-                metadata_ready=false
-                break
-              fi
-              while IFS= read -r asset_name; do
-                printf '%s\t%s\n' "$catalog_release_tag" "$asset_name"
-              done < release-payload/dim-sum-release-assets.txt \
-                >> release-payload/published-dim-sum-assets.tsv
-            done < release-payload/dim-sum-catalog-releases.tsv
-          fi
-          if [ "$metadata_ready" = true ]; then
-            choice=$(jq -c \
-              --rawfile used release-payload/prior-release-bodies.txt \
-              --rawfile published release-payload/published-dim-sum-assets.tsv '
-              ($published | split("\n") |
-                map(select(length > 0) | split("\t")) |
-                map({ key: .[1], value: .[0] }) | from_entries) as $assets |
-              [.dishes[] | . as $dish |
-                ($dish.image.path | split("/")[-1]) as $file |
-                select(($used | contains($dish.name.en + " · " + $dish.name.zhHant)) | not) |
-                select($assets[$file] != null) |
-                { dish: $dish, file: $file, tag: $assets[$file] }][0] // empty
-            ' release-payload/dim-sum-catalog.json)
-            if [ -n "$choice" ]; then
-              dish_name=$(jq -r '.dish.name.en + " · " + .dish.name.zhHant' <<<"$choice")
-              dish_file=$(jq -r .file <<<"$choice")
-              dish_tag=$(jq -r .tag <<<"$choice")
-              {
-                echo
-                echo '## Release code name'
-                echo
-                echo "$dish_name"
-                echo
-                echo "[Public dish photo](https://github.com/Ding-Ding-Projects/dim-sum-photos/releases/download/$dish_tag/$dish_file)"
-              } >> release-payload/release-notes.md
-            else
-              echo '::warning::No unused dim-sum code name with a published photo was available; releasing with the version only.'
-            fi
-          else
-            echo '::warning::Dim-sum release metadata could not be proven complete; releasing with the version only.'
-          fi
       - name: Preserve exact release notes
         uses: actions/upload-artifact@v7
         with:
@@ -336,6 +253,10 @@ jobs:
 
   package:
     name: Windows x64
+    concurrency:
+      group: >-
+        desktop-material-express-package-${{ github.repository }}-${{ needs.prepare.outputs.publish == 'true' && github.run_id || 'diagnostic' }}
+      cancel-in-progress: false
     # Preserve a diagnostic installer payload when the Windows build passed.
     # Publication requires this complete desktop payload.
     if:
@@ -583,6 +504,10 @@ jobs:
       !cancelled() && always() && needs.prepare.result == 'success' &&
       needs.prepare_publication.result == 'success'
     runs-on: ubuntu-latest
+    concurrency:
+      group: desktop-material-release-publisher-${{ github.repository }}
+      queue: max
+      cancel-in-progress: false
     permissions:
       actions: read
       contents: write
@@ -634,6 +559,82 @@ jobs:
           node script/prepare-rich-editor.mjs "$RUNNER_TEMP/rich-editor-source" \
             release-payload/docs/Desktop-Material-Rich-Editor-Source.tar.gz
 
+      - name: Append verified dim-sum release code name
+        shell: bash
+        env:
+          GH_TOKEN:
+            ${{ secrets.RELEASE_TOKEN || secrets.ORG_TOKEN ||
+            secrets.GITHUB_TOKEN }}
+        run: |
+          metadata_ready=true
+          if ! gh api \
+            repos/Ding-Ding-Projects/dim-sum-photos/contents/catalog/index.json \
+            -H 'Accept: application/vnd.github.raw+json' \
+            > release-payload/dim-sum-catalog.json; then
+            metadata_ready=false
+          fi
+          if ! gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" \
+            --paginate --jq '.[].body // ""' \
+            > release-payload/prior-release-bodies.txt; then
+            metadata_ready=false
+          fi
+          if ! gh api \
+            'repos/Ding-Ding-Projects/dim-sum-photos/releases?per_page=100' \
+            --paginate --jq '
+              .[] | select(.tag_name | startswith("catalog-v1")) |
+              [.id, .tag_name] | @tsv
+            ' > release-payload/dim-sum-catalog-releases.tsv; then
+            metadata_ready=false
+          fi
+          : > release-payload/published-dim-sum-assets.tsv
+          if [ ! -s release-payload/dim-sum-catalog-releases.tsv ]; then
+            metadata_ready=false
+          else
+            while IFS=$'\t' read -r catalog_release_id catalog_release_tag; do
+              if ! gh api \
+                "repos/Ding-Ding-Projects/dim-sum-photos/releases/$catalog_release_id/assets?per_page=100" \
+                --paginate --jq '.[].name' \
+                > release-payload/dim-sum-release-assets.txt; then
+                metadata_ready=false
+                break
+              fi
+              while IFS= read -r asset_name; do
+                printf '%s\t%s\n' "$catalog_release_tag" "$asset_name"
+              done < release-payload/dim-sum-release-assets.txt \
+                >> release-payload/published-dim-sum-assets.tsv
+            done < release-payload/dim-sum-catalog-releases.tsv
+          fi
+          if [ "$metadata_ready" = true ]; then
+            choice=$(jq -c \
+              --rawfile used release-payload/prior-release-bodies.txt \
+              --rawfile published release-payload/published-dim-sum-assets.tsv '
+              ($published | split("\n") |
+                map(select(length > 0) | split("\t")) |
+                map({ key: .[1], value: .[0] }) | from_entries) as $assets |
+              [.dishes[] | . as $dish |
+                ($dish.image.path | split("/")[-1]) as $file |
+                select(($used | contains($dish.name.en + " · " + $dish.name.zhHant)) | not) |
+                select($assets[$file] != null) |
+                { dish: $dish, file: $file, tag: $assets[$file] }][0] // empty
+            ' release-payload/dim-sum-catalog.json)
+            if [ -n "$choice" ]; then
+              dish_name=$(jq -r '.dish.name.en + " · " + .dish.name.zhHant' <<<"$choice")
+              dish_file=$(jq -r .file <<<"$choice")
+              dish_tag=$(jq -r .tag <<<"$choice")
+              {
+                echo
+                echo '## Release code name'
+                echo
+                echo "$dish_name"
+                echo
+                echo "[Public dish photo](https://github.com/Ding-Ding-Projects/dim-sum-photos/releases/download/$dish_tag/$dish_file)"
+              } >> release-payload/release-notes.md
+            else
+              echo '::warning::No unused dim-sum code name with a published photo was available; releasing with the version only.'
+            fi
+          else
+            echo '::warning::Dim-sum release metadata could not be proven complete; releasing with the version only.'
+          fi
       - name: Publish GitHub release
         shell: bash
         # RELEASE_TOKEN (a fine-grained PAT with Contents write on this repo)

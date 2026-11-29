@@ -17,10 +17,6 @@ on:
 
 # Publication has side effects, so a later dispatch must wait instead of
 # cancelling an in-flight tag or upload sequence.
-concurrency:
-  group: super-express-release-${{ github.ref }}
-  cancel-in-progress: false
-
 permissions:
   contents: read
 
@@ -231,6 +227,10 @@ jobs:
       !cancelled() && always() && needs.prepare.result == 'success' &&
       needs.prepare_publication.result == 'success' && inputs.publish
     runs-on: ubuntu-latest
+    concurrency:
+      group: desktop-material-release-publisher-${{ github.repository }}
+      queue: max
+      cancel-in-progress: false
     permissions:
       actions: read
       contents: write

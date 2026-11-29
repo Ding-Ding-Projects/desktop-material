@@ -27,10 +27,6 @@ on:
         required: false
         type: string
 
-concurrency:
-  group: super-express-release-windows-${{ github.ref }}
-  cancel-in-progress: false
-
 permissions:
   contents: read
 
@@ -118,6 +114,10 @@ jobs:
     needs: build
     runs-on: windows-2022
     timeout-minutes: 30
+    concurrency:
+      group: desktop-material-release-publisher-${{ github.repository }}
+      queue: max
+      cancel-in-progress: false
     permissions:
       contents: write
       actions: read
