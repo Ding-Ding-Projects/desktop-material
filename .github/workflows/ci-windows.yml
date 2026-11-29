@@ -180,10 +180,21 @@ jobs:
         continue-on-error: true
         run: |
           New-Item -ItemType Directory -Force -Path workflow-evidence | Out-Null
+          $source = $null
+          if (Get-Command git -ErrorAction SilentlyContinue) {
+            try {
+              $head = git rev-parse --verify HEAD 2>$null
+              if ($LASTEXITCODE -eq 0) { $source = $head }
+            } catch {
+              # Bootstrap or checkout may have stopped before Git was usable.
+            }
+          }
           [ordered]@{
             runId = '${{ github.run_id }}'
             runAttempt = '${{ github.run_attempt }}'
-            commit = '${{ github.sha }}'
+            eventCommit = '${{ github.sha }}'
+            commit = $source
+            bootstrapOutcome = '${{ steps.setup_ci.outcome }}'
             architecture = '${{ matrix.arch }}'
             runnerOS = '${{ runner.os }}'
             runnerArchitecture = '${{ runner.arch }}'

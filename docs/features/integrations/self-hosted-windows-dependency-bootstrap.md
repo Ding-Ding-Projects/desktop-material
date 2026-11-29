@@ -11,22 +11,28 @@ The hand-written inventory in
 keeps this coverage explicit. A workflow contract fails when a listed job loses
 its dependency inventory, bootstrap path, or cold-bootstrap test.
 
-## Covered Windows jobs
+## Build and publication jobs
 
-| Workflow | Job | Bootstrap path |
+| Workflow | Job | Runner and required setup |
 | --- | --- | --- |
-| `build-installers.yml` | `test` | `setup-ci-environment` |
-| `build-installers.yml` | `package` | `setup-ci-environment` |
-| `ci-windows.yml` | `build` | `setup-ci-environment` |
-| `ci-windows.yml` | `e2e-smoke` | `setup-ci-environment` |
-| `super-express-release.yml` | `windows_build` | `super-express-windows-build` |
-| `super-express-release-windows.yml` | `build` | `super-express-windows-build` |
-| `super-express-release-windows.yml` | `publish` | Git Bash, GitHub CLI, and `jq` setup |
+| `ci-windows.yml` | `build` | Hosted `windows-2022` or protected-main manual self-hosted selection. Git Bash, the native toolchain, Python, pinned Node and Yarn, and lock-derived application dependencies. |
+| `build-installers.yml` | `prepare` | Hosted Ubuntu. Git, Bash, GitHub CLI, and pinned Node when resolving a version. |
+| `build-installers.yml` | `release_notes`, `package` | Hosted Ubuntu for notes and `windows-2022` for packaging. Shared CI setup and exact-source dependency cache. |
+| `build-installers.yml` | `prepare_publication`, `publish` | Hosted Ubuntu. Git and GitHub CLI, pinned Node, and the PDF preparation action where used. |
+| `super-express-release.yml` | `prepare`, `prepare_publication`, `publish` | Hosted Ubuntu. Git and Bash, pinned Node, plus GitHub CLI and the PDF preparation action on the publisher. |
+| `super-express-release.yml` | `windows_build` | Hosted `windows-2022`. Super Express Windows build action and shared CI setup. |
+| `super-express-release-windows.yml` | `build`, `publish` | Hosted `windows-2022`. Shared build setup for packaging. Git Bash, GitHub CLI, jq, and pinned Node for publication. |
+| `super-express-release-linux-tui.yml` | `build` | Hosted Ubuntu. Git and Bash, pinned uv, managed Python 3.12, and isolated Python build requirements. |
 
-The direct Super Express Windows `build` and `publish` jobs both use
-`[self-hosted, Windows, X64, desktop-material-windows-local]`. The ordinary
-`CI Windows` manual dispatch keeps its explicit `cloud` or `self-hosted`
-selection; automatic and untrusted invocations cannot select the local runner.
+Only the ordinary CI Windows build job offers a Windows self-hosted route.
+Automatic and untrusted triggers use hosted runners. The direct Windows
+release workflow also uses hosted runners.
+
+When a CI Windows build stops, its diagnostic upload records the exact
+checked-out commit if available, the trigger commit, and the bootstrap,
+compile, package, and unsigned-check outcomes. It collects only a small
+allowlist of build receipts. Verified installer uploads keep their own
+stricter success requirements.
 
 ## Cold-bootstrap behavior
 

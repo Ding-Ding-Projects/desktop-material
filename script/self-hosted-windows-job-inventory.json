@@ -12,13 +12,6 @@
       "dependencyInventory": "docs/features/integrations/self-hosted-windows-dependency-bootstrap.md",
       "bootstrap": ".github/actions/setup-ci-environment/action.yml",
       "coldBootstrapTest": ".github/scripts/test-windows-release-bootstrap.ps1"
-    },
-    {
-      "workflow": ".github/workflows/ci-windows.yml",
-      "job": "e2e-smoke",
-      "dependencyInventory": "docs/features/integrations/self-hosted-windows-dependency-bootstrap.md",
-      "bootstrap": ".github/actions/setup-ci-environment/action.yml",
-      "coldBootstrapTest": ".github/scripts/test-windows-release-bootstrap.ps1"
     }
   ]
 }
