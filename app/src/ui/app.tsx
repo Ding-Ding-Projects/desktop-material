@@ -181,7 +181,7 @@ import {
 import { DiscardChanges } from './discard-changes'
 import { IgnoreFilesContainingDialog } from './changes/ignore-files-containing-dialog'
 import { Welcome } from './welcome'
-import { FirstRunChecklist } from './welcome/first-run-checklist'
+import { FirstRunChecklist, hasPendingSetup } from './welcome/first-run-checklist'
 import { AppMenuBar } from './app-menu'
 import { UpdateAvailable, UpdateComingSoon, renderBanner } from './banners'
 import {
@@ -742,11 +742,9 @@ export class App extends React.Component<IAppProps, IAppState> {
   private deferredLaunchHandle: number | null = null
   private initializationError: Error | null = null
   /**
-   * The checklist belongs to a welcome flow completed in this process. Keeping
-   * this transient prevents an app update from presenting existing users with
-   * a new first-run modal before their workspace becomes interactive.
+   * Resume only an explicitly started setup. Existing installations without a saved step stay in the workspace.
    */
-  private showFirstRunChecklist = false
+  private showFirstRunChecklist = hasPendingSetup()
   /**
    * The dim sum surprise draws exactly once per launch. This records that the
    * single draw has been spent, whether it hit or missed, so no later render
@@ -1719,6 +1717,10 @@ export class App extends React.Component<IAppProps, IAppState> {
   /** Execute a command chosen in the master command palette. */
   private onPaletteCommand = (event: string) => {
     switch (event) {
+      case 'palette:workspace-setup':
+        this.showFirstRunChecklist = true
+        this.forceUpdate()
+        return
       case 'palette:find-in-view':
         return this.findText()
       case 'palette:support-tickets':
@@ -9897,13 +9899,20 @@ export class App extends React.Component<IAppProps, IAppState> {
     )
   }
 
+  private closeFirstRunChecklist = () => {
+    this.showFirstRunChecklist = false
+    this.forceUpdate()
+  }
+
   private renderFirstRunChecklist() {
-    if (this.state.showWelcomeFlow || !this.showFirstRunChecklist) {
+    if (this.state.showWelcomeFlow || this.state.currentPopup !== null || !this.showFirstRunChecklist) {
       return null
     }
 
     return (
       <FirstRunChecklist
+        onClose={this.closeFirstRunChecklist}
+        languageMode={this.state.appearanceCustomization.languageMode}
         dispatcher={this.props.dispatcher}
         accountsCount={this.state.accounts.length}
         repositoryCount={this.state.repositories.length}

@@ -1,6 +1,7 @@
 {
   "releases": {
     "4.0.0": [
+      "[Added] Workspace setup guides you through account, repository, and appearance choices. It saves your current step and can be reopened from the command palette.",
       "[Added] The workspace appearance editor can tune transition timing and easing, preview the result, and save or exchange local motion profiles.",
       "[Fixed] Keep and register the parent repository when a submodule cannot be downloaded. Direct and batch clone also register an existing matching checkout without overwriting it.",
       "[Fixed] Links to the site now unfurl with the product preview card. The homepage and every rendered documentation page carry the Open Graph and large-image card tags the documentation hub already had, each page names its own URL, and the preview image is finally published at the address every page points to (it returned 404). The screenshot page generator, broken since the Prettier 3 upgrade, runs again, so the 25 gallery pages added since then gain their tags and 15 newer screenshots get pages",

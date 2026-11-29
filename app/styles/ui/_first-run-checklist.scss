@@ -169,6 +169,7 @@ dialog.first-run-checklist {
 
   .first-run-checklist-actions {
     display: flex;
+    flex-wrap: wrap;
     justify-content: flex-end;
     gap: 8px;
   }
