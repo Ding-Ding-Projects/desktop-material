@@ -162,6 +162,12 @@ export type TranslationKey =
   | 'repositorySection.triage'
   | 'repositorySection.tools'
   | 'repositorySection.launchpad'
+  | 'dock.toggle'
+  | 'dock.sidebar'
+  | 'dock.detail'
+  | 'dock.right'
+  | 'dock.below'
+  | 'dock.tabs'
   | 'repositorySection.historyGraph'
   | 'update.downloadingLabel'
   | 'update.downloadingValue'
@@ -6041,6 +6047,12 @@ export const englishTranslations: Readonly<Record<TranslationKey, string>> = {
   'repositorySection.triage': 'Triage',
   'repositorySection.tools': 'Repository tools',
   'repositorySection.launchpad': 'Launchpad',
+  'dock.toggle': 'Arrange workspace panes',
+  'dock.sidebar': 'List',
+  'dock.detail': 'Details',
+  'dock.right': 'Side by side',
+  'dock.below': 'Stack vertically',
+  'dock.tabs': 'Group as tabs',
   'repositorySection.historyGraph': 'Graph',
   'update.downloadingLabel': 'Downloading app update',
   'update.downloadingValue': 'Downloading',
@@ -13313,6 +13325,12 @@ export const cantoneseTranslations: Readonly<
   'repositorySection.triage': '分流',
   'repositorySection.tools': 'Repo 工具',
   'repositorySection.launchpad': '發射台',
+  'dock.toggle': '排列工作區窗格',
+  'dock.sidebar': '清單',
+  'dock.detail': '詳細資料',
+  'dock.right': '左右排列',
+  'dock.below': '上下排列',
+  'dock.tabs': '合併為分頁',
   'repositorySection.historyGraph': '圖表',
   'update.downloadingLabel': '下載緊應用程式更新',
   'update.downloadingValue': '下載緊',

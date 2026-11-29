@@ -34,3 +34,36 @@
     }
   }
 }
+
+@import '../../node_modules/dockview-react/dist/styles/dockview';
+
+.repository-dock {
+  display: flex;
+  flex-direction: column;
+
+  .repository-dock-layouts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing);
+    padding: var(--spacing);
+  }
+
+  .repository-dock-host {
+    flex: 1;
+    min-height: 0;
+    --dv-background-color: var(--md-sys-color-surface);
+    --dv-activegroup-visiblepanel-tab-color: var(--md-sys-color-on-surface);
+    --dv-activegroup-visiblepanel-tab-background-color: var(--md-sys-color-surface);
+  }
+
+  .repository-dock-pane,
+  .repository-dock-pane > *,
+  #repository-sidebar {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+  }
+}

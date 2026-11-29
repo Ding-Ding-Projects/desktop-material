@@ -9,6 +9,8 @@ import { NoChanges } from './changes/no-changes'
 import { MultipleSelection } from './changes/multiple-selection'
 import { FilesChangedBadge } from './changes/files-changed-badge'
 import { SelectedCommits, CompareSidebar } from './history'
+import { RepositoryDock } from './repository-dock'
+import { getBoolean, setBoolean } from '../lib/local-storage'
 import { Resizable } from './resizable'
 import { TabBar, TabBarType } from './tab-bar'
 import {
@@ -232,6 +234,7 @@ interface IRepositoryViewProps {
 }
 
 interface IRepositoryViewState {
+  readonly dockingEnabled: boolean
   readonly changesListScrollTop: number
   readonly compareListScrollTop: number
 
@@ -282,6 +285,7 @@ export class RepositoryView extends React.Component<
     super(props)
 
     this.state = {
+      dockingEnabled: getBoolean('repository-docking-enabled', false),
       changesListScrollTop: 0,
       compareListScrollTop: 0,
       isAccountSwitcherOpen: false,
@@ -862,6 +866,19 @@ export class RepositoryView extends React.Component<
           <span className="rail-label">Branches</span>
         </button>
         <div className="rail-spacer" />
+        {(selectedSection === RepositorySectionTab.Changes ||
+          selectedSection === RepositorySectionTab.History) && (
+          <button
+            type="button"
+            className="rail-icon-button"
+            title={t('dock.toggle')}
+            aria-label={t('dock.toggle')}
+            aria-pressed={this.state.dockingEnabled}
+            onClick={this.toggleDocking}
+          >
+            <MaterialSymbol name="call_split" size={22} />
+          </button>
+        )}
         <button
           type="button"
           className="rail-icon-button rail-settings"
@@ -1674,13 +1691,38 @@ export class RepositoryView extends React.Component<
     }
   }
 
+  private toggleDocking = () => {
+    const enabled = !this.state.dockingEnabled
+    setBoolean('repository-docking-enabled', enabled)
+    this.setState({ dockingEnabled: enabled })
+  }
+
   public render() {
+    const section = this.getSelectedSection()
+    const docked = this.state.dockingEnabled &&
+      (section === RepositorySectionTab.Changes || section === RepositorySectionTab.History)
     return (
       <UiView id="repository">
         {this.renderRail()}
         {this.renderAccountSwitcher()}
-        {this.renderSidebar()}
-        {this.renderContent()}
+        {docked ? (
+          <RepositoryDock
+            key={this.props.repository.hash + ':' + section}
+            layoutKey={'repository-dock-v1:' + this.props.repository.hash + ':' + section}
+            width={this.props.sidebarWidth.value}
+            sidebar={
+              <FocusContainer onFocusWithinChanged={this.onSidebarFocusWithinChanged}>
+                <div id="repository-sidebar">{this.renderSidebarContents()}</div>
+              </FocusContainer>
+            }
+            detail={this.renderContent()}
+          />
+        ) : (
+          <React.Fragment>
+            {this.renderSidebar()}
+            {this.renderContent()}
+          </React.Fragment>
+        )}
         {this.maybeRenderTutorialPanel()}
       </UiView>
     )
