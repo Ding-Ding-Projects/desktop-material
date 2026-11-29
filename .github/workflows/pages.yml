@@ -8,6 +8,7 @@ on:
       - 'site/**'
       - 'docs/**'
       - 'script/assemble-documentation.sh'
+      - 'script/verify-wiki-snapshot.mjs'
       - 'script/site-dc-assets.mjs'
       - 'script/sync-site-doc-counts.mjs'
       - 'script/apply-pages-noindex.mjs'
@@ -48,6 +49,9 @@ jobs:
         with:
           node-version-file: '.nvmrc'
           cache: yarn
+
+      - name: Verify the generated wiki articles and inventory
+        run: node script/verify-wiki-snapshot.mjs _site
 
       - name: Install the locked site tooling dependencies
         run: yarn install --frozen-lockfile --ignore-scripts --non-interactive
