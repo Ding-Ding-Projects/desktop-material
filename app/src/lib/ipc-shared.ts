@@ -601,6 +601,9 @@ export type RequestResponseChannels = {
     draft: MinecraftScheduleDraft
   ) => Promise<ReadonlyArray<string>>
   'minecraft-remove-schedule': (scheduleId: string) => Promise<void>
+  'minecraft-generation-status': (id: string) => Promise<string | null>
+  'minecraft-generation-cancel': (id: string) => Promise<void>
+  'minecraft-generate-world': (id: string, options: import('./minecraft/world-generation').IWorldGeneration) => Promise<string | null>
   'minecraft-current-world': (id: string) => Promise<string | null>
   'minecraft-new-world': (
     id: string,

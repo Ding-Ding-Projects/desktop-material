@@ -12,6 +12,7 @@ import {
   MinecraftScheduleDraft,
   describeMinecraftSchedule,
 } from '../../lib/minecraft/schedules'
+import { WorldGeneration } from './minecraft-world-generation'
 import { Button } from '../lib/button'
 import { Checkbox, CheckboxValue } from '../lib/checkbox'
 import { Select } from '../lib/select'
@@ -274,6 +275,7 @@ export class MinecraftServerPlanning extends React.Component<
             <Button onClick={this.onAddSchedule}>Add schedule</Button>
           </div>
         </details>
+        <WorldGeneration key={this.props.serverId} serverId={this.props.serverId} />
         <details>
           <summary>New world</summary>
           <p className="minecraft-servers-meta">

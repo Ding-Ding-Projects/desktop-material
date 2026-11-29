@@ -56,6 +56,9 @@ import {
   validateMinecraftSchedule,
 } from '../lib/minecraft/schedules'
 
+import { exportGeneratedWorld } from './minecraft-world-generation'
+import { IWorldGeneration } from '../lib/minecraft/world-generation'
+
 const StateFileName = 'servers.json'
 const SchedulesFileName = 'schedules.json'
 const RestartWaitMs = 60_000
@@ -129,6 +132,33 @@ export interface IMinecraftConsolePage {
  */
 export class MinecraftServerHost {
   private servers: ReadonlyArray<IMinecraftServer> | null = null
+  private generation: { id: string; abort: AbortController; status: string } | null = null
+
+  public generationStatus(id: string) {
+    return this.generation?.id === id ? this.generation.status : null
+  }
+
+  public cancelGeneration(id?: string) {
+    if (id === undefined || this.generation?.id === id) {
+      this.generation?.abort.abort()
+    }
+  }
+
+  public async generateWorld(id: string, options: IWorldGeneration, parent: string) {
+    const server = await this.find(id)
+    if (!(await this.eulaAccepted(server))) {
+      throw new Error('Accept the Minecraft EULA for this server before generating a world.')
+    }
+    if (this.generation) { throw new Error('A world generation job is already running.') }
+    const job = { id, abort: new AbortController(), status: 'Starting isolated server…' }
+    this.generation = job
+    try {
+      return await exportGeneratedWorld(server, options, parent, job.abort.signal, status => { job.status = status })
+    } finally {
+      this.generation = null
+    }
+  }
+
   private readonly running = new Map<string, IRunningServer>()
   private readonly consoles = new Map<
     string,

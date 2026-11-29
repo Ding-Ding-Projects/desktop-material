@@ -58,3 +58,11 @@ server jar.
 ![Minecraft servers in release v4.0.141101, run under Linux with stand-in native modules](../../assets/linux-run/v4.0.141101-minecraft-servers.png)
 
 This is not a Windows capture. See [how it was made](../../assets/linux-run/README.md).
+
+### Generate and export a world
+
+Open **Generate and export world** on a registered local server. This route supports the official Java Edition 1.21.4 server jar and Java 21. Accept the EULA for that server first. Choose a seed, a width and depth from 1 to 100 chunks per side, and Folder or ZIP. **Browse and generate** asks for the parent directory. Generation runs in a temporary loopback server independently of any existing world. The default area covers 100 × 100 chunks around the origin.
+
+The server loads batches of up to 64 chunks and reports each confirmed batch. Cancellation discards staging. After shutdown, the exporter checks the saved region indexes for each requested chunk and compares SHA-256 file manifests. ZIP verification extracts the archive with the Windows system tar executable. A fresh output name protects existing saves. This route requires sufficient free space in both the temporary directory and the selected destination. ZIP publication requires a filesystem supporting hard links.
+
+Other server versions, registry-derived customization, a draggable rectangle, and reopening the export in a fresh server have no implementation or verification claim in this delivery.
