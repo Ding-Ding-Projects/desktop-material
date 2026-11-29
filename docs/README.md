@@ -16,6 +16,12 @@ Desktop Material keeps the upstream
 while adding product, Material Design, acceptance, and publishing guidance for
 this fork.
 
+## Find and read documentation / 搵文件同閱讀
+
+- [Find the right feature guide / 搵啱功能指南](features/design-system/documentation-reading-paths.md)
+- [Read the documentation PDF / 閱讀 PDF 文件](features/design-system/documentation-pdf-edition.md)
+- [Find and verify the published wiki / 搵同驗證已發佈 Wiki](features/design-system/wiki-documentation-sync.md)
+
 ## Documentation map
 
 - **Install and run** — [Installation](installation.md),
@@ -28,8 +34,8 @@ this fork.
   [Collaboration](features/collaboration/README.md),
   [Review and diff](features/review-and-diff/README.md),
   [Quality and reliability](features/quality-and-reliability/README.md), and
-  [Design system](features/design-system/README.md), plus the archived
-  [Linux TUI prototype record](features/linux-tui/README.md)
+  [Design system](features/design-system/README.md), and the
+  [Linux terminal edition](features/linux-tui/README.md)
 - **Search and regex** — [Regex guide](regex-guide.md)
 - **Evidence** — [Verification records](verification/README.md)
 - **Contributing** — [Development environment setup](contributing/setup.md),
@@ -54,12 +60,10 @@ this fork.
 
 The sections below keep the full detail behind each area.
 
-Desktop Material is supported, built, packaged, released, and accepted on
-Windows only. The retained Python/Textual TUI source, package/interaction
-notes, parity contract, and five Xvfb captures are
-[historical July 27 evidence](features/linux-tui/README.md), not a supported
-edition, a non-Windows Electron runtime, or a release blocker. See
-[Windows-only product support](features/integrations/windows-only-platform-support.md).
+Desktop Material has a [Windows desktop edition](features/integrations/windows-only-platform-support.md)
+and a [Linux-first terminal edition](features/linux-tui/README.md). The
+[installation guide](installation.md) documents setup and verification for
+both supported editions.
 
 ## Product and Material design
 

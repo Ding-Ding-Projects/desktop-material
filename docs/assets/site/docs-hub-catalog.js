@@ -147,6 +147,13 @@
       d: "Desktop Material's Branches side sheet includes Checkout from another fork… for authenticated GitHub repositories. The workflow discovers visible forks in the repository…",
     },
     {
+      t: 'Compose a formatted passage',
+      h: 'features/collaboration/formatted-markdown-passages.html',
+      s: 'features/collaboration/formatted-markdown-passages.md',
+      c: 'features',
+      d: 'When writing an issue description or comment, a pull or merge request description, release notes, or a review comment or reply, place the cursor in the Markdown field and…',
+    },
+    {
       t: 'Offline GitHub Projects workspace',
       h: 'features/collaboration/offline-github-projects.html',
       s: 'features/collaboration/offline-github-projects.md',
@@ -259,6 +266,20 @@
       d: 'Roughly one launch in ten, Desktop Material puts a small photograph of a Hong Kong dim sum dish in the bottom-left corner, names it in English and Traditional Chinese, and…',
     },
     {
+      t: 'Read the documentation PDF / 閱讀 PDF 文件',
+      h: 'features/design-system/documentation-pdf-edition.html',
+      s: 'features/design-system/documentation-pdf-edition.md',
+      c: 'features',
+      d: 'The documentation PDF is a phone-sized edition of the documentation and published wiki from one source revision. Its table of contents and bookmarks open articles directly, and…',
+    },
+    {
+      t: 'Find the right feature guide / 搵啱功能指南',
+      h: 'features/design-system/documentation-reading-paths.html',
+      s: 'features/design-system/documentation-reading-paths.md',
+      c: 'features',
+      d: 'Start with the task you need to finish. The public documentation groups feature guides by workflow and links to the complete wiki alongside them.',
+    },
+    {
       t: 'Live charts / 即時圖表',
       h: 'features/design-system/live-charts.html',
       s: 'features/design-system/live-charts.md',
@@ -340,7 +361,7 @@
       h: 'features/design-system/',
       s: 'features/design-system/README.md',
       c: 'features',
-      d: 'October 2026 feature contract review: current coverage and required motion, guidance, image-reference, server-manager and local-schema work.',
+      d: 'Find the right feature guide / 搵啱功能指南 — choose a guide by task, search online, and move between articles.',
     },
     {
       t: 'Repository-themed music',
@@ -413,6 +434,13 @@
       d: 'The lockout ladder is a wait-recovery surface. It gives a locked-out person a bounded activity that may clear the current waiting state, while leaving the credential and the…',
     },
     {
+      t: 'Find and verify the published wiki / 搵同驗證已發佈 Wiki',
+      h: 'features/design-system/wiki-documentation-sync.html',
+      s: 'features/design-system/wiki-documentation-sync.md',
+      c: 'features',
+      d: 'The complete wiki snapshot brings each published wiki article into the documentation. Open the index to find the source articles and their corresponding rendered guides. The…',
+    },
+    {
       t: 'GitHub Desktop demand backlog coverage',
       h: 'features/github-desktop-demand-backlog.html',
       s: 'features/github-desktop-demand-backlog.md',
@@ -455,6 +483,13 @@
       d: 'Desktop Material gives collection search fields one shared fuzzy, substring, and regular-expression contract. A tracked registry maps each real search input to a stable surface…',
     },
     {
+      t: 'Choose profile and export folders',
+      h: 'features/identity-and-workspace/data-folders.html',
+      s: 'features/identity-and-workspace/data-folders.md',
+      c: 'features',
+      d: 'Open Settings → Advanced to choose where the Windows desktop application keeps its profile and where new export dialogs start.',
+    },
+    {
       t: 'Multiple accounts and repository identity',
       h: 'features/identity-and-workspace/multiple-accounts-and-repository-identity.html',
       s: 'features/identity-and-workspace/multiple-accounts-and-repository-identity.md',
@@ -474,6 +509,13 @@
       s: 'features/identity-and-workspace/README.md',
       c: 'features',
       d: 'This category covers account selection and fast navigation when one Desktop Material installation manages many identities, repositories, and branches.',
+    },
+    {
+      t: 'Arrange the Changes and History panes',
+      h: 'features/identity-and-workspace/repository-pane-docking.html',
+      s: 'features/identity-and-workspace/repository-pane-docking.md',
+      c: 'features',
+      d: 'Open a repository, select Changes or History, and use Arrange workspace panes on the navigation rail. The list and details become dockable. Drag a pane tab onto an edge to…',
     },
     {
       t: 'Repository sidebar and pinning',
@@ -749,11 +791,11 @@
       d: 'Every self-hosted Windows job bootstraps its declared dependencies before it builds, tests, packages, or publishes. A warm runner may reuse compatible tools and exact…',
     },
     {
-      t: 'Sketch pad / 畫板',
+      t: 'Drawing and image annotation',
       h: 'features/integrations/sketch-pad.html',
       s: 'features/integrations/sketch-pad.md',
       c: 'features',
-      d: 'Repository tools → Sketch pad is a small freehand drawing surface for a quick diagram or annotation.',
+      d: 'Open Repository tools → Sketch pad for the blank board. To mark a local PNG, JPEG or WebP, choose Annotate a local image. In an added, deleted or side-by-side image diff,…',
     },
     {
       t: 'SSH working copies and remote clone',
@@ -985,6 +1027,13 @@
       s: 'features/quality-and-reliability/peer-closed-stream-writes.md',
       c: 'features',
       d: 'A write that finishes after the thing on the other end already went away is a routine event, not a crash. This document describes how Desktop Material contains that class of…',
+    },
+    {
+      t: 'Portable Windows companions',
+      h: 'features/quality-and-reliability/portable-companions.html',
+      s: 'features/quality-and-reliability/portable-companions.md',
+      c: 'features',
+      d: 'The Windows release packaging workflow builds two standalone x64 executables.',
     },
     {
       t: 'Progressive asynchronous loading',
@@ -1244,6 +1293,13 @@
       s: 'features/repository-management/pull-previews.md',
       c: 'features',
       d: 'The application-menu Pull action and a right click on the toolbar Pull remote button are a review boundary for an ordinary, single-repository Git pull. Desktop Material fetches…',
+    },
+    {
+      t: 'quicktype Studio',
+      h: 'features/repository-management/quicktype-studio.html',
+      s: 'features/repository-management/quicktype-studio.md',
+      c: 'features',
+      d: 'Open Repository tools → File converter → quicktype Studio to work in a separate Desktop Material window. On the documentation hub, open Features → quicktype Studio. Both…',
     },
     {
       t: 'Repository management features / 儲存庫管理功能',
@@ -2370,7 +2426,7 @@
       h: 'wiki/published/',
       s: 'wiki/published/README.md',
       c: 'wiki',
-      d: 'This directory contains every Markdown article from the hosted wiki at 70084f80efcdb8ddf429dde01befd6455c788101, with only documentation-navigation links adapted for this tree.…',
+      d: 'This directory contains every Markdown article from the hosted wiki at 1a1fe981b644a9cad83bd8427408c47d5a15be89, with only documentation-navigation links adapted for this tree.…',
     },
     {
       t: 'Regex guide — how search works in Desktop Material',

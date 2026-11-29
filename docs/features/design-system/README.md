@@ -1,5 +1,9 @@
 # Design-system features / 設計系統功能
 
+- [Find the right feature guide / 搵啱功能指南](documentation-reading-paths.md) — choose a guide by task, search online, and move between articles.
+- [Read the documentation PDF / 閱讀 PDF 文件](documentation-pdf-edition.md) — download the matching release asset and navigate the phone-sized edition.
+- [Find and verify the published wiki / 搵同驗證已發佈 Wiki](wiki-documentation-sync.md) — browse the full snapshot and read its source revision.
+
 - [October 2026 feature contract review](october-2026-contract-review.md): current coverage and required motion, guidance, image-reference, server-manager and local-schema work.
 - [Attention accommodations](attention-accommodations.md) — five independent,
   off-by-default focus, low-stimulation, time-awareness, one-thing-at-a-time,

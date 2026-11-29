@@ -190,6 +190,22 @@ export const DocsBrowserArticleSummaries: ReadonlyArray<IDocsBrowserArticleSumma
       sourcePath: 'docs/features/design-system/dim-sum-surprise.md',
     },
     {
+      id: 'design-system/documentation-pdf-edition',
+      category: 'design-system',
+      title: 'Read the documentation PDF / 閱讀 PDF 文件',
+      description:
+        'The documentation PDF is a phone-sized edition of the documentation and published wiki from one source revision. Its table of contents and bookmarks open articles directly, and…',
+      sourcePath: 'docs/features/design-system/documentation-pdf-edition.md',
+    },
+    {
+      id: 'design-system/documentation-reading-paths',
+      category: 'design-system',
+      title: 'Find the right feature guide / 搵啱功能指南',
+      description:
+        'Start with the task you need to finish. The public documentation groups feature guides by workflow and links to the complete wiki alongside them.',
+      sourcePath: 'docs/features/design-system/documentation-reading-paths.md',
+    },
+    {
       id: 'design-system/live-charts',
       category: 'design-system',
       title: 'Live charts / 即時圖表',
@@ -284,7 +300,7 @@ export const DocsBrowserArticleSummaries: ReadonlyArray<IDocsBrowserArticleSumma
       category: 'design-system',
       title: 'Design-system features / 設計系統功能',
       description:
-        'October 2026 feature contract review: current coverage and required motion, guidance, image-reference, server-manager and local-schema work.',
+        'Find the right feature guide / 搵啱功能指南 — choose a guide by task, search online, and move between articles.',
       sourcePath: 'docs/features/design-system/README.md',
     },
     {
@@ -367,6 +383,14 @@ export const DocsBrowserArticleSummaries: ReadonlyArray<IDocsBrowserArticleSumma
       description:
         'The lockout ladder is a wait-recovery surface. It gives a locked-out person a bounded activity that may clear the current waiting state, while leaving the credential and the…',
       sourcePath: 'docs/features/design-system/unlock-ladder.md',
+    },
+    {
+      id: 'design-system/wiki-documentation-sync',
+      category: 'design-system',
+      title: 'Find and verify the published wiki / 搵同驗證已發佈 Wiki',
+      description:
+        'The complete wiki snapshot brings each published wiki article into the documentation. Open the index to find the source articles and their corresponding rendered guides. The…',
+      sourcePath: 'docs/features/design-system/wiki-documentation-sync.md',
     },
     {
       id: 'github-desktop-demand-backlog',
@@ -1670,7 +1694,7 @@ export const DocsBrowserCategories: ReadonlyArray<IDocsBrowserCategory> = [
   {
     name: 'design-system',
     label: 'Design System',
-    count: 31,
+    count: 34,
   },
   {
     name: 'identity-and-workspace',
@@ -1710,4 +1734,4 @@ export const DocsBrowserCategories: ReadonlyArray<IDocsBrowserCategory> = [
 ]
 
 /** How many articles the bundle carries. Asserted against the tree in CI. */
-export const DocsBrowserArticleCount = 193
+export const DocsBrowserArticleCount = 196

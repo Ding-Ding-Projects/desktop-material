@@ -24,7 +24,7 @@ a failing operation makes them want to read it.
 | The surface | `app/src/ui/docs-browser/docs-browser-dialog.tsx` |
 | Styling | `app/styles/ui/_docs-browser.scss` |
 
-Regenerate the bundle with `yarn generate-docs-browser-bundle`.
+Regenerate the bundle with `node script/generate-docs-browser-bundle.mjs`.
 `yarn generate-docs-hub-catalog` runs both generators in sequence, so one
 command refreshes the documentation site's catalog and the in-app bundle
 together and neither can be left behind by the other. They are chained in
@@ -222,4 +222,9 @@ N 篇」，唔會誇大範圍。
 `docs.desktop-material.invalid.example.com`）只會當普通外部連結。
 
 如果有人加咗文章但冇重新產生 bundle，測試會 fail 並且逐篇講出邊篇唔見咗——重新
-產生用 `yarn generate-docs-browser-bundle`。
+產生用 `node script/generate-docs-browser-bundle.mjs`。
+
+## Suggested articles / 建議閱讀
+
+- [Find the right feature guide / 搵啱功能指南](documentation-reading-paths.md)
+- [Read the documentation PDF / 閱讀 PDF 文件](documentation-pdf-edition.md)
