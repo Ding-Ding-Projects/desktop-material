@@ -623,6 +623,13 @@ jobs:
 
       - uses: ./.github/actions/build-documentation-pdf
 
+      - name: Bundle rich editor corresponding source and notices
+        shell: bash
+        run: |
+          test "$(git rev-parse HEAD)" = "$RELEASE_TARGET_SHA"
+          node script/prepare-rich-editor.mjs "$RUNNER_TEMP/rich-editor-source" \
+            release-payload/docs/Desktop-Material-Rich-Editor-Source.tar.gz
+
       - name: Publish GitHub release
         shell: bash
         # RELEASE_TOKEN (a fine-grained PAT with Contents write on this repo)
@@ -636,7 +643,7 @@ jobs:
         run: |
           set +e
           shopt -s nullglob
-          assets=(release-payload/installers/* release-payload/docs/Desktop-Material-Documentation.pdf)
+          assets=(release-payload/installers/* release-payload/docs/Desktop-Material-Documentation.pdf release-payload/docs/Desktop-Material-Rich-Editor-Source.tar.gz)
           shopt -u nullglob
           gh release create "$RELEASE_TAG" \
             "${assets[@]}" \

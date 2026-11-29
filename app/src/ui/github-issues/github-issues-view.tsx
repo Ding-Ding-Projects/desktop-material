@@ -1,4 +1,5 @@
 import * as React from 'react'
+import { MarkdownComposeField } from '../lib/markdown-compose-field'
 import { Account } from '../../models/account'
 import { PopupType } from '../../models/popup'
 import { Repository } from '../../models/repository'
@@ -619,11 +620,11 @@ export class GitHubIssuesView extends React.Component<
           editor: { ...this.state.editor, title: event.currentTarget.value },
         })
 
-  private updateEditorBody = (event: React.ChangeEvent<HTMLTextAreaElement>) =>
+  private updateEditorBody = (value: string) =>
     this.state.editor === null
       ? undefined
       : this.setState({
-          editor: { ...this.state.editor, body: event.currentTarget.value },
+          editor: { ...this.state.editor, body: value },
         })
 
   private updateEditorLabels = (event: React.ChangeEvent<HTMLSelectElement>) =>
@@ -688,9 +689,7 @@ export class GitHubIssuesView extends React.Component<
       error: null,
     })
 
-  private updateCommentDraft = (
-    event: React.ChangeEvent<HTMLTextAreaElement>
-  ) => this.setState({ commentDraft: event.currentTarget.value })
+  private updateCommentDraft = (value: string) => this.setState({ commentDraft: value })
 
   private reviewComment = () => {
     const issue = this.state.selectedIssue
@@ -1149,10 +1148,10 @@ export class GitHubIssuesView extends React.Component<
         </label>
         <label>
           Description
-          <textarea
+          <MarkdownComposeField
             value={editor.body}
             maxLength={65_536}
-            onChange={this.updateEditorBody}
+            onValueChange={this.updateEditorBody}
           />
         </label>
         <div className="github-issue-metadata-editor">
@@ -1219,10 +1218,10 @@ export class GitHubIssuesView extends React.Component<
         <h3 id="comment-composer-title">Add a comment</h3>
         <label>
           Comment
-          <textarea
+          <MarkdownComposeField
             value={this.state.commentDraft}
             maxLength={65_536}
-            onChange={this.updateCommentDraft}
+            onValueChange={this.updateCommentDraft}
           />
         </label>
         <div className="github-issues-controls">

@@ -1,5 +1,6 @@
 import * as Path from 'path'
 import * as React from 'react'
+import { MarkdownComposeField } from '../lib/markdown-compose-field'
 import { AutoSizer, List, ListRowProps } from 'react-virtualized'
 import memoizeOne from 'memoize-one'
 import { shell } from '../../lib/app-shell'
@@ -1379,13 +1380,19 @@ export class GitHubReleasesView extends React.Component<
   private onEditorText = (
     event: React.FormEvent<HTMLInputElement | HTMLTextAreaElement>
   ) => {
+    const { name, value } = event.currentTarget
+    this.updateEditorText(name, value)
+  }
+
+  private updateReleaseNotes = (value: string) => this.updateEditorText('body', value)
+
+  private updateEditorText = (name: string, value: string) => {
     const editor = this.state.editor
     if (editor === null || editor.reviewing) {
       return
     }
-    const element = event.currentTarget
     this.setState({
-      editor: { ...editor, [element.name]: element.value },
+      editor: { ...editor, [name]: value },
       error: null,
     })
   }
@@ -2918,12 +2925,12 @@ export class GitHubReleasesView extends React.Component<
             </label>
             <label>
               <span>Release notes</span>
-              <textarea
+              <MarkdownComposeField
                 name="body"
                 value={editor.body}
                 maxLength={125000}
                 rows={8}
-                onChange={this.onEditorText}
+                onValueChange={this.updateReleaseNotes}
               />
             </label>
             <label className="github-release-checkbox">

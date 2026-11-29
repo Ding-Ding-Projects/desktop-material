@@ -1,4 +1,5 @@
 import * as React from 'react'
+import { MarkdownComposeField } from '../lib/markdown-compose-field'
 import type { Disposable } from 'event-kit'
 
 import { getAccountForRepository } from '../../lib/get-account-for-repository'
@@ -795,8 +796,8 @@ export class GitHubPullRequestLifecycleDialog extends React.Component<
 
   private onTitleChanged = (event: React.FormEvent<HTMLInputElement>) =>
     this.setState({ title: event.currentTarget.value, error: null })
-  private onBodyChanged = (event: React.FormEvent<HTMLTextAreaElement>) =>
-    this.setState({ body: event.currentTarget.value, error: null })
+  private onBodyChanged = (value: string) =>
+    this.setState({ body: value, error: null })
   private onBaseChanged = (event: React.FormEvent<HTMLSelectElement>) =>
     this.setState({ base: event.currentTarget.value, error: null })
   private onReviewersChanged = (event: React.FormEvent<HTMLInputElement>) =>
@@ -810,8 +811,8 @@ export class GitHubPullRequestLifecycleDialog extends React.Component<
       reviewEvent: event.currentTarget.value as GitHubPullRequestReviewEvent,
       error: null,
     })
-  private onReviewBodyChanged = (event: React.FormEvent<HTMLTextAreaElement>) =>
-    this.setState({ reviewBody: event.currentTarget.value, error: null })
+  private onReviewBodyChanged = (value: string) =>
+    this.setState({ reviewBody: value, error: null })
   private onInlinePathChanged = (event: React.FormEvent<HTMLSelectElement>) =>
     this.setState({ inlinePath: event.currentTarget.value, error: null })
   private onInlineLineChanged = (event: React.FormEvent<HTMLInputElement>) =>
@@ -821,8 +822,8 @@ export class GitHubPullRequestLifecycleDialog extends React.Component<
       inlineSide: event.currentTarget.value as GitHubPullRequestDiffSide,
       error: null,
     })
-  private onInlineBodyChanged = (event: React.FormEvent<HTMLTextAreaElement>) =>
-    this.setState({ inlineBody: event.currentTarget.value, error: null })
+  private onInlineBodyChanged = (value: string) =>
+    this.setState({ inlineBody: value, error: null })
   private onSuggestionBodyChanged = (
     event: React.FormEvent<HTMLTextAreaElement>
   ) => this.setState({ suggestionBody: event.currentTarget.value, error: null })
@@ -833,8 +834,8 @@ export class GitHubPullRequestLifecycleDialog extends React.Component<
       aiSuggestionInstruction: event.currentTarget.value,
       error: null,
     })
-  private onReplyBodyChanged = (event: React.FormEvent<HTMLTextAreaElement>) =>
-    this.setState({ replyBody: event.currentTarget.value, error: null })
+  private onReplyBodyChanged = (value: string) =>
+    this.setState({ replyBody: value, error: null })
   private onMergeMethodChanged = (event: React.FormEvent<HTMLSelectElement>) =>
     this.setState({
       mergeMethod: event.currentTarget.value as GitHubPullRequestMergeMethod,
@@ -1205,12 +1206,12 @@ export class GitHubPullRequestLifecycleDialog extends React.Component<
           </div>
           <label className="github-pull-request-lifecycle-field">
             <span>Description</span>
-            <textarea
+            <MarkdownComposeField
               value={this.state.body}
               disabled={!canMutate}
               rows={5}
               aria-label="Pull request description"
-              onChange={this.onBodyChanged}
+              onValueChange={this.onBodyChanged}
             />
           </label>
           <div
@@ -1408,12 +1409,12 @@ export class GitHubPullRequestLifecycleDialog extends React.Component<
               </h3>
               <label className="github-pull-request-lifecycle-field">
                 <span>Comment</span>
-                <textarea
+                <MarkdownComposeField
                   rows={5}
                   aria-label="Inline review comment"
                   value={this.state.inlineBody}
                   disabled={!canMutate}
-                  onChange={this.onInlineBodyChanged}
+                  onValueChange={this.onInlineBodyChanged}
                 />
               </label>
               <Button
@@ -1664,11 +1665,11 @@ export class GitHubPullRequestLifecycleDialog extends React.Component<
             </h2>
             <label className="github-pull-request-lifecycle-field">
               <span>Reply</span>
-              <textarea
+              <MarkdownComposeField
                 rows={3}
                 aria-label={`Reply to review comment ${this.state.replyTargetId}`}
                 value={this.state.replyBody}
-                onChange={this.onReplyBodyChanged}
+                onValueChange={this.onReplyBodyChanged}
               />
             </label>
             <Button type="button" onClick={this.queueReply}>
@@ -1695,12 +1696,12 @@ export class GitHubPullRequestLifecycleDialog extends React.Component<
             </label>
             <label className="github-pull-request-lifecycle-field github-pull-request-lifecycle-wide">
               <span>Top-level review comment</span>
-              <textarea
+              <MarkdownComposeField
                 value={this.state.reviewBody}
                 disabled={!canMutate}
                 rows={3}
                 aria-label="Review comment"
-                onChange={this.onReviewBodyChanged}
+                onValueChange={this.onReviewBodyChanged}
               />
             </label>
           </div>

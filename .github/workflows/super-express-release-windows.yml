@@ -327,6 +327,13 @@ jobs:
 
       - uses: ./.github/actions/build-documentation-pdf
 
+      - name: Bundle rich editor corresponding source and notices
+        shell: bash
+        run: |
+          test "$(git rev-parse HEAD)" = "$RELEASE_TARGET_SHA"
+          node script/prepare-rich-editor.mjs "$RUNNER_TEMP/rich-editor-source" \
+            release-payload/docs/Desktop-Material-Rich-Editor-Source.tar.gz
+
       - name: Stage immutable Windows-only GitHub Release draft
         id: draft_release
         env:
@@ -342,7 +349,7 @@ jobs:
             echo 'No Windows release assets were staged.' >&2
             exit 1
           fi
-          assets+=(release-payload/docs/Desktop-Material-Documentation.pdf)
+          assets+=(release-payload/docs/Desktop-Material-Documentation.pdf release-payload/docs/Desktop-Material-Rich-Editor-Source.tar.gz)
           echo 'staging_attempted=true' >> "$GITHUB_OUTPUT"
           gh release create "$RELEASE_TAG" \
             "${assets[@]}" \

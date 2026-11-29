@@ -1,4 +1,5 @@
 import * as React from 'react'
+import { MarkdownComposeField } from '../lib/markdown-compose-field'
 
 import { getAccountForRepository } from '../../lib/get-account-for-repository'
 import {
@@ -639,9 +640,9 @@ export class CreateGitHubPullRequestDialog extends React.Component<
       error: null,
     })
 
-  private onBodyChanged = (event: React.FormEvent<HTMLTextAreaElement>) =>
+  private onBodyChanged = (value: string) =>
     this.setState({
-      body: event.currentTarget.value,
+      body: value,
       bodyEdited: true,
       error: null,
     })
@@ -1205,13 +1206,13 @@ export class CreateGitHubPullRequestDialog extends React.Component<
           </label>
           <label className="create-github-pull-request-field">
             <span>{this.tr('prCreate.descriptionField')}</span>
-            <textarea
+            <MarkdownComposeField
               value={this.state.body}
               maxLength={GitHubPullRequestBodyMaximumLength}
               rows={7}
               aria-label={this.aria('prCreate.descriptionField')}
               aria-describedby="create-github-pull-request-body-count"
-              onChange={this.onBodyChanged}
+              onValueChange={this.onBodyChanged}
             />
             <small id="create-github-pull-request-body-count">
               {this.tr('prCreate.charactersRemaining', {

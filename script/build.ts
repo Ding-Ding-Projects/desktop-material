@@ -603,6 +603,11 @@ function copyStaticResources() {
     force: false,
   })
 
+  cp.execFileSync(process.execPath, [
+    path.join(projectRoot, 'script', 'prepare-rich-editor.mjs'),
+    path.join(destination, 'rich-editor'),
+  ], { stdio: 'inherit' })
+
   // Share the licensed browser worker and studio interface with the documentation hub.
   copyStaticResourceTree(
     path.join(projectRoot, 'docs', 'assets', 'quicktype-studio'),

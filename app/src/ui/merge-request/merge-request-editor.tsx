@@ -1,4 +1,5 @@
 import * as React from 'react'
+import { MarkdownComposeField } from '../lib/markdown-compose-field'
 import {
   bilingualVariable,
   getPersistedLanguageMode,
@@ -534,7 +535,7 @@ export class MergeRequestEditor extends React.Component<
 
         <label className="merge-request-editor-field">
           <span>{this.tr('mrEditor.descriptionField')}</span>
-          <textarea
+          <MarkdownComposeField
             data-verification="merge-request-body"
             value={this.state.body}
             maxLength={MergeRequestBodyMaximumLength}
@@ -547,7 +548,7 @@ export class MergeRequestEditor extends React.Component<
                 ? `${this.bodyCountId} ${this.validationId}`
                 : this.bodyCountId
             }
-            onChange={this.onBodyChanged}
+            onValueChange={this.onBodyChanged}
             onKeyDown={this.onBodyKeyDown}
           />
           <small id={this.bodyCountId}>
@@ -967,9 +968,9 @@ export class MergeRequestEditor extends React.Component<
     })
   }
 
-  private onBodyChanged = (event: React.ChangeEvent<HTMLTextAreaElement>) => {
+  private onBodyChanged = (value: string) => {
     this.setState({
-      body: event.currentTarget.value,
+      body: value,
       validationErrors: this.clearValidationErrors(['body-too-long']),
     })
   }

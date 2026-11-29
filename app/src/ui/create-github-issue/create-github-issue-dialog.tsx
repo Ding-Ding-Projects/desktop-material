@@ -1,4 +1,5 @@
 import * as React from 'react'
+import { MarkdownComposeField } from '../lib/markdown-compose-field'
 
 import {
   getGitHubIssueCreationError,
@@ -187,8 +188,8 @@ export class CreateGitHubIssueDialog extends React.Component<
   private onTitleChanged = (event: React.FormEvent<HTMLInputElement>) =>
     this.setState({ title: event.currentTarget.value, error: null })
 
-  private onBodyChanged = (event: React.FormEvent<HTMLTextAreaElement>) =>
-    this.setState({ body: event.currentTarget.value, error: null })
+  private onBodyChanged = (value: string) =>
+    this.setState({ body: value, error: null })
 
   private onSubmit = () => {
     if (this.state.step === 'compose') {
@@ -401,13 +402,13 @@ export class CreateGitHubIssueDialog extends React.Component<
           </label>
           <label className="create-github-issue-field">
             <span>Description (optional)</span>
-            <textarea
+            <MarkdownComposeField
               value={this.state.body}
               maxLength={GitHubIssueBodyMaximumLength}
               rows={8}
               aria-label="Description (optional)"
               aria-describedby="create-github-issue-body-count"
-              onChange={this.onBodyChanged}
+              onValueChange={this.onBodyChanged}
             />
             <small id="create-github-issue-body-count">
               {bodyRemaining} characters remaining · Markdown supported
