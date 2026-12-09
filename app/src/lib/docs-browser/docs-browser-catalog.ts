@@ -13,7 +13,10 @@
  */
 
 import { compileSafeRegex } from '../safe-regex'
-import { DocsBrowserArticles } from './docs-browser-bundle'
+import {
+  DocsBrowserArticles,
+  DocsBrowserWikiPaths,
+} from './docs-browser-bundle'
 import {
   DocsBrowserArticleSummaries,
   DocsBrowserCategories,
@@ -282,29 +285,73 @@ export function searchDocsArticles(
  * repository path that is not a bundled article resolves to `unbundled` and
  * the browser says which path it was, rather than swallowing the click.
  */
+const publishedWikiPaths = new Map(DocsBrowserWikiPaths)
+const documentationOrigin = 'https://ding-ding-projects.github.io'
+const documentationPrefix = '/desktop-material/docs/'
+const repositoryOrigin = 'https://github.com'
+const repositoryPrefix = '/Ding-Ding-Projects/desktop-material'
+
+function findDocumentationArticle(path: string): IDocsBrowserArticle | null {
+  const exact = getDocsArticleBySourcePath(path)
+  if (exact !== null) {
+    return exact
+  }
+  if (path.endsWith('/index.html')) {
+    return getDocsArticleBySourcePath(path.replace(/index\.html$/, 'README.md'))
+  }
+  if (path.endsWith('.html')) {
+    return getDocsArticleBySourcePath(path.replace(/\.html$/, '.md'))
+  }
+  return getDocsArticleBySourcePath(path.replace(/\/$/, '') + '/README.md')
+}
+
 export function resolveDocsBrowserLink(href: string): DocsBrowserLinkTarget {
   let url: URL
+  let path: string
+  let fragment: string | null
   try {
     url = new URL(href)
+    path = decodeURIComponent(url.pathname)
+    fragment =
+      url.hash.length > 1 ? decodeURIComponent(url.hash.slice(1)) : null
   } catch {
     return { kind: 'unreadable', href }
   }
 
-  if (url.origin !== DocsBrowserLinkOrigin) {
-    return { kind: 'external', href }
+  const bundledOrigin = url.origin === DocsBrowserLinkOrigin
+  let article: IDocsBrowserArticle | null = null
+  if (bundledOrigin) {
+    path = path.replace(/^\/+/, '')
+    article = findDocumentationArticle(path)
+  } else if (url.origin === documentationOrigin) {
+    if (path === documentationPrefix.slice(0, -1)) {
+      article = findDocumentationArticle('docs/')
+    } else if (path.startsWith(documentationPrefix)) {
+      article = findDocumentationArticle(
+        'docs/' + path.slice(documentationPrefix.length)
+      )
+    }
+  } else if (url.origin === repositoryOrigin) {
+    const wikiPrefix = repositoryPrefix + '/wiki'
+    const sourcePrefix = repositoryPrefix + '/blob/main/'
+    if (path === wikiPrefix || path.startsWith(wikiPrefix + '/')) {
+      const slug =
+        path.slice(wikiPrefix.length).replace(/^\/|\/$/g, '') || 'Home'
+      const mirror = publishedWikiPaths.get(slug.replace(/\.md$/i, ''))
+      if (mirror !== undefined) {
+        article = getDocsArticleBySourcePath(mirror)
+      }
+    } else if (path.startsWith(sourcePrefix)) {
+      article = findDocumentationArticle(path.slice(sourcePrefix.length))
+    }
   }
 
-  const path = decodeURI(url.pathname).replace(/^\/+/, '')
-  const article = getDocsArticleBySourcePath(path)
-  if (article === null) {
-    return { kind: 'unbundled', path }
+  if (article !== null) {
+    return { kind: 'article', article, fragment }
   }
-
-  return {
-    kind: 'article',
-    article,
-    fragment: url.hash.length > 1 ? decodeURI(url.hash.slice(1)) : null,
-  }
+  return bundledOrigin
+    ? { kind: 'unbundled', path }
+    : { kind: 'external', href }
 }
 
 /** The file formats an export can be written in. */

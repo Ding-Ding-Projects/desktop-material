@@ -425,7 +425,7 @@ function markdown(result) {
 
 const invokedDirectly =
   process.argv[1] !== undefined &&
-  import.meta.url.endsWith(process.argv[1].split(/[\\/]/).pop() ?? ' ')
+  import.meta.url.endsWith(process.argv[1].split(/[\\/]/).pop() ?? '\x00')
 
 if (invokedDirectly) {
   const result = await countRepository({

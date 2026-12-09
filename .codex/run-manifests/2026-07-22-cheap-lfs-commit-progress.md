@@ -130,7 +130,7 @@
   preserved and excluded from this feature commit unless their owner has
   already committed them to `main` before publication.
 - Initial topology: one linked worktree, only local/remote `main`, no stashes.
-- Active GitHub account: `DingDingChae`.
+- The configured account was active during verification.
 
 ## Local acceptance receipt — July 23, 2026
 

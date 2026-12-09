@@ -24,6 +24,12 @@ interface ISandboxedMarkdownProps {
   /** The baseHref of the markdown content for when the markdown has relative links */
   readonly baseHref?: string
 
+  /** Blocks network and local file subresources in offline documentation. */
+  readonly offline?: boolean
+
+  /** A local article section to reveal after the Markdown has rendered. */
+  readonly section?: string | null
+
   /**
    * A callback with the url of a link clicked in the parsed markdown
    *
@@ -194,9 +200,13 @@ export class SandboxedMarkdown extends React.PureComponent<
       return
     }
 
+    const offlinePolicy = props.offline
+      ? `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; form-action 'none'; base-uri 'none'">`
+      : ''
     const src = `
       <html>
         <head>
+          ${offlinePolicy}
           ${this.getBaseTag(baseHref)}
           ${styleSheet}
         </head>
@@ -224,7 +234,20 @@ export class SandboxedMarkdown extends React.PureComponent<
   public async componentDidUpdate(prevProps: ISandboxedMarkdownProps) {
     if (this.haveRenderingPropsChanged(prevProps, this.props)) {
       this.renderMarkdown()
+    } else if (this.props.section && prevProps.section !== this.props.section) {
+      this.scrollToSection(this.props.section)
     }
+  }
+
+  public scrollToSection(section: string): boolean {
+    const doc = this.currentDocument
+    const target =
+      doc?.getElementById(section) ?? doc?.getElementsByName(section)[0]
+    if (target === undefined || target === null) {
+      return false
+    }
+    target.scrollIntoView()
+    return true
   }
 
   public componentWillUnmount() {
@@ -247,6 +270,7 @@ export class SandboxedMarkdown extends React.PureComponent<
     return (
       previous.markdown !== current.markdown ||
       previous.baseHref !== current.baseHref ||
+      previous.offline !== current.offline ||
       previous.emoji !== current.emoji ||
       previous.repository?.hash !== current.repository?.hash ||
       previous.markdownContext !== current.markdownContext ||
@@ -471,6 +495,9 @@ export class SandboxedMarkdown extends React.PureComponent<
     this.setupTooltips(doc, owner)
 
     if (this.isRenderOwned(owner, doc)) {
+      if (this.props.section) {
+        this.scrollToSection(this.props.section)
+      }
       this.props.onMarkdownParsed?.()
     }
   }

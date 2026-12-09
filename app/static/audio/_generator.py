@@ -3,7 +3,7 @@
 import asyncio, json, os, math, wave, struct, hashlib
 import edge_tts
 
-BASE = r"C:\Users\ADMINI~1\AppData\Local\Temp\claude\C--Users-Administrator-Documents-GitHub-desktop-material--claude-worktrees-bug-check-d1e431\1e610246-6c80-46cd-b3b6-13670e2510be\scratchpad\audio"
+BASE = os.path.dirname(os.path.realpath(__file__))
 EN_VOICE = "en-US-AriaNeural"
 YUE_VOICE = "zh-HK-HiuMaanNeural"
 

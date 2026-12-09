@@ -18,7 +18,7 @@ import { DocsArticlePaletteCommands } from '../../src/lib/docs-browser/docs-brow
  * Bundling drops a file exactly as easily as it includes one, and the file it
  * drops is whichever was added most recently — the one nobody has looked for
  * yet. So this suite runs FROM the tree AT the bundle: it walks
- * `docs/features` on disk and fails naming any article the build does not
+ * `docs` on disk and fails naming any article the build does not
  * carry, rather than checking that the articles already bundled are
  * well-formed. A test shaped the second way passes cleanly on a bundle that
  * has lost half the documentation, because it never looked for what is
@@ -30,15 +30,17 @@ import { DocsArticlePaletteCommands } from '../../src/lib/docs-browser/docs-brow
  */
 
 const root = process.cwd()
-const featuresDirectory = join(root, 'docs', 'features')
+const docsDirectory = join(root, 'docs')
 
-/** Every Markdown file under `docs/features`, depth first, as article ids. */
+/** Every Markdown file under `docs`, depth first, as article ids. */
 function articleFilesOnDisk(directory: string): ReadonlyArray<string> {
   const found = new Array<string>()
   for (const entry of readdirSync(directory, { withFileTypes: true })) {
     const full = join(directory, entry.name)
     if (entry.isDirectory()) {
-      found.push(...articleFilesOnDisk(full))
+      if (entry.name !== 'assets') {
+        found.push(...articleFilesOnDisk(full))
+      }
     } else if (entry.isFile() && entry.name.endsWith('.md')) {
       found.push(full)
     }
@@ -46,12 +48,20 @@ function articleFilesOnDisk(directory: string): ReadonlyArray<string> {
   return found
 }
 
-const filesOnDisk = articleFilesOnDisk(featuresDirectory)
+const filesOnDisk = articleFilesOnDisk(docsDirectory)
+
+function articleIdentity(file: string): string {
+  const path = relative(docsDirectory, file)
+    .split(sep)
+    .join('/')
+    .replace(/\.md$/, '')
+  return path.startsWith('features/')
+    ? path.slice('features/'.length)
+    : 'reference/' + path
+}
 
 const idsOnDisk = filesOnDisk
-  .map(file =>
-    relative(featuresDirectory, file).split(sep).join('/').replace(/\.md$/, '')
-  )
+  .map(articleIdentity)
   .sort((left, right) => left.localeCompare(right))
 
 /** The first level-one heading of a file, which is the article's title. */
@@ -59,14 +69,14 @@ function headingOf(file: string): string | null {
   for (const line of readFileSync(file, 'utf8').split(/\r?\n/)) {
     const match = /^#\s+(\S.*)$/.exec(line)
     if (match !== null) {
-      return match[1].trim()
+      return match[1].trim().replace(/`([^`]*)`/g, '$1')
     }
   }
   return null
 }
 
 describe('documentation bundle completeness', () => {
-  it('carries every article that exists under docs/features', () => {
+  it('carries every public Markdown article under docs', () => {
     const bundled = new Set(DocsBrowserArticles.map(article => article.id))
     const missing = idsOnDisk.filter(id => !bundled.has(id))
 
@@ -103,10 +113,7 @@ describe('documentation bundle completeness', () => {
     )
 
     for (const file of filesOnDisk) {
-      const id = relative(featuresDirectory, file)
-        .split(sep)
-        .join('/')
-        .replace(/\.md$/, '')
+      const id = articleIdentity(file)
       const heading = headingOf(file)
       if (heading === null) {
         continue
@@ -125,7 +132,9 @@ describe('documentation bundle completeness', () => {
     for (const article of DocsBrowserArticles) {
       assert.strictEqual(
         article.sourcePath,
-        `docs/features/${article.id}.md`,
+        article.id.startsWith('reference/')
+          ? `docs/${article.id.slice('reference/'.length)}.md`
+          : `docs/features/${article.id}.md`,
         `${article.id} records an unexpected source path`
       )
       assert.doesNotThrow(
@@ -291,8 +300,13 @@ describe('documentation bundle rendering readiness', () => {
             // or bold. A `*` beginning a list item is deliberately excluded —
             // consecutive list items are separate blocks and belong on
             // separate lines.
-            block.split('\n').filter(line => /^(?:[A-Za-z`[<]|\*\*)/.test(line))
-              .length > 1
+            block
+              .split('\n')
+              .filter(
+                line =>
+                  /^(?:[A-Za-z`[<]|\*\*)/.test(line) &&
+                  !/^<\/?(?:details|summary)\b/i.test(line)
+              ).length > 1
         )
     )
 

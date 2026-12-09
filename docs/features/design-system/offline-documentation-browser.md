@@ -1,6 +1,7 @@
 # Offline documentation browser
 
-Every feature article in `docs/features` ships inside the application. **Help →
+The public documentation under `docs`, including every feature article and the
+published wiki snapshot, ships inside the desktop application. **Help →
 Feature documentation** (or the command palette) opens a browser that lists all
 of them, searches their titles *and* their text, renders each one as formatted
 prose, and resolves links between articles in place — with no network access of
@@ -35,8 +36,8 @@ close a module cycle around a top-level `await` and hang.
 ## Behaviour
 
 **The article list** carries every bundled article, grouped by nothing and
-filtered by two controls: a category chip row derived from the real directories
-under `docs/features`, and a search field.
+filtered by a category row and a search field. Use **Wiki** for the paired wiki
+pages and published snapshot, and **Documentation reference** for other guides.
 
 **Search** covers article titles, their one-line descriptions, and their full
 body text. Plain text is the default and is matched case-insensitively; the
@@ -52,16 +53,16 @@ results.
 
 **Rendering** goes through the application's one shared Markdown renderer — the
 sandboxed iframe that already renders release notes, issue bodies and
-pull-request comments. The articles are local and trusted, but using the same
+pull-request comments. The articles are local. The offline iframe blocks network and file
+subresources, and the same
 isolated path means sanitisation, link interception and emoji resolution have
 one home rather than two.
 
-**Article-to-article links** land on the linked article inside the browser. A
-link to a repository path that is *not* a bundled article — a verification
-record, an asset, a page outside `docs/features` — says which path it pointed
-at. A link to a section of the article already open says which section. An
-ordinary web link opens in the user's browser, on their click, and says so. No
-click is ever swallowed.
+**Article-to-article links** resolve inside the reader, including known HTML
+routes, directory indexes, and hosted wiki routes. When the rendered article
+has the named section, a section link scrolls to it. Links to repository
+files outside the bundle name the missing path. Other web links open only
+on explicit request.
 
 **Selection and bulk actions.** Click opens an article; the check box, or
 Ctrl/Cmd+click, toggles selection; Shift+click selects a range. From the
@@ -108,7 +109,7 @@ link targets are stated exactly in every band.
 
 | Situation | Behaviour |
 | --------- | --------- |
-| An article is added and the bundle is not regenerated | The build fails. `app/test/unit/docs-browser-bundle-test.ts` walks `docs/features` on disk and names every article the bundle does not carry. |
+| An article is added and the bundle is not regenerated | Desktop compilation checks both generated modules against the public Markdown. Regenerate after adding or changing documentation. |
 | An article is deleted and the bundle is not regenerated | The same test names every bundled article with no file on disk. |
 | An article outlives its subject | `app/test/unit/docs-article-paths-test.ts` fails naming every repository path an article documents that is no longer in the tree. The bundle guard cannot catch this: an article whose whole subject was deleted bundles exactly as cleanly as one describing a live feature. |
 | A title is edited on disk only | The same test compares each article's first heading with its bundled title and names the mismatch. |
@@ -183,7 +184,7 @@ documentation**（或者命令面板）就開到一個瀏覽器，列晒全部�
 
 ## 行為
 
-清單載住全部內置文章，用兩個控制項篩：由 `docs/features` 真實資料夾生成嘅分類
+清單載住全部內置文章，包括功能指南、公開參考文件同已發佈 Wiki。用兩個控制項篩：分類
 chip 列，同埋一個搜尋欄。搜尋覆蓋標題、一句描述同成篇內文；預設係唔分大小寫嘅
 純文字，`.*` 掣可以轉做正則表達式，旁邊個掣會開共用嘅 MD3 正則建構器（貼住嗰個
 欄位）。由建構器套用 pattern 會同時開埋正則模式，唔係嘅話個欄位會照字面搵。所有
@@ -193,8 +194,8 @@ pattern 都行 RE2 轉接器，線性時間，唔會拖死 renderer；compile �
 Render 用 app 唯一嗰個共用 Markdown renderer（release notes、issue、PR 留言都係
 用佢），所以消毒、連結攔截同 emoji 解析得一個地方，唔會有第二套。
 
-文章之間嘅連結會喺 app 入面跳去嗰篇。如果個連結指去唔係內置文章嘅 repo 路徑，
-會講明係邊條路徑；指去而家呢篇某一段，會講明係邊一段；普通網址就用你部瀏覽器
+文章之間嘅連結會喺 app 入面跳去嗰篇，包括已收錄嘅 HTML 連結、分類索引同網上 Wiki 路線。如果個連結指去唔係內置文章嘅 repo 路徑，
+會講明係邊條路徑；如果文章有連結指定嘅段落，就會捲到嗰段；普通網址就用你部瀏覽器
 開，同時話你知。冇一次撳落去係石沉大海。
 
 揀選同批次動作：click 開文章，check box 或者 Ctrl/Cmd+click 揀，Shift+click 揀

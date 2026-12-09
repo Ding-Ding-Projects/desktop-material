@@ -48,7 +48,7 @@
     </g>
     <g transform="translate(410 462)">
       <rect x="-82" y="-70" width="164" height="140" rx="28" fill="#fff" stroke="#cbb1ff" stroke-width="3"/>
-      <text y="-18" font-size="38">🧹</text><text y="20" font-size="17" font-weight="700" fill="#372458">Clean filter</text><text y="46" font-size="14" fill="#69557f">object → pointer</text>
+      <path d="M-17 -49H17L5 -35V-24L-5 -20V-35Z" fill="#72528b"/><text y="20" font-size="17" font-weight="700" fill="#372458">Clean filter</text><text y="46" font-size="14" fill="#69557f">object → pointer</text>
     </g>
     <g transform="translate(670 462)">
       <rect x="-82" y="-70" width="164" height="140" rx="28" fill="#fff" stroke="#cbb1ff" stroke-width="3"/>

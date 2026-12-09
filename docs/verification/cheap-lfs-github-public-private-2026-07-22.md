@@ -4,12 +4,12 @@
 
 Cheap LFS passed live GitHub storage, fresh-clone history, and Desktop Material
 UI acceptance in both repository visibility modes while authenticated as
-`DingDingChae`. The two purpose-built repositories are retained for review:
+the configured account. The two purpose-built repositories are retained for review:
 
 - Public:
   [`DingDingChae/desktop-material-cheap-lfs-public-20260722-153308`](https://github.com/DingDingChae/desktop-material-cheap-lfs-public-20260722-153308),
   `main` commit `a7c90eff6a4d7963577125e3204a1b9af28da756`.
-- Private: `DingDingChae/desktop-material-cheap-lfs-private-20260722-153308`,
+- Private: the private verification repository,
   `main` commit `e56519d4742c63bb2c9f5f1e917de3fca7379fdd`.
 
 Both final commits are named **Re-pin payload through Cheap LFS UI** and are

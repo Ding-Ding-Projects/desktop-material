@@ -670,7 +670,7 @@ retained. No other non-default local or remote ref is in scope for removal.
 
 An external archive was created and verified before any removal decision. The
 archive is
-`<user-profile>/OneDrive/OakKayBackups/desktop-material/zips/desktop-material-20260918T183845Z.7z`.
+`desktop-material-20260918T183845Z.7z` in owner-controlled backup storage.
 It is 428,147,459 bytes, contains 8,922 files and 361 folders according to
 7-Zip, and `7z t` returned exit code 0. The archive input contained 6,210
 tracked paths and no non-ignored untracked paths. Git reported 49,709 ignored
@@ -4954,7 +4954,7 @@ Only `107bd91a003f490fa3d91cc642a7beaa350d2c35` is authoritative.
 
 The open-issue scan after that audit remains exactly #23, #80, #81, #82, #85,
 #87, #94, #95, and #96. Two #23 specialist frames still require read access to
-`DingDingChae/desktop-material-cheap-lfs-private-20260722-153308`. Both GitHub
+the private verification repository. Both GitHub
 API and non-prompting HTTPS checks under the active `codingmachineedge`
 identity return not-found. No substitute repository, historical frame, or
 mocked provenance will be represented as that private live acceptance.
@@ -7601,14 +7601,14 @@ stashes.
 ## 2026-07-22 live Cheap LFS public/private GitHub and UI acceptance
 
 Live Cheap LFS protocol, history, and Desktop Material UI acceptance completed
-through the configured `DingDingChae` account. Both purpose-built repositories
+through the configured account. Both purpose-built repositories
 are retained on pushed `main` commits:
 
 - Public:
   [`DingDingChae/desktop-material-cheap-lfs-public-20260722-153308`](https://github.com/DingDingChae/desktop-material-cheap-lfs-public-20260722-153308),
   commit `a7c90eff6a4d7963577125e3204a1b9af28da756`, release `358270369`,
   UI asset `486477022` (`payload-public-30e1495.bin`).
-- Private: `DingDingChae/desktop-material-cheap-lfs-private-20260722-153308`,
+- Private: the private verification repository,
   commit `e56519d4742c63bb2c9f5f1e917de3fca7379fdd`, release `358270368`,
   UI asset `486479377` (`payload-private-30e1495.bin`).
 
@@ -12037,7 +12037,7 @@ checkout was retained in the inventory until its ancestor proof completed,
 then removed as stale local state because its remote ref was already gone.
 
 Before removal, the verified external archive was written to the OneDrive
-backup series under `OakKayBackups/desktop-material/zips/`:
+backup series in owner-controlled storage:
 
 | Evidence | Value |
 | --- | --- |

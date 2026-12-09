@@ -126,7 +126,7 @@
 - The post-audit open set is exactly #23, #80, #81, #82, #85, #87, #94, #95,
   and #96.
 - The active `codingmachineedge` identity cannot read
-  `DingDingChae/desktop-material-cheap-lfs-private-20260722-153308`.
+  the private verification repository.
   `cheap-lfs-ui-acceptance.png` pins its retained pre-compression UI commit
   `e56519d4742c63bb2c9f5f1e917de3fca7379fdd`. No alternate repository or
   historical frame is accepted as a substitute.
@@ -325,7 +325,7 @@ run will record the exact blocker and will not misrepresent it as closed.
   the dirty index and working tree are the intentional in-progress integration
   of the two named task branches plus pre-push gate repairs.
 - Remote: `https://github.com/Ding-Ding-Projects/desktop-material.git`
-- Active GitHub account: `DingDingChae`
+- Verified the configured account.
 - Expected publication branch: `main`; force push is prohibited.
 - Expected UI state: the real freshly built Windows application shows the
   current-source auto-updater **Update ready** surface named by

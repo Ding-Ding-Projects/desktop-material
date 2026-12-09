@@ -3773,6 +3773,8 @@ export type TranslationKey =
   | 'docsBrowser.category.repositoryManagement'
   | 'docsBrowser.category.reviewAndDiff'
   | 'docsBrowser.category.root'
+  | 'docsBrowser.category.reference'
+  | 'docsBrowser.category.wiki'
   | 'docsBrowser.listLabel'
   | 'docsBrowser.articleLabel'
   | 'docsBrowser.sourcePath'
@@ -5817,7 +5819,8 @@ export type TranslationKey =
 /** Complete base catalog. Every missing locale entry falls back to this. */
 export const englishTranslations: Readonly<Record<TranslationKey, string>> = {
   'cloneRecovery.title': 'Clone recovery needs review',
-  'cloneRecovery.submodulesIncompleteTitle': 'Submodules could not be completed',
+  'cloneRecovery.submodulesIncompleteTitle':
+    'Submodules could not be completed',
   'cloneRecovery.submodulesIncompleteBody':
     'The parent checkout for {path} completed. Some submodules may be missing. You can retry submodule setup after resolving the issue.',
   'cloneRecovery.retry': 'Check recovery and retry',
@@ -10824,6 +10827,8 @@ export const englishTranslations: Readonly<Record<TranslationKey, string>> = {
   'docsBrowser.category.repositoryManagement': 'Repository management',
   'docsBrowser.category.reviewAndDiff': 'Review and diff',
   'docsBrowser.category.root': 'Overview',
+  'docsBrowser.category.reference': 'Documentation reference',
+  'docsBrowser.category.wiki': 'Wiki',
   'docsBrowser.listLabel': 'Feature articles',
   'docsBrowser.articleLabel': 'Documentation article: {title}',
   'docsBrowser.sourcePath': 'Source: {path}',
@@ -13351,7 +13356,8 @@ export const cantoneseTranslations: Readonly<
   'ci.stale': '資料舊咗',
   'startup.loading': '打開緊你嘅工作區…',
   'startup.buildProvenance': '版本 {version} · 原始碼更新時間 {updatedAt}',
-  'startup.buildProvenanceUnavailable': '版本 {version} · 未能取得原始碼更新時間',
+  'startup.buildProvenanceUnavailable':
+    '版本 {version} · 未能取得原始碼更新時間',
   'repositorySection.actions': '操作',
   'repositorySection.releases': '版本發布',
   'repositorySection.issues': '問題',
@@ -17796,6 +17802,8 @@ export const cantoneseTranslations: Readonly<
   'docsBrowser.category.repositoryManagement': '存放庫管理',
   'docsBrowser.category.reviewAndDiff': '審閱同 diff',
   'docsBrowser.category.root': '總覽',
+  'docsBrowser.category.reference': '文件參考',
+  'docsBrowser.category.wiki': '維基',
   'docsBrowser.listLabel': '功能文章',
   'docsBrowser.articleLabel': '說明書文章：{title}',
   'docsBrowser.sourcePath': '來源：{path}',

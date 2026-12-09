@@ -354,7 +354,7 @@
       h: 'features/design-system/offline-documentation-browser.html',
       s: 'features/design-system/offline-documentation-browser.md',
       c: 'features',
-      d: 'Every feature article in docs/features ships inside the application. Help → Feature documentation (or the command palette) opens a browser that lists all of them, searches…',
+      d: 'The public documentation under docs, including every feature article and the published wiki snapshot, ships inside the desktop application. Help → Feature documentation (or the…',
     },
     {
       t: 'Personal vocabulary',
@@ -1565,7 +1565,7 @@
       h: 'handoff/2026-07-24-session.html',
       s: 'handoff/2026-07-24-session.md',
       c: 'handoff',
-      d: 'Date: 2026-07-24. gh CLI is LOCKED to DingDingChae — do NOT gh auth switch and do not let Cheap LFS / push-fallback change it.',
+      d: 'Date: 2026-07-24. This run used a fixed authenticated account. The workflow and its fallback preserved that account selection.',
     },
     {
       t: 'Desktop Material — handoff',
@@ -1603,11 +1603,11 @@
       d: 'GitHub Desktop now provides support for Git Credential Manager (GCM), which makes the task of authenticating to GitLab repositories easy and secure. This feature can be enabled…',
     },
     {
-      t: 'Desktop Material — Integrations n nIntegrations cover how the app connects to external services, editors, shells, nand operating-system surfaces. Each document describes setup, authentication, nfailure modes, and what the user sees when the integration is active or broken. n n- Azure DevOps — authenticating through Git Credential Manager or PATs.',
+      t: 'Desktop Material — Integrations',
       h: 'integrations/',
       s: 'integrations/README.md',
       c: 'integrations',
-      d: '',
+      d: 'Integrations cover how the app connects to external services, editors, shells, and operating-system surfaces. Each document describes setup, authentication, failure modes, and…',
     },
     {
       t: 'Table of contents / 目錄',
@@ -2034,7 +2034,7 @@
       h: 'verification/cheap-lfs-github-public-private-2026-07-22.html',
       s: 'verification/cheap-lfs-github-public-private-2026-07-22.md',
       c: 'verification',
-      d: 'Cheap LFS passed live GitHub storage, fresh-clone history, and Desktop Material UI acceptance in both repository visibility modes while authenticated as DingDingChae. The two…',
+      d: 'Cheap LFS passed live GitHub storage, fresh-clone history, and Desktop Material UI acceptance in both repository visibility modes while authenticated as the configured account.…',
     },
     {
       t: 'Cheap LFS Pages headless cleanup ledger',
@@ -2107,7 +2107,7 @@
       d: 'Mode: publish',
     },
     {
-      t: 'Pre-Mat-Day archive, 2026-09-03',
+      t: 'Repository archive before cleanup, 2026-09-03',
       h: 'verification/cleanup-archive-20260903/',
       s: 'verification/cleanup-archive-20260903/README.md',
       c: 'verification',

@@ -12,7 +12,7 @@
 - Documentation allowlist: `README.md`, `ROADMAP.md`, `HANDOFF.md`, `docs/features/repository-management/release-backed-cheap-lfs.md`, `docs/wiki/User-Guide.md`, `site/index.html`
 - Validation: focused Cheap LFS key/UI/style/i18n/entry-point tests; CI regression test; TypeScript; project lint; exact-file Prettier; production build; hidden UI acceptance
 - Remote: `https://github.com/Ding-Ding-Projects/desktop-material.git`
-- Account: `DingDingChae`
+- Used the configured account.
 - Expected branch: `main`
 - Cleanup ledger: owned run root, exact headless desktop name, launch PID, and resolved HWND will be recorded before launch and removed only after the owned app/window is gone
 

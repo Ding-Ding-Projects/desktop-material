@@ -13,7 +13,7 @@ re-used older capture.
 | Harness | `.codex/verification/capture_gallery_cdp.js --canonical true --resilient true` |
 | Theme / language | light / english |
 | Fixture | disposable P0 fixture, fake GitHub provider |
-| Desktop | hidden `DMHuiShots2B`, CDP port 9456 |
+| Desktop | Isolated hidden desktop with a local DevTools connection |
 | Exit code | 0 |
 
 ## Result

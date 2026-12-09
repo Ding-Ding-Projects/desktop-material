@@ -5,7 +5,7 @@
  * browser reads.
  *
  * The app ships a full feature-documentation browser inside itself. It must
- * work with the network unplugged, so every article under `docs/features` is
+ * work with the network unplugged, so the public Markdown under `docs` is
  * baked into the build rather than fetched, and the browser imports the two
  * modules this script writes:
  *
@@ -62,10 +62,7 @@ import {
 
 const repositoryRoot = fileURLToPath(new URL('../', import.meta.url))
 
-export const DefaultFeaturesDirectory = resolve(
-  repositoryRoot,
-  'docs/features'
-)
+export const DefaultFeaturesDirectory = resolve(repositoryRoot, 'docs/features')
 
 export const DefaultBundlePath = resolve(
   repositoryRoot,
@@ -124,14 +121,18 @@ const AtomicLineExpression =
 const InlineHtmlExpression =
   /^\s{0,3}<\/?(?:kbd|code|b|i|em|strong|sub|sup|a|span|small|br)\b/i
 
+function isInlineMarkup(line) {
+  return InlineHtmlExpression.test(line) || /^\s{0,3}<https?:\/\//i.test(line)
+}
+
 /** Whether a line begins a block that must keep its own line. */
 function startsBlock(line) {
-  return BlockStartExpression.test(line) && !InlineHtmlExpression.test(line)
+  return BlockStartExpression.test(line) && !isInlineMarkup(line)
 }
 
 /** Whether a line refuses to have the following line folded into it. */
 function isAtomicLine(line) {
-  return AtomicLineExpression.test(line) && !InlineHtmlExpression.test(line)
+  return AtomicLineExpression.test(line) && !isInlineMarkup(line)
 }
 
 /** `![alt](src)` or `![alt](src "title")`, with alt text that may wrap. */
@@ -351,21 +352,31 @@ export function categoryLabel(name) {
 
 /** Projects one bundle record per feature article, ordered by article id. */
 export function collectArticles(featuresDirectory = DefaultFeaturesDirectory) {
+  const defaultTree = featuresDirectory === DefaultFeaturesDirectory
+  const articleRoot = defaultTree
+    ? resolve(featuresDirectory, '..')
+    : featuresDirectory
   const articles = []
-
-  for (const file of walkMarkdown(featuresDirectory)) {
-    const relativePath = relative(featuresDirectory, file)
-      .split(sep)
-      .join('/')
-    const id = relativePath.replace(/\.md$/, '')
-    const sourcePath = `${FeaturesRoot}/${relativePath}`
+  for (const file of walkMarkdown(articleRoot)) {
+    const relativePath = relative(articleRoot, file).split(sep).join('/')
+    const sourcePath = defaultTree
+      ? 'docs/' + relativePath
+      : FeaturesRoot + '/' + relativePath
+    const feature = sourcePath.startsWith(FeaturesRoot + '/')
+    const articlePath = feature
+      ? sourcePath.slice(FeaturesRoot.length + 1)
+      : sourcePath.slice('docs/'.length)
+    const slug = articlePath.replace(/\.md$/, '')
+    const id = feature ? slug : 'reference/' + slug
     const raw = readFileSync(file, 'utf8')
     const lines = raw.split(/\r?\n/)
     const headingIndex = findHeadingIndex(lines)
-
+    const referenceCategory = articlePath.startsWith('wiki/')
+      ? 'wiki'
+      : 'reference'
     articles.push({
       id,
-      category: categoryOf(id),
+      category: feature ? categoryOf(id) : referenceCategory,
       title: titleFor(lines, relativePath),
       description: describeDocument(lines, headingIndex),
       sourcePath,
@@ -402,7 +413,7 @@ const GeneratedHeader = (name, command) => `/**
  */`
 
 /** Renders the full-article bundle module, before Prettier formatting. */
-export function renderBundleModule(articles) {
+export function renderBundleModule(articles, publishedWikiPaths = []) {
   const body = articles
     .map(
       article => `  {
@@ -417,7 +428,7 @@ export function renderBundleModule(articles) {
     .join(',\n')
 
   return `${GeneratedHeader(
-    'Every feature article, bundled for the in-app documentation browser.',
+    'Public documentation and wiki articles for the offline browser.',
     'yarn generate-docs-browser-bundle'
   )}
 
@@ -427,6 +438,9 @@ import { IDocsBrowserArticle } from './docs-browser-types'
 export const DocsBrowserArticles: ReadonlyArray<IDocsBrowserArticle> = [
 ${body},
 ]
+
+/** Published GitHub Wiki slugs and their bundled source paths. */
+export const DocsBrowserWikiPaths: ReadonlyArray<readonly [string, string]> = ${JSON.stringify(publishedWikiPaths)}
 `
 }
 
@@ -455,7 +469,7 @@ export function renderIndexModule(articles, categories) {
     .join(',\n')
 
   return `${GeneratedHeader(
-    'Feature-article titles, without their bodies.',
+    'Offline documentation titles, without their bodies.',
     'yarn generate-docs-browser-bundle'
   )}
 
@@ -486,6 +500,29 @@ export const DocsBrowserArticleCount = ${articles.length}
 `
 }
 
+/** Map each published wiki route to the matching offline document. */
+function collectPublishedWikiPaths(featuresDirectory, articles) {
+  if (featuresDirectory !== DefaultFeaturesDirectory) {
+    return []
+  }
+  const { entries } = JSON.parse(
+    readFileSync(
+      resolve(featuresDirectory, '../wiki/published/source-inventory.json'),
+      'utf8'
+    )
+  )
+  const sources = new Set(articles.map(article => article.sourcePath))
+  return entries.map(entry => {
+    if (!sources.has(entry.path)) {
+      throw new Error(
+        'Published wiki article is missing from the offline bundle: ' +
+          entry.path
+      )
+    }
+    return [entry.source.replace(/\.md$/i, ''), entry.path]
+  })
+}
+
 /** Builds both modules exactly as they should appear on disk. */
 export async function buildDocsBrowserBundle({
   featuresDirectory = DefaultFeaturesDirectory,
@@ -494,6 +531,7 @@ export async function buildDocsBrowserBundle({
 } = {}) {
   const articles = collectArticles(featuresDirectory)
   const categories = collectCategories(articles)
+  const wikiPaths = collectPublishedWikiPaths(featuresDirectory, articles)
 
   const bundleOptions = (await prettier.resolveConfig(bundlePath)) ?? {}
   const indexOptions = (await prettier.resolveConfig(indexPath)) ?? {}
@@ -501,12 +539,15 @@ export async function buildDocsBrowserBundle({
   return {
     articles,
     categories,
-    bundleSource: await prettier.format(renderBundleModule(articles), {
-      ...bundleOptions,
-      filepath: bundlePath,
-      // The generator always emits LF; Git applies the checkout's own endings.
-      endOfLine: 'lf',
-    }),
+    bundleSource: await prettier.format(
+      renderBundleModule(articles, wikiPaths),
+      {
+        ...bundleOptions,
+        filepath: bundlePath,
+        // The generator always emits LF; Git applies the checkout's own endings.
+        endOfLine: 'lf',
+      }
+    ),
     indexSource: await prettier.format(
       renderIndexModule(articles, categories),
       {
@@ -536,6 +577,25 @@ export async function generateDocsBrowserBundle({
 
 if (
   process.argv[1] !== undefined &&
+  import.meta.url === pathToFileURL(resolve(process.argv[1])).href &&
+  process.argv[2] === '--check'
+) {
+  const { bundleSource, indexSource } = await buildDocsBrowserBundle()
+  const stale = [
+    [DefaultBundlePath, bundleSource],
+    [DefaultIndexPath, indexSource],
+  ].filter(
+    ([file, expected]) =>
+      readFileSync(file, 'utf8').replace(/\r\n/g, '\n') !== expected
+  )
+  if (stale.length) {
+    throw new Error(
+      'Offline documentation is stale. Run yarn generate-docs-browser-bundle. ' +
+        stale.map(([file]) => relative(repositoryRoot, file)).join(', ')
+    )
+  }
+} else if (
+  process.argv[1] !== undefined &&
   import.meta.url === pathToFileURL(resolve(process.argv[1])).href
 ) {
   const { articles, categories, bundlePath, indexPath } =
@@ -547,7 +607,7 @@ if (
     })
 
   console.log(
-    `Bundled ${articles.length} feature articles into ${bundlePath}\n` +
+    `Bundled ${articles.length} documentation articles into ${bundlePath}\n` +
       categories
         .map(category => `  ${category.name}: ${category.count}`)
         .join('\n') +

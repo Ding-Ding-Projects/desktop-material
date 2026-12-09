@@ -103,6 +103,11 @@ function validSurfaceReceipt(scenario) {
   }
 }
 
+const PrivateFixture = Object.freeze({
+  originIdentity: 'fixture-owner/private-acceptance',
+  commit: '1'.repeat(40),
+})
+
 function validRepositoryStateProof(
   scenario,
   repositoryFilesystemIdentitySha256 = '4'.repeat(64)
@@ -110,15 +115,14 @@ function validRepositoryStateProof(
   const specification = verifier.ScenarioSpecifications[scenario]
   const workflowValue = scenario === 'cloud-compression' ? true : null
   const originIdentity =
-    specification.publicIdentity ??
-    'DingDingChae/desktop-material-cheap-lfs-private-20260722-153308'
+    specification.publicIdentity ?? PrivateFixture.originIdentity
   const proof = {
     worktreeClean: true,
     expectedCommitMatched: true,
     originTrackingTipMatched: true,
     repositoryFilesystemIdentitySha256,
     originIdentityMatched: true,
-    expectedCommit: specification.expectedCommit,
+    expectedCommit: specification.expectedCommit ?? PrivateFixture.commit,
     expectedOriginIdentitySha256: crypto
       .createHash('sha256')
       .update(originIdentity.toLowerCase())
@@ -143,7 +147,8 @@ function validFinalReceipt(scenario) {
       repositoryState,
       { ...repositoryState },
       { ...repositoryState },
-      scenario
+      scenario,
+      PrivateFixture
     ),
     capture: {
       outputFile: specification.outputFile,
@@ -195,7 +200,7 @@ test('three live gallery scenarios pin exact filenames, pixels, and presentation
       pointerCount: 1,
       expectedPath: 'payload-private.bin',
       publicIdentity: null,
-      expectedCommit: 'e56519d4742c63bb2c9f5f1e917de3fca7379fdd',
+      expectedCommit: null,
     },
     'ui-acceptance': {
       outputFile: 'cheap-lfs-ui-acceptance.png',
@@ -208,7 +213,7 @@ test('three live gallery scenarios pin exact filenames, pixels, and presentation
       pointerCount: 1,
       expectedPath: 'payload-private.bin',
       publicIdentity: null,
-      expectedCommit: 'e56519d4742c63bb2c9f5f1e917de3fca7379fdd',
+      expectedCommit: null,
     },
   })
 })
@@ -276,7 +281,7 @@ test('fresh-clone provenance binds both public and private reviewed origins', ()
   )
   for (const contract of [
     'codingmachineedge/bambu-build',
-    'DingDingChae/desktop-material-cheap-lfs-private-20260722-153308',
+    'fixtureForScenario(options.scenario, options.privateFixture)',
     'validateFreshClonePreparation',
     'preparation.originMatched === true',
     'preparation.freshCloneReflogValidated === true',
@@ -297,7 +302,8 @@ test('filesystem gates use identity and require a one-entry clone reflog', () =>
     'reflog.length === 1',
     'clone: from',
     'normalizedGitHubOriginIdentity(origin)',
-    'PrivateAcceptanceOriginIdentity',
+    'fixtureForScenario',
+    'readPrivateFixture',
     "'status', '--porcelain=v1', '-z', '--untracked-files=all'",
     'GIT_OPTIONAL_LOCKS',
     'GIT_CONFIG_NOSYSTEM',
@@ -553,8 +559,7 @@ test('cloud repository proof rejects every workflow surface and unstable Git sta
   const expected = '1'.repeat(40)
   const clean = {
     repositoryFilesystemIdentitySha256: '5'.repeat(64),
-    originIdentity:
-      'dingdingchae/desktop-material-cheap-lfs-private-20260722-153308',
+    originIdentity: PrivateFixture.originIdentity,
     status: '',
     branch: 'main',
     upstream: 'origin/main',
@@ -571,7 +576,8 @@ test('cloud repository proof rejects every workflow surface and unstable Git sta
   const proof = verifier.validateCloudRepositoryStateProof(
     state,
     expected,
-    'Cloud fixture'
+    'Cloud fixture',
+    PrivateFixture.originIdentity
   )
   assert.deepEqual(
     {
@@ -621,7 +627,8 @@ test('cloud repository proof rejects every workflow surface and unstable Git sta
         verifier.validateCloudRepositoryStateProof(
           { ...state, [field]: value },
           expected,
-          'Cloud fixture'
+          'Cloud fixture',
+          PrivateFixture.originIdentity
         ),
       message
     )
@@ -639,7 +646,8 @@ test('cloud repository proof rejects every workflow surface and unstable Git sta
         verifier.validateCloudRepositoryStateProof(
           { ...state, workingTreeWorkflowKind: kind },
           expected,
-          'Cloud fixture'
+          'Cloud fixture',
+          PrivateFixture.originIdentity
         ),
       /must not contain the cloud workflow in the working tree/
     )
@@ -652,7 +660,8 @@ test('cloud repository proof rejects every workflow surface and unstable Git sta
           after: { ...clean, status: '?? transient.bin' },
         },
         expected,
-        'Cloud fixture'
+        'Cloud fixture',
+        PrivateFixture.originIdentity
       ),
     /no staged, unstaged, or untracked/
   )
@@ -664,7 +673,8 @@ test('cloud repository proof rejects every workflow surface and unstable Git sta
           after: { ...clean, head: '2'.repeat(40) },
         },
         expected,
-        'Cloud fixture'
+        'Cloud fixture',
+        PrivateFixture.originIdentity
       ),
     /HEAD does not match/
   )
@@ -679,7 +689,8 @@ test('cloud repository proof rejects every workflow surface and unstable Git sta
           },
         },
         expected,
-        'Cloud fixture'
+        'Cloud fixture',
+        PrivateFixture.originIdentity
       ),
     /Git state changed during the read-only provenance fence/
   )
@@ -875,7 +886,8 @@ test('repository capture proof rejects fingerprint drift and cloud gate drift', 
         proof,
         { ...proof },
         { ...proof },
-        scenario
+        scenario,
+        PrivateFixture
       )
     )
   }
@@ -890,7 +902,8 @@ test('repository capture proof rejects fingerprint drift and cloud gate drift', 
         cloud,
         { ...cloud },
         replacedRepository,
-        'cloud-compression'
+        'cloud-compression',
+        PrivateFixture
       ),
     /Repository state changed while capturing/
   )
@@ -905,7 +918,8 @@ test('repository capture proof rejects fingerprint drift and cloud gate drift', 
           cloud,
           { ...cloud, [field]: false },
           { ...cloud },
-          'cloud-compression'
+          'cloud-compression',
+          PrivateFixture
         ),
       /repository capture proof is invalid/
     )
@@ -922,7 +936,8 @@ test('repository capture proof rejects fingerprint drift and cloud gate drift', 
         wrongCommit,
         wrongCommit,
         wrongCommit,
-        'cloud-compression'
+        'cloud-compression',
+        PrivateFixture
       ),
     /repository capture proof is invalid/
   )

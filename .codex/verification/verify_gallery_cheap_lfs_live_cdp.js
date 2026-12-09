@@ -41,9 +41,6 @@ const WebSocket = require('ws')
 
 const SurfaceReceiptSchema = 'desktop-material/gallery-cheap-lfs-live/v2'
 const PointerVersion = 'desktop-material/cheap-lfs/v1'
-const PrivateAcceptanceOriginIdentity =
-  'DingDingChae/desktop-material-cheap-lfs-private-20260722-153308'
-const PrivateAcceptanceCommit = 'e56519d4742c63bb2c9f5f1e917de3fca7379fdd'
 const CloudCompressionWorkflowPath =
   '.github/workflows/cheap-lfs-cloud-compression.yml'
 
@@ -72,7 +69,7 @@ const ScenarioSpecifications = Object.freeze({
     pointerCount: 1,
     expectedPath: 'payload-private.bin',
     publicIdentity: null,
-    expectedCommit: PrivateAcceptanceCommit,
+    expectedCommit: null,
   }),
   'ui-acceptance': Object.freeze({
     outputFile: 'cheap-lfs-ui-acceptance.png',
@@ -85,7 +82,7 @@ const ScenarioSpecifications = Object.freeze({
     pointerCount: 1,
     expectedPath: 'payload-private.bin',
     publicIdentity: null,
-    expectedCommit: PrivateAcceptanceCommit,
+    expectedCommit: null,
   }),
 })
 
@@ -120,14 +117,64 @@ function sha256Text(value) {
   return crypto.createHash('sha256').update(value).digest('hex')
 }
 
-function expectedOriginIdentityForScenario(scenario) {
+function fixtureForScenario(scenario, privateFixture) {
   const specification = ScenarioSpecifications[scenario]
   if (specification === undefined) {
     fail(`Unknown Cheap LFS gallery scenario ${scenario}.`)
   }
-  return (
-    specification.publicIdentity ?? PrivateAcceptanceOriginIdentity
-  ).toLowerCase()
+  if (specification.publicIdentity !== null) {
+    return {
+      originIdentity: specification.publicIdentity.toLowerCase(),
+      commit: specification.expectedCommit,
+    }
+  }
+  if (!privateFixture) {
+    fail(
+      'Private scenarios require an explicit owner-provided fixture on standard input.'
+    )
+  }
+  return privateFixture
+}
+
+function readPrivateFixture() {
+  if (process.stdin.isTTY) {
+    fail('Provide the private fixture JSON through redirected standard input.')
+  }
+  const buffer = Buffer.alloc(513)
+  let length = 0
+  let fixture
+  try {
+    while (length < buffer.length) {
+      const count = fs.readSync(0, buffer, length, buffer.length - length, null)
+      if (count === 0) {
+        break
+      }
+      length += count
+    }
+    if (length < buffer.length) {
+      fixture = JSON.parse(
+        new TextDecoder('utf-8', { fatal: true }).decode(buffer.subarray(0, length))
+      )
+    }
+  } catch {
+    fail('Could not read the private fixture JSON.')
+  }
+  if (
+    !sameKeys(fixture, ['originIdentity', 'commit']) ||
+    typeof fixture.originIdentity !== 'string' ||
+    !/^[a-z0-9][a-z0-9-]{0,38}\/[a-z0-9._-]{1,100}$/i.test(fixture.originIdentity) ||
+    /\/(?:\.|\.\.)$/.test(fixture.originIdentity) ||
+    typeof fixture.commit !== 'string' ||
+    !/^[a-f0-9]{40}$/i.test(fixture.commit)
+  ) {
+    fail(
+      'Private fixture JSON must contain only a GitHub owner/repository identity and a full commit ID.'
+    )
+  }
+  return {
+    originIdentity: fixture.originIdentity.toLowerCase(),
+    commit: fixture.commit.toLowerCase(),
+  }
 }
 
 function parseArguments(argv) {
@@ -648,11 +695,16 @@ function validateRepositoryStateProof(
   }
 }
 
-function validateCloudRepositoryStateProof(state, expectedCommit, label) {
+function validateCloudRepositoryStateProof(
+  state,
+  expectedCommit,
+  label,
+  expectedOriginIdentity
+) {
   return validateRepositoryStateProof(
     state,
     expectedCommit,
-    PrivateAcceptanceOriginIdentity,
+    expectedOriginIdentity,
     label,
     true
   )
@@ -818,22 +870,20 @@ function validateOwnedPaths(options) {
     fail('Capture and receipt must be different files.')
   }
 
-  const expectedOriginIdentity =
-    options.scenario === 'bambu-build-live'
-      ? options.specification.publicIdentity
-      : PrivateAcceptanceOriginIdentity
+  const { originIdentity: expectedOriginIdentity, commit: expectedCommit } =
+    fixtureForScenario(options.scenario, options.privateFixture)
   const preparation = validateFreshClonePreparation(
     repositoryPath,
     gitDirectory,
     expectedOriginIdentity,
-    options.specification.expectedCommit,
+    expectedCommit,
     options.scenario === 'bambu-build-live'
       ? 'Bambu'
       : 'Private Cheap LFS acceptance'
   )
   const repositoryStateProof = readRepositoryStateProof(
     repositoryPath,
-    options.specification.expectedCommit,
+    expectedCommit,
     expectedOriginIdentity,
     options.scenario === 'bambu-build-live'
       ? 'Bambu'
@@ -863,7 +913,8 @@ function validateRepositoryCaptureProof(
   initial,
   postRender,
   postCapture,
-  scenario
+  scenario,
+  privateFixture
 ) {
   const cloud = scenario === 'cloud-compression'
   const expectedWorkflowValue = cloud ? true : null
@@ -871,10 +922,9 @@ function validateRepositoryCaptureProof(
   if (specification === undefined) {
     fail(`Unknown Cheap LFS gallery scenario ${scenario}.`)
   }
-  const expectedCommit = specification.expectedCommit.toLowerCase()
-  const expectedOriginIdentitySha256 = sha256Text(
-    expectedOriginIdentityForScenario(scenario)
-  )
+  const fixture = fixtureForScenario(scenario, privateFixture)
+  const expectedCommit = fixture.commit
+  const expectedOriginIdentitySha256 = sha256Text(fixture.originIdentity)
   const expectedKeys = [
     'worktreeClean',
     'expectedCommitMatched',
@@ -920,22 +970,30 @@ function validateRepositoryCaptureProof(
   if (new Set(fingerprints).size !== 1) {
     fail(`Repository state changed while capturing ${scenario}.`)
   }
+  const privateScenario = specification.publicIdentity === null
+  const receiptFingerprint = privateScenario
+    ? computeRepositoryStateFingerprintSha256({
+        ...initial,
+        expectedCommit: null,
+        expectedOriginIdentitySha256: null,
+      })
+    : fingerprints[0]
   return {
     postRenderStateRevalidated: true,
     postCaptureStateRevalidated: true,
     repositoryStateStableAfterRender: true,
     repositoryStateStableAcrossCapture: true,
     originIdentityMatched: true,
-    expectedCommit,
-    expectedOriginIdentitySha256,
+    expectedCommit: privateScenario ? null : expectedCommit,
+    expectedOriginIdentitySha256: privateScenario ? null : expectedOriginIdentitySha256,
     repositoryFilesystemIdentitySha256:
       initial.repositoryFilesystemIdentitySha256,
     committedCloudWorkflowAbsent: expectedWorkflowValue,
     indexCloudWorkflowAbsent: expectedWorkflowValue,
     workingTreeCloudWorkflowAbsent: expectedWorkflowValue,
-    initialFingerprintSha256: fingerprints[0],
-    postRenderFingerprintSha256: fingerprints[1],
-    postCaptureFingerprintSha256: fingerprints[2],
+    initialFingerprintSha256: receiptFingerprint,
+    postRenderFingerprintSha256: receiptFingerprint,
+    postCaptureFingerprintSha256: receiptFingerprint,
   }
 }
 
@@ -945,10 +1003,10 @@ function validateRepositoryCaptureReceipt(receipt, scenario) {
   if (specification === undefined) {
     fail(`Unknown Cheap LFS gallery scenario ${scenario}.`)
   }
-  const expectedCommit = specification.expectedCommit.toLowerCase()
-  const expectedOriginIdentitySha256 = sha256Text(
-    expectedOriginIdentityForScenario(scenario)
-  )
+  const expectedCommit = specification.expectedCommit
+  const expectedOriginIdentitySha256 = specification.publicIdentity === null
+    ? null
+    : sha256Text(specification.publicIdentity.toLowerCase())
   if (
     !sameKeys(receipt, [
       'postRenderStateRevalidated',
@@ -1363,7 +1421,7 @@ async function validateSelectedRepository(options, repositoryPath) {
         expectedIdentity.toLowerCase()) ||
     (expectedIdentity === null && receipt.publicIdentity !== null)
   ) {
-    fail(`Caller-selected repository gate failed: ${JSON.stringify(receipt)}`)
+    fail('Caller-selected repository did not match the required path, visibility, or identity.')
   }
   return receipt
 }
@@ -1774,6 +1832,12 @@ function inspectionExpression(options, repositoryGate, preparation) {
       .flatMap(row => [...row.querySelectorAll('button')])
       .filter(button => normalizedText(button) === 'Materialize')
     const gitHub = repository.gitHubRepository
+    const privateIdentityVisible =
+      gitHub?.isPrivate === true &&
+      typeof gitHub.fullName === 'string' &&
+      [gitHub.fullName, gitHub.fullName.split('/')[1]]
+        .filter(Boolean)
+        .some(value => privacyCorpus.toLowerCase().includes(value.toLowerCase()))
     const visibility =
       gitHub?.isPrivate === true
         ? 'private'
@@ -1909,7 +1973,8 @@ function inspectionExpression(options, repositoryGate, preparation) {
         root.scrollWidth <= root.clientWidth + 1,
       noPrivatePathOrCredentialOutput:
         !privateOutput.test(privacyCorpus) &&
-        !credentialOutput.test(privacyCorpus),
+        !credentialOutput.test(privacyCorpus) &&
+        !privateIdentityVisible,
       reducedMotionHonored:
         matchMedia('(prefers-reduced-motion: reduce)').matches,
     }
@@ -2529,6 +2594,11 @@ function discardUnreceiptedCapture(capturePath, ownership) {
 
 async function main() {
   const options = parseArguments(process.argv.slice(2))
+  if (options.specification.publicIdentity === null) {
+    options.privateFixture = readPrivateFixture()
+  }
+  const { originIdentity: expectedOriginIdentity, commit: expectedCommit } =
+    fixtureForScenario(options.scenario, options.privateFixture)
   const owned = validateOwnedPaths(options)
   const webSocketURL = await rendererWebSocketURL(options.port)
   client = new CDPClient(webSocketURL)
@@ -2554,12 +2624,9 @@ async function main() {
       options.scenario === 'bambu-build-live'
         ? 'Bambu'
         : 'Private Cheap LFS acceptance'
-    const expectedOriginIdentity = expectedOriginIdentityForScenario(
-      options.scenario
-    )
     const postRenderRepositoryState = readRepositoryStateProof(
       owned.repositoryPath,
-      options.specification.expectedCommit,
+      expectedCommit,
       expectedOriginIdentity,
       repositoryLabel,
       options.scenario === 'cloud-compression'
@@ -2571,7 +2638,7 @@ async function main() {
       captureOwnership = captured.captureOwnership
       const postCaptureRepositoryState = readRepositoryStateProof(
         owned.repositoryPath,
-        options.specification.expectedCommit,
+        expectedCommit,
         expectedOriginIdentity,
         repositoryLabel,
         options.scenario === 'cloud-compression'
@@ -2580,7 +2647,8 @@ async function main() {
         owned.repositoryStateProof,
         postRenderRepositoryState,
         postCaptureRepositoryState,
-        options.scenario
+        options.scenario,
+        options.privateFixture
       )
       const receipt = validateFinalReceipt({
         ...surface,

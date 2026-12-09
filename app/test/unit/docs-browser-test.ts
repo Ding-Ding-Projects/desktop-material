@@ -159,6 +159,43 @@ describe('documentation link resolution', () => {
     )
   })
 
+  it('opens published wiki and rendered documentation routes offline', () => {
+    const routes = [
+      [
+        DocsBrowserLinkOrigin + '/docs/wiki/published/index.html',
+        'docs/wiki/published/README.md',
+      ],
+      [
+        'https://github.com/Ding-Ding-Projects/desktop-material/wiki/README',
+        'docs/wiki/published/Source-README.md',
+      ],
+      [
+        'https://ding-ding-projects.github.io/desktop-material/docs/installation.html',
+        'docs/installation.md',
+      ],
+      [
+        'https://github.com/Ding-Ding-Projects/desktop-material/blob/main/docs/wiki/published/Home.md',
+        'docs/wiki/published/Home.md',
+      ],
+    ]
+    for (const [href, expected] of routes) {
+      const target = resolveDocsBrowserLink(href)
+      assert.strictEqual(
+        target.kind === 'article' ? target.article.sourcePath : target.kind,
+        expected
+      )
+    }
+  })
+
+  it('reports malformed encoded paths and fragments without throwing', () => {
+    for (const suffix of ['/docs/%ZZ', '/docs/README.md#%ZZ']) {
+      assert.strictEqual(
+        resolveDocsBrowserLink(DocsBrowserLinkOrigin + suffix).kind,
+        'unreadable'
+      )
+    }
+  })
+
   it('reports a repository path that is not a bundled article', () => {
     const target = resolveDocsBrowserLink(
       `${DocsBrowserLinkOrigin}/docs/verification/some-run/run-manifest.md`

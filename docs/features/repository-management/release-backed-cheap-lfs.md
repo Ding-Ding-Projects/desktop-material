@@ -1707,7 +1707,7 @@ product boundary.
 ### Live GitHub and Desktop Material UI acceptance — 2026-07-22
 
 Live acceptance used one retained public repository and one retained private
-repository on the authenticated `DingDingChae` account. The production app
+repository using the configured account. The production app
 materialized and re-pinned deterministic 1,048,576-byte payloads through the
 Large files panel and native Windows picker. The resulting five-line pointers
 are pushed on each repository's `main` branch at public commit

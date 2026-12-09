@@ -1,4 +1,4 @@
-# Pre-Mat-Day archive, 2026-09-03
+# Repository archive before cleanup, 2026-09-03
 
 The shared instructions require a verified archive of the whole repository before
 any cleanup deletion begins. This records the one taken for the 2026-09-03
@@ -8,7 +8,7 @@ integrate-and-clean pass.
 
 | Fact | Value |
 | --- | --- |
-| Path | `%OneDrive%\OakKayBackups\desktop-material\zips\desktop-material-20260903T190822Z.7z` |
+| Archive | `desktop-material-20260903T190822Z.7z` in owner-controlled backup storage |
 | Compressed | 765,663,471 bytes |
 | Uncompressed | 1,062,168,134 bytes |
 | Entries | 24,491 files in 808 folders |

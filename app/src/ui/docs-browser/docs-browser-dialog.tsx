@@ -115,6 +115,7 @@ interface IDocsBrowserDialogState {
   readonly category: string | null
   /** The article on screen. */
   readonly currentId: string | null
+  readonly section: string | null
   /** The multi-selected articles, by id. */
   readonly selected: ReadonlySet<string>
   /** The row the listbox's `aria-activedescendant` points at. */
@@ -132,6 +133,7 @@ export class DocsBrowserDialog extends React.Component<
   private readonly titleId = createUniqueId('docs-browser-title')
   private readonly hintId = createUniqueId('docs-browser-hint')
   private readonly listId = createUniqueId('docs-browser-list')
+  private readonly markdownRef = React.createRef<SandboxedMarkdown>()
   private readonly panelRef = React.createRef<HTMLDivElement>()
   private readonly listRef = React.createRef<HTMLUListElement>()
   private openerElement: Element | null = null
@@ -152,6 +154,7 @@ export class DocsBrowserDialog extends React.Component<
       builderOpen: false,
       category: null,
       currentId: opening === null ? null : opening.id,
+      section: null,
       selected: new Set<string>(),
       activeIndex: 0,
       anchorIndex: 0,
@@ -250,6 +253,10 @@ export class DocsBrowserDialog extends React.Component<
         return this.text('docsBrowser.category.repositoryManagement')
       case 'review-and-diff':
         return this.text('docsBrowser.category.reviewAndDiff')
+      case 'reference':
+        return this.text('docsBrowser.category.reference')
+      case 'wiki':
+        return this.text('docsBrowser.category.wiki')
       case 'root':
         return this.text('docsBrowser.category.root')
       default: {
@@ -311,7 +318,12 @@ export class DocsBrowserDialog extends React.Component<
   }
 
   private openArticle(id: string, index: number) {
-    this.setState({ currentId: id, activeIndex: index, anchorIndex: index })
+    this.setState({
+      currentId: id,
+      section: null,
+      activeIndex: index,
+      anchorIndex: index,
+    })
   }
 
   private toggleSelection(id: string, index: number) {
@@ -445,8 +457,12 @@ export class DocsBrowserDialog extends React.Component<
     switch (target.kind) {
       case 'article': {
         if (target.article.id === this.state.currentId) {
-          // Already here. The renderer cancels in-document jumps, so say what
-          // the link pointed at rather than appearing to ignore the click.
+          if (
+            target.fragment !== null &&
+            this.markdownRef.current?.scrollToSection(target.fragment)
+          ) {
+            return
+          }
           notify(
             this.text('docsBrowser.linkSection', {
               section: target.fragment ?? target.article.title,
@@ -460,6 +476,7 @@ export class DocsBrowserDialog extends React.Component<
         )
         this.setState({
           currentId: target.article.id,
+          section: target.fragment,
           activeIndex: index >= 0 ? index : this.state.activeIndex,
           anchorIndex: index >= 0 ? index : this.state.anchorIndex,
         })
@@ -668,6 +685,9 @@ export class DocsBrowserDialog extends React.Component<
         </div>
         <div className="docs-browser-article__body">
           <SandboxedMarkdown
+            ref={this.markdownRef}
+            offline
+            section={this.state.section}
             markdown={article.markdown}
             emoji={this.props.emoji}
             underlineLinks={this.props.underlineLinks}

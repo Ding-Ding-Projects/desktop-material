@@ -14,7 +14,7 @@
 - Working branch: `codex/bug-hunt-20260728`
 - Expected publication branch: `main`
 - Remote: `https://github.com/Ding-Ding-Projects/desktop-material.git`
-- Repository-affine GitHub account: `DingDingChae`
+- Used the configured repository-specific account.
 - Started: `2026-07-28 23:17:46 -04:00`
 - Force push: prohibited
 
