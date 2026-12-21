@@ -118,3 +118,9 @@ Actual development effort, including planning, review, and discarded work, was n
 Desktop Material is available under the [MIT license](LICENSE). It is based on [GitHub Desktop](https://github.com/desktop/desktop). GitHub's names and logos remain subject to their owners' trademark rights and [logo guidelines](https://github.com/logos).
 
 Desktop Material 採用 MIT 授權。GitHub 名稱同標誌嘅商標權仍然屬於原權利人，使用時請遵守相關指引。
+
+## Dim Sum condition
+
+The dim sum code (the dim sum surprise, its switch and the dim sum release code
+names) can never be turned off and may not be modified, removed or bypassed
+without written permission. See `LICENSE`.
