@@ -496,7 +496,8 @@ function buildMutations(
   }
 
   for (const update of plan.updates) {
-    if (update.originalName === null) {
+    const isNewRemote = update.originalName === null
+    if (isNewRemote) {
       mutations.push({ args: ['remote', 'add', update.name, update.fetchUrl!] })
     } else if (update.fetchUrl !== undefined) {
       mutations.push({
@@ -504,7 +505,13 @@ function buildMutations(
       })
     }
 
-    if (update.pushUrl !== undefined) {
+    // `git remote add` already produces these defaults. Issuing cleanup
+    // mutations for a newly added remote makes `symbolic-ref --delete` fail
+    // with exit code 128 because the fresh remote has no tracking HEAD yet.
+    if (
+      update.pushUrl !== undefined &&
+      !(isNewRemote && update.pushUrl === null)
+    ) {
       const key = `remote.${update.name}.pushurl`
       mutations.push(
         update.pushUrl === null
@@ -518,7 +525,10 @@ function buildMutations(
       )
     }
 
-    if (update.prune !== undefined) {
+    if (
+      update.prune !== undefined &&
+      !(isNewRemote && update.prune === 'inherit')
+    ) {
       const key = `remote.${update.name}.prune`
       mutations.push(
         update.prune === 'inherit'
@@ -537,7 +547,10 @@ function buildMutations(
       )
     }
 
-    if (update.defaultBranch !== undefined) {
+    if (
+      update.defaultBranch !== undefined &&
+      !(isNewRemote && update.defaultBranch === null)
+    ) {
       const symbolicRef = `refs/remotes/${update.name}/HEAD`
       mutations.push(
         update.defaultBranch === null

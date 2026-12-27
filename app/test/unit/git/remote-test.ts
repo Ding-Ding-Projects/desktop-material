@@ -338,6 +338,36 @@ describe('git/remote', () => {
       assert.equal(updated.remotes[1].defaultBranch, 'main')
     })
 
+    it('adds a new remote whose push URL, pruning, and default branch use defaults', async t => {
+      const repository = await setupPhysicalEmptyRepository(t)
+      const snapshot = await getRemoteManagementSnapshot(repository)
+      const plan = createRemoteManagementPlan(snapshot, [
+        {
+          originalName: null,
+          name: 'GA-HUB',
+          fetchUrl: 'https://example.test/team/project.git',
+          fetchUrlHasCredentials: false,
+          pushUrl: null,
+          pushUrlHasCredentials: false,
+          prune: 'inherit',
+          defaultBranch: null,
+        },
+      ])
+
+      const applied: Array<[number, number]> = []
+      const updated = await applyRemoteManagementPlan(repository, plan, {
+        onMutationApplied: (completed, total) =>
+          applied.push([completed, total]),
+      })
+
+      assert.deepEqual(applied, [[1, 1]])
+      assert.equal(updated.remotes.length, 1)
+      assert.equal(updated.remotes[0].name, 'GA-HUB')
+      assert.equal(updated.remotes[0].pushUrl, null)
+      assert.equal(updated.remotes[0].prune, 'inherit')
+      assert.equal(updated.remotes[0].defaultBranch, null)
+    })
+
     it('fails closed when remote state changes after review', async t => {
       const repository = await setupPhysicalEmptyRepository(t)
       await exec(
